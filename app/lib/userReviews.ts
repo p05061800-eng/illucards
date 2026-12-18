@@ -7,7 +7,10 @@ const FILE = path.join(process.cwd(), "data", "user-reviews.json");
 
 export type UserReviewEntry = {
   id: string;
+  /** Пусто — общий отзыв о магазине (со страницы «Отзывы»). */
   cardId: string;
+  /** Ответ магазина под отзывом (заполняется вручную в data/user-reviews.json). */
+  reply?: string;
   author: string;
   rating: number;
   text: string;
@@ -26,7 +29,6 @@ function isValidEntry(x: unknown): x is UserReviewEntry {
     typeof o.id !== "string" ||
     o.id.length === 0 ||
     typeof o.cardId !== "string" ||
-    o.cardId.length === 0 ||
     typeof o.author !== "string" ||
     typeof o.rating !== "number" ||
     typeof o.text !== "string" ||
@@ -37,6 +39,7 @@ function isValidEntry(x: unknown): x is UserReviewEntry {
     return false;
   }
   if (o.video != null && typeof o.video !== "string") return false;
+  if (o.reply != null && typeof o.reply !== "string") return false;
   if (o.videos != null) {
     if (!Array.isArray(o.videos) || !o.videos.every((v) => typeof v === "string")) {
       return false;

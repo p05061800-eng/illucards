@@ -10,6 +10,7 @@ import {
   saveOrderRecord,
   updateOrderStatus,
 } from "@/app/lib/ordersStore";
+import { rejectUnlessOrderUpdateSecret } from "@/app/lib/botApiAuth";
 
 function parseUserId(raw: unknown): number | null {
   const n = typeof raw === "number" ? raw : Number(raw);
@@ -68,13 +69,8 @@ function parseOptionalOrderId(raw: unknown): string | null {
 }
 
 export async function POST(request: NextRequest) {
-  const secret = process.env.ILLUCARDS_ORDER_UPDATE_SECRET?.trim();
-  if (secret) {
-    const auth = request.headers.get("authorization");
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-  }
+  const denied = rejectUnlessOrderUpdateSecret(request);
+  if (denied) return denied;
 
   let body: unknown;
   try {

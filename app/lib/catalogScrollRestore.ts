@@ -25,7 +25,7 @@ export function rememberCatalogReturnCardId(cardId: string): void {
     sessionStorage.setItem(STORAGE_KEY, cardId);
     if (
       typeof window !== "undefined" &&
-      (window.location.pathname === "/" ||
+      (window.location.pathname === "/shop" ||
         window.location.pathname.startsWith("/collection"))
     ) {
       saveCurrentScrollPosition();

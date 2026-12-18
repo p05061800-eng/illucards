@@ -21,8 +21,6 @@ import type { MenuJsonSection } from "@/app/lib/menuJson";
 import { categoryFocusToStyle } from "@/app/lib/imageFocus";
 import { IMAGE_W, sizedImageSrc } from "@/app/lib/sizedImage";
 import { apiUrl } from "@/app/lib/apiUrl";
-import { isCatalogCategoryPlatesPath } from "@/app/lib/catalogCategoryPlatesNav";
-import { CategoryPlateStrip } from "@/components/CategoryPlateStrip";
 import { HeroIlluCardsLogo } from "@/components/hero/HeroIlluCardsLogo";
 
 export default function Header() {
@@ -55,10 +53,10 @@ export default function Header() {
   const handleFilterButtonClick = useCallback(() => {
     if (filtersOpen) {
       setFiltersOpen(false);
-      if (pathname === "/") {
+      if (pathname === "/shop") {
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        router.push("/");
+        router.push("/shop");
       }
     } else {
       openFiltersAndScrollToCollection();
@@ -114,11 +112,11 @@ export default function Header() {
   }, [pathname]);
 
   return (
-    <header className="sticky top-0 z-[200] border-b border-white/10 bg-[#070510]/90 text-white shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-md">
+    <header className="sticky top-0 z-[200] border-b border-white/10 bg-[#070a10]/92 text-[var(--foreground)] shadow-[0_8px_32px_rgba(0,0,0,0.35)] backdrop-blur-md">
       <div className="relative mx-auto flex max-w-[1400px] flex-col gap-3 px-2 py-3 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:gap-4 sm:px-6 sm:py-4 sm:pl-6 sm:pr-6 lg:px-10 md:flex-row md:items-center md:justify-between">
         <div className="flex w-full min-w-0 flex-row items-center justify-between gap-2 md:w-auto md:flex-none md:flex-col md:items-start md:justify-start md:gap-0">
           <Link
-            href="/"
+            href="/shop"
             className="site-wordmark shrink-0 text-xl font-normal tracking-[0.05em]"
           >
             IlluCards
@@ -251,7 +249,7 @@ export default function Header() {
               onClick={() => setCurrency("BYN")}
               className={`rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide transition sm:px-3 sm:text-xs ${
                 currency === "BYN"
-                  ? "bg-purple-600/90 text-white shadow-[0_0_14px_rgba(168,85,247,0.35)]"
+                  ? "bg-purple-600/90 text-white shadow-[0_0_14px_rgba(217,70,239,0.35)]"
                   : "text-zinc-500 hover:text-zinc-300"
               }`}
             >
@@ -262,7 +260,7 @@ export default function Header() {
               onClick={() => setCurrency("RUB")}
               className={`rounded-full px-2 py-1 text-[10px] font-semibold uppercase tracking-wide transition sm:px-3 sm:text-xs ${
                 currency === "RUB"
-                  ? "bg-purple-600/90 text-white shadow-[0_0_14px_rgba(168,85,247,0.35)]"
+                  ? "bg-purple-600/90 text-white shadow-[0_0_14px_rgba(217,70,239,0.35)]"
                   : "text-zinc-500 hover:text-zinc-300"
               }`}
             >
@@ -347,7 +345,7 @@ export default function Header() {
       {mobileNavOpen ? (
         <div
           id="mobile-nav-panel"
-          className="max-h-[min(72vh,560px)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#070510]/98 px-4 py-4 shadow-[0_24px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:hidden"
+          className="max-h-[min(72vh,560px)] overflow-y-auto overscroll-contain border-t border-white/10 bg-[#070a10]/98 px-4 py-4 shadow-[0_24px_48px_rgba(0,0,0,0.65)] backdrop-blur-xl md:hidden"
         >
           <div className="mx-auto flex max-w-[1400px] flex-col gap-5 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
             <div className="flex flex-wrap gap-2 rounded-xl border border-white/10 bg-black/40 p-1">
@@ -356,7 +354,7 @@ export default function Header() {
                 onClick={() => setCurrency("BYN")}
                 className={`flex-1 rounded-lg px-3 py-2.5 text-xs font-semibold uppercase tracking-wide transition ${
                   currency === "BYN"
-                    ? "bg-purple-600 text-white shadow-[0_0_14px_rgba(168,85,247,0.35)]"
+                    ? "bg-purple-600 text-white shadow-[0_0_14px_rgba(217,70,239,0.35)]"
                     : "text-zinc-500"
                 }`}
               >
@@ -367,7 +365,7 @@ export default function Header() {
                 onClick={() => setCurrency("RUB")}
                 className={`flex-1 rounded-lg px-3 py-2.5 text-xs font-semibold uppercase tracking-wide transition ${
                   currency === "RUB"
-                    ? "bg-purple-600 text-white shadow-[0_0_14px_rgba(168,85,247,0.35)]"
+                    ? "bg-purple-600 text-white shadow-[0_0_14px_rgba(217,70,239,0.35)]"
                     : "text-zinc-500"
                 }`}
               >
@@ -460,20 +458,6 @@ export default function Header() {
       <div className="site-header-hero-logo mx-auto w-full min-w-0 max-w-[1400px] px-2 pb-1 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:px-6 lg:px-10 md:hidden">
         <HeroIlluCardsLogo asHeading={false} />
       </div>
-      {isCatalogCategoryPlatesPath(pathname) ? (
-        <div className="site-category-plates mx-auto flex w-full min-w-0 max-w-[1400px] items-center gap-1.5 px-2 pb-1 pl-[max(0.5rem,env(safe-area-inset-left))] pr-[max(0.5rem,env(safe-area-inset-right))] sm:px-6 sm:pb-2 lg:px-10">
-          <div className="site-category-plates-strip min-w-0 flex-1">
-            <CategoryPlateStrip />
-          </div>
-          <Link
-            href="/collection"
-            className="site-all-collections-plate"
-            aria-current={pathname === "/collection" ? "page" : undefined}
-          >
-            <span className="site-all-collections-plate-label">Все коллекции</span>
-          </Link>
-        </div>
-      ) : null}
     </header>
   );
 }

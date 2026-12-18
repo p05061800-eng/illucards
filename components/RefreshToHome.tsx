@@ -28,6 +28,7 @@ function pathAllowsRefresh(pathname: string): boolean {
     "/checkout",
     "/cart",
     "/admin",
+    "/shop",
     "/collection",
     "/favorites",
     "/contacts",

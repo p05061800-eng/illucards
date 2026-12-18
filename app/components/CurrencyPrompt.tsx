@@ -26,14 +26,14 @@ export function CurrencyPrompt() {
         role="dialog"
         aria-modal="true"
         aria-labelledby="currency-prompt-title"
-        className="w-full max-w-md rounded-3xl border border-violet-400/25 bg-zinc-950 p-6 text-center shadow-[0_0_80px_rgba(124,58,237,0.35)] ring-1 ring-white/10 sm:p-7"
+        className="w-full max-w-md rounded-3xl border border-violet-400/25 bg-zinc-950 p-6 text-center shadow-[0_0_80px_rgba(192,38,211,0.35)] ring-1 ring-white/10 sm:p-7"
       >
-        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-xl font-black text-white shadow-[0_0_32px_rgba(168,85,247,0.55)]">
+        <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-fuchsia-500 text-xl font-black text-white shadow-[0_0_32px_rgba(217,70,239,0.55)]">
           ₽
         </div>
         <h2
           id="currency-prompt-title"
-          className="bg-gradient-to-r from-white via-purple-100 to-violet-200 bg-clip-text text-2xl font-bold tracking-tight text-transparent"
+          className="bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-2xl font-bold tracking-tight text-transparent"
         >
           В какой валюте удобнее смотреть цены?
         </h2>

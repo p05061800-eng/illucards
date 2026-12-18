@@ -88,6 +88,7 @@ export async function POST(req: NextRequest) {
     );
   }
   revalidatePath("/");
+  revalidatePath("/shop");
   revalidatePath("/collection", "layout");
   return NextResponse.json({ ok: true });
 }

@@ -354,21 +354,21 @@ export default function AccountPageClient() {
           Здесь будут профиль, заказы и статусы после входа через Telegram
         </p>
 
-        <div className="mt-6 rounded-2xl bg-zinc-50 p-5 text-center text-zinc-900 shadow-[0_2px_12px_rgba(0,0,0,0.12)] ring-1 ring-zinc-200/90 sm:rounded-3xl sm:p-6">
-          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-zinc-100 text-zinc-500 ring-1 ring-zinc-200">
+        <div className="mt-6 rounded-2xl border border-white/10 bg-[radial-gradient(circle_at_50%_0%,rgba(168,85,247,0.18),transparent_60%),#0d1119] p-5 text-center text-[var(--foreground)] shadow-[0_24px_60px_-30px_rgba(168,85,247,0.45)] sm:rounded-3xl sm:p-6">
+          <div className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-[#a855f7]/15 text-[#e879f9] ring-1 ring-[#a855f7]/40">
             <Package className="h-6 w-6" strokeWidth={1.5} aria-hidden />
           </div>
-          <h2 className="text-lg font-bold tracking-tight text-zinc-950">
+          <h2 className="text-lg font-bold tracking-tight text-white">
             Войдите, чтобы увидеть заказы
           </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-600">
+          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-zinc-400">
             Нажмите кнопку ниже, подтвердите вход в Telegram — сайт откроет личный кабинет
             автоматически. Код вводить не нужно.
           </p>
           <button
             type="button"
             onClick={() => void handleOpenTelegramForLogin()}
-            className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#5D6BF3] px-6 text-sm font-semibold text-white shadow-md transition hover:brightness-110 sm:w-auto"
+            className="mt-5 inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#a855f7] px-6 text-sm font-semibold text-white shadow-[0_12px_30px_-10px_rgba(168,85,247,0.65)] transition hover:bg-[#c026d3] sm:w-auto"
           >
             Войти через Telegram
           </button>
@@ -376,7 +376,7 @@ export default function AccountPageClient() {
             Оставьте эту вкладку открытой или нажмите кнопку в боте «Открыть личный кабинет».
           </p>
           {autoLoginError ? (
-            <p className="mx-auto mt-4 max-w-md rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+            <p className="mx-auto mt-4 max-w-md rounded-xl border border-red-400/40 bg-red-950/40 px-3 py-2 text-sm text-red-200">
               {autoLoginError}
             </p>
           ) : null}
@@ -502,7 +502,7 @@ export default function AccountPageClient() {
               Оформите заказ на сайте — он появится здесь и в разделе «Все заказы».
             </p>
             <Link
-              href="/"
+              href="/shop"
               className="mt-5 inline-flex min-h-11 items-center justify-center rounded-xl bg-[#5D6BF3] px-6 text-sm font-semibold text-white shadow-md transition hover:brightness-110"
             >
               В каталог

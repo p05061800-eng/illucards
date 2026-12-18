@@ -30,8 +30,8 @@ function categoryGlowRgba(category: string | undefined): string {
   const lower = n.toLowerCase();
   if (lower.includes("marvel")) return "rgba(220, 38, 38, 0.55)";
   if (lower.includes("dc")) return "rgba(59, 130, 246, 0.55)";
-  if (lower.includes("anime")) return "rgba(168, 85, 247, 0.55)";
-  return "rgba(139, 92, 246, 0.45)";
+  if (lower.includes("anime")) return "rgba(217, 70, 239, 0.55)";
+  return "rgba(217, 70, 239, 0.45)";
 }
 
 function safeFront(src: unknown): string | null {
@@ -121,7 +121,7 @@ function ArrowButton({
           ? "Предыдущая в категории"
           : "Следующая в категории"
       }
-      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/12 bg-zinc-950/85 text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:border-purple-400/50 hover:bg-purple-950/55 hover:shadow-[0_0_32px_rgba(168,85,247,0.5),0_0_56px_rgba(139,92,246,0.18)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/12 disabled:hover:bg-zinc-950/85 disabled:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/70 md:h-12 md:w-12"
+      className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/12 bg-zinc-950/85 text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:border-purple-400/50 hover:bg-purple-950/55 hover:shadow-[0_0_32px_rgba(217,70,239,0.5),0_0_56px_rgba(217,70,239,0.18)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/12 disabled:hover:bg-zinc-950/85 disabled:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/70 md:h-12 md:w-12"
     >
       <svg
         className="h-5 w-5 md:h-[1.35rem] md:w-[1.35rem]"

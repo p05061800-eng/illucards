@@ -50,7 +50,7 @@ export default function CartView() {
   return (
     <>
       <div className="relative z-10 mx-auto w-full max-w-2xl px-4 pb-20 pt-6 sm:px-6 sm:pt-8">
-        <h1 className="mb-5 bg-gradient-to-r from-white via-purple-100 to-violet-200 bg-clip-text text-center text-2xl font-bold tracking-tight text-transparent sm:text-3xl">
+        <h1 className="mb-5 bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-center text-2xl font-bold tracking-tight text-transparent sm:text-3xl">
           Корзина
         </h1>
 

@@ -18,9 +18,15 @@ export type CategoryTile = {
   /** Горизонтальный баннер раздела в коллекции. */
   image: string;
   imageFocus?: ImageFocus;
+  /** Вертикальный фон 9:16 для телефона; если пусто — обрезается `image`. */
+  mobileImage?: string;
+  /** Широкий фон 16:9 для компьютера; если пусто — `image`. */
+  backdropImage?: string;
   /** Квадратная плашка в герое; если пусто — подставляется `image`. */
   plateImage?: string;
   plateImageFocus?: ImageFocus;
+  /** Наклейка на бустере (вертикальный постер); если пусто — плашка. */
+  packImage?: string;
   /** Названия подколлекций TMNT (только для категории TMNT). */
   tmntSubcollections?: TmntSubcollectionTile[];
   /**
@@ -62,6 +68,15 @@ export function parseCategoriesJson(raw: unknown): CategoryTile[] {
     }
     if (typeof o.plateImage === "string" && o.plateImage.trim()) {
       tile.plateImage = publicCdnUploadUrl(o.plateImage.trim());
+    }
+    if (typeof o.packImage === "string" && o.packImage.trim()) {
+      tile.packImage = publicCdnUploadUrl(o.packImage.trim());
+    }
+    if (typeof o.mobileImage === "string" && o.mobileImage.trim()) {
+      tile.mobileImage = publicCdnUploadUrl(o.mobileImage.trim());
+    }
+    if (typeof o.backdropImage === "string" && o.backdropImage.trim()) {
+      tile.backdropImage = publicCdnUploadUrl(o.backdropImage.trim());
     }
     const pf = parseImageFocus(o.plateImageFocus);
     if (pf) {
@@ -129,6 +144,9 @@ export function mergeCategoryTiles(
       name: tile.name.trim() || prev.name,
       image: pickImage(tile.image, prev.image),
       plateImage: pickImage(tile.plateImage, prev.plateImage) || undefined,
+      packImage: pickImage(tile.packImage, prev.packImage) || undefined,
+      mobileImage: pickImage(tile.mobileImage, prev.mobileImage) || undefined,
+      backdropImage: pickImage(tile.backdropImage, prev.backdropImage) || undefined,
       imageFocus: tile.imageFocus ?? prev.imageFocus,
       plateImageFocus: tile.plateImageFocus ?? prev.plateImageFocus,
       tmntSubcollections:

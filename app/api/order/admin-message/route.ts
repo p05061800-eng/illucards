@@ -1,20 +1,16 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { setOrderTelegramAdminMessageId } from "@/app/lib/ordersStore";
+import { rejectUnlessOrderUpdateSecret } from "@/app/lib/botApiAuth";
 
 /**
  * POST /api/order/admin-message — бот сохраняет message_id уведомления админу.
- * Authorization: Bearer ILLUCARDS_ORDER_UPDATE_SECRET (если задан).
+ * Authorization: Bearer ILLUCARDS_ORDER_UPDATE_SECRET
  * Body: { order_id: string, admin_message_id: number }
  */
 export async function POST(request: NextRequest) {
-  const secret = process.env.ILLUCARDS_ORDER_UPDATE_SECRET?.trim();
-  if (secret) {
-    const auth = request.headers.get("authorization");
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-  }
+  const denied = rejectUnlessOrderUpdateSecret(request);
+  if (denied) return denied;
 
   let body: unknown;
   try {

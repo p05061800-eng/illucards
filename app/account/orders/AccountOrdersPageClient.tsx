@@ -148,7 +148,7 @@ export default function AccountOrdersPageClient() {
             Оформите заказ на сайте — он появится здесь автоматически.
           </p>
           <Link
-            href="/"
+            href="/shop"
             className="mt-6 inline-flex min-h-12 min-w-[200px] items-center justify-center rounded-xl bg-[#5D6BF3] px-8 text-base font-semibold text-white shadow-lg shadow-indigo-950/40 transition hover:brightness-110 active:scale-[0.99]"
           >
             В каталог

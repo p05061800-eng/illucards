@@ -974,7 +974,7 @@ export function AdminCardForm({
           type="file"
           accept="image/*"
           onChange={onFrontChange}
-          className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(168,85,247,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
+          className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(217,70,239,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
         />
         {frontImageUrl ? (
           <div className={productImagePreviewRowClass}>
@@ -1015,7 +1015,7 @@ export function AdminCardForm({
           type="file"
           accept="video/mp4,.mp4,.m4v"
           onChange={onHoverMotionChange}
-          className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(168,85,247,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
+          className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(217,70,239,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
         />
         {hoverMotionUrl ? (
           <div className="mt-2 flex w-full max-w-[11rem] flex-col items-stretch gap-1.5 sm:max-w-[12rem]">
@@ -1088,7 +1088,7 @@ export function AdminCardForm({
           type="file"
           accept="image/*"
           onChange={onMiddleChange}
-          className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(168,85,247,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
+          className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(217,70,239,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
         />
         {middleImageUrl ? (
           <div className={productImagePreviewRowClass}>
@@ -1146,7 +1146,7 @@ export function AdminCardForm({
           type="file"
           accept="image/*"
           onChange={onBackChange}
-          className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(168,85,247,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
+          className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(217,70,239,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
         />
         {backImageUrl ? (
           <div className={productImagePreviewRowClass}>
@@ -1194,7 +1194,7 @@ export function AdminCardForm({
         <button
           type="submit"
           disabled={status === "loading"}
-          className="w-full flex-1 rounded-lg bg-gradient-to-r from-purple-600 via-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(168,85,247,0.3)] ring-1 ring-purple-400/25 transition hover:from-purple-500 hover:via-violet-500 hover:to-fuchsia-500 hover:shadow-[0_0_32px_rgba(192,132,252,0.4)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="w-full flex-1 rounded-lg bg-gradient-to-r from-purple-600 via-violet-600 to-fuchsia-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_0_24px_rgba(217,70,239,0.3)] ring-1 ring-purple-400/25 transition hover:from-purple-500 hover:via-violet-500 hover:to-fuchsia-500 hover:shadow-[0_0_32px_rgba(232,121,249,0.4)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {status === "loading"
             ? "Сохранение…"

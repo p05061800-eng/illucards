@@ -1,9 +1,14 @@
 import type { StoredCard } from "@/app/api/cards/route";
 import { cardHasRarityTag } from "@/app/lib/cardRarityTags";
+import { isCustomOrderCategory } from "@/app/lib/customOrderHeroCarousel";
 import {
   inferNoveltySinceMsFromUploadPath,
   parseNoveltySinceMs,
+  resolveNoveltySinceMs,
 } from "@/app/lib/noveltyExpiry";
+
+/** Если свежих меток нет, в герое остаются недавние новинки, не «на заказ». */
+const HERO_FALLBACK_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 90;
 
 export type NoveltiesCarouselOrder = {
   /** Явный порядок id в карусели; если пусто — все из пула по умолчанию. */
@@ -70,4 +75,28 @@ export function buildNoveltiesCarouselCards(
   }
 
   return out;
+}
+
+/**
+ * Правая витрина героя: активные новинки без категории «на заказ».
+ * Когда месячная метка уже снята, берём недавние карточки с датой новинки,
+ * чтобы слот не схлопывался в единственную карточку на заказ.
+ */
+export function buildHeroShowcaseCards(cards: StoredCard[]): StoredCard[] {
+  const catalog = cards.filter(
+    (c) => Boolean(c.frontImage?.trim()) && !isCustomOrderCategory(c.category),
+  );
+  const active = buildNoveltiesCarouselCards(catalog);
+  if (active.length > 0) return active;
+
+  const now = Date.now();
+  const recent = catalog.filter((c) => {
+    const since = resolveNoveltySinceMs(c);
+    return since != null && now - since <= HERO_FALLBACK_MAX_AGE_MS;
+  });
+  if (recent.length > 0) {
+    return sortNoveltiesForHeroCarousel(recent, cards);
+  }
+
+  return sortNoveltiesForHeroCarousel(catalog, cards).slice(0, 12);
 }

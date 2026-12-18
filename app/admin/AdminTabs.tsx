@@ -95,7 +95,7 @@ export function AdminTabs({ initialCards, initialOrders }: AdminTabsProps) {
               onClick={() => setTab(t.id)}
               className={`rounded-xl px-3 py-2.5 text-left text-sm font-medium transition sm:px-4 ${
                 isActive
-                  ? "bg-purple-600 text-white shadow-[0_0_22px_rgba(168,85,247,0.45)] ring-1 ring-purple-400/35"
+                  ? "bg-purple-600 text-white shadow-[0_0_22px_rgba(217,70,239,0.45)] ring-1 ring-purple-400/35"
                   : "text-zinc-400 hover:bg-white/[0.07] hover:text-zinc-100"
               }`}
             >

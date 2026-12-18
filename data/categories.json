@@ -6,11 +6,14 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-marvel.webp",
+    "backdropImage": "/uploads/bg169-marvel.webp",
     "plateImage": "/uploads/1775862332510-30ac71f7.webp",
     "plateImageFocus": {
       "x": 50,
       "y": 50
-    }
+    },
+    "packImage": "/uploads/1795912651503-pack-marvel.webp"
   },
   {
     "name": "DC",
@@ -19,11 +22,14 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-dc.webp",
+    "backdropImage": "/uploads/bg169-dc.webp",
     "plateImage": "/uploads/1775830635758-fa0b4ab2.webp",
     "plateImageFocus": {
       "x": 50,
       "y": 50
-    }
+    },
+    "packImage": "/uploads/1795912651504-pack-dc.webp"
   },
   {
     "name": "TMNT",
@@ -32,6 +38,8 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-tmnt.webp",
+    "backdropImage": "/uploads/bg169-tmnt.webp",
     "plateImage": "/uploads/1775881583777-c96d4a21.webp",
     "plateImageFocus": {
       "x": 50,
@@ -46,7 +54,8 @@
         "id": "foes",
         "name": "Наследие Хамато"
       }
-    ]
+    ],
+    "packImage": "/uploads/1795913056937-pack-tmnt.webp"
   },
   {
     "name": "Stranger Things",
@@ -55,11 +64,14 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-stranger.webp",
+    "backdropImage": "/uploads/bg169-stranger.webp",
     "plateImage": "/uploads/1776034744237-4d62f263.webp",
     "plateImageFocus": {
       "x": 50,
       "y": 50
-    }
+    },
+    "packImage": "/uploads/1795913056938-pack-stranger-things.webp"
   },
   {
     "name": "The Boys",
@@ -68,11 +80,14 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-boys.webp",
+    "backdropImage": "/uploads/bg169-boys.webp",
     "plateImage": "/uploads/1781647206892-1b7556d3.webp",
     "plateImageFocus": {
       "x": 50,
       "y": 50
-    }
+    },
+    "packImage": "/uploads/1795912651507-pack-the-boys.webp"
   },
   {
     "name": "Naruto",
@@ -81,11 +96,14 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-naruto.webp",
+    "backdropImage": "/uploads/bg169-naruto.webp",
     "plateImage": "/uploads/1781985812858-d97e2d8d.webp",
     "plateImageFocus": {
       "x": 50,
       "y": 50
-    }
+    },
+    "packImage": "/uploads/1795912651508-pack-naruto.webp"
   },
   {
     "name": "Football",
@@ -94,11 +112,14 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-football.webp",
+    "backdropImage": "/uploads/bg169-football.webp",
     "plateImage": "/uploads/1775867372472-1c6c1f35.webp",
     "plateImageFocus": {
       "x": 50,
       "y": 50
-    }
+    },
+    "packImage": "/uploads/1795912651509-pack-football.webp"
   },
   {
     "name": "Динамо Минск",
@@ -107,6 +128,8 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-dinamo.webp",
+    "backdropImage": "/uploads/bg169-dinamo.webp",
     "plateImage": "/uploads/1791737927167-afa1423e.webp",
     "plateImageFocus": {
       "x": 50,
@@ -120,11 +143,14 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-transformers.webp",
+    "backdropImage": "/uploads/bg169-transformers.webp",
     "plateImage": "/uploads/1791775825679-084c622f.webp",
     "plateImageFocus": {
       "x": 50,
       "y": 50
-    }
+    },
+    "packImage": "/uploads/1795913056939-pack-transformers.webp"
   },
   {
     "name": "Берсерк",
@@ -133,11 +159,14 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-berserk.webp",
+    "backdropImage": "/uploads/bg169-berserk.webp",
     "plateImage": "/uploads/1792812294934-9e39d5d4.webp",
     "plateImageFocus": {
       "x": 50,
       "y": 50
-    }
+    },
+    "packImage": "/uploads/1795912651511-pack-berserk.webp"
   },
   {
     "name": "One Piece",
@@ -146,6 +175,8 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-onepiece.webp",
+    "backdropImage": "/uploads/bg169-onepiece.webp",
     "plateImage": "/uploads/1792812333879-f1040427.webp",
     "plateImageFocus": {
       "x": 50,
@@ -159,10 +190,29 @@
       "x": 50,
       "y": 50
     },
+    "mobileImage": "/uploads/bg916-aot.webp",
+    "backdropImage": "/uploads/bg169-aot.webp",
     "plateImage": "/uploads/1792812407768-061bb17b.webp",
     "plateImageFocus": {
       "x": 50,
       "y": 50
-    }
+    },
+    "packImage": "/uploads/1795912651512-pack-aot.webp"
+  },
+  {
+    "name": "Mortal Kombat",
+    "image": "/uploads/1797600000000-mortal-kombat-banner.webp",
+    "imageFocus": {
+      "x": 50,
+      "y": 50
+    },
+    "mobileImage": "/uploads/bg916-mk.webp",
+    "backdropImage": "/uploads/bg169-mk.webp",
+    "plateImage": "/uploads/1795912147000-mortal-kombat.webp",
+    "plateImageFocus": {
+      "x": 50,
+      "y": 25
+    },
+    "packImage": "/uploads/1795912147000-mortal-kombat.webp"
   }
 ]

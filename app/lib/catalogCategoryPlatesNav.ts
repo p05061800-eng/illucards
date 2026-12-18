@@ -1,7 +1,7 @@
 /** Плашки категорий в шапке — одно место на витрине. */
 export function isCatalogCategoryPlatesPath(pathname: string): boolean {
   const p = (pathname.split("?")[0] ?? "").trim();
-  if (p === "/" || p === "/collection") return true;
+  if (p === "/shop" || p === "/collection") return true;
   if (p.startsWith("/collection/")) return true;
   if (p.startsWith("/card/")) return true;
   return false;

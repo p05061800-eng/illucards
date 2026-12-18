@@ -66,6 +66,13 @@ export type CardStackVisualProps = {
   dataCartFlySource?: boolean;
   /** Не захватывать pointer на таче — чтобы клик по ссылке на карточку срабатывал (герой «Новинки»). */
   navigationTapSafe?: boolean;
+  /**
+   * Слайд телефонной карусели: без своего наклона пальцем.
+   * Угол и варио задаёт обёртка через `[data-cover-tilt]`.
+   */
+  coverflowSlide?: boolean;
+  /** Не качать лицо, пока слайд далеко от центра. */
+  lazyUntilVisible?: boolean;
 };
 
 /**
@@ -83,6 +90,8 @@ export function CardStackVisual({
   overlay,
   dataCartFlySource,
   navigationTapSafe = false,
+  coverflowSlide = false,
+  lazyUntilVisible = false,
 }: CardStackVisualProps) {
   const resolvedRoot =
     rootClassName ??
@@ -102,6 +111,9 @@ export function CardStackVisual({
   const smoothedPxRef = useRef(0);
   const rafRef = useRef(0);
   const pendingRef = useRef<{ cx: number; cy: number } | null>(null);
+  const dragStartRef = useRef<{ x: number; y: number } | null>(null);
+  const dragAngleRef = useRef<number | null>(null);
+  const suppressClickRef = useRef(false);
   const reduceMotionRef = useRef(false);
   const coarsePointerOrHoverNone = useCoarsePointerOrHoverNone();
   /** Пока палец/курсор на карточке — показываем hover-видео (гибриды с pointer:fine). */
@@ -169,10 +181,12 @@ export function CardStackVisual({
     (heroDiagonalLayout || catalogStack) && !fixedCatalogFrame;
   const artRootRef = useRef<HTMLDivElement>(null);
   const [mediaInView, setMediaInView] = useState(
-    () => heroStack || heroDiagonalLayout || posterContainFace,
+    () =>
+      !lazyUntilVisible &&
+      (heroStack || heroDiagonalLayout || posterContainFace),
   );
   const [extrasReady, setExtrasReady] = useState(
-    () => heroStack || heroDiagonalLayout,
+    () => !lazyUntilVisible && (heroStack || heroDiagonalLayout),
   );
   const knownArtBox = cardHasKnownArtBoxAspect(card);
   /** Не качаем лицо через `new Image()`, если рамка уже известна из JSON. */
@@ -190,7 +204,7 @@ export function CardStackVisual({
   const idleTranslateZ = catalogStack ? 4 : 8;
 
   /** Vario и наклон — везде одна логика глубины (см. `applyTilt`). */
-  const interactiveTilt = !adultLocked;
+  const interactiveTilt = !adultLocked && !coverflowSlide;
 
   const { visible: tiltHintVisible, dismiss: dismissTiltHint } =
     useFirstVisitCardTiltHint(Boolean(heroStack));
@@ -250,10 +264,20 @@ export function CardStackVisual({
     const py = (p.cy - r.top) / r.height;
     const nx = (px - 0.5) * 2;
     const ny = (py - 0.5) * 2;
+    const dragAngle = dragAngleRef.current;
+    const isDraggingCard = dragStartRef.current !== null && dragAngle !== null;
+    const tilt = tiltRef.current;
+    if (tilt) tilt.style.transition = "none";
+    for (const layer of [cardBackRef.current, cardMiddleRef.current, cardFrontRef.current]) {
+      if (layer) layer.style.transition = "none";
+    }
+    if (holoGlare) holoGlare.style.transition = "none";
 
     // Vario: переключение по X — работает и при «уменьшить движение», и на таче
     if (hasVario) {
-      const mouseX = Math.min(1, Math.max(0, px));
+      const mouseX = isDraggingCard
+        ? Math.min(1, Math.abs(dragAngle!) / 180)
+        : Math.min(1, Math.max(0, px));
       smoothedPxRef.current +=
         (mouseX - smoothedPxRef.current) * varioSmoothing;
       const mx = Math.min(1, Math.max(0, smoothedPxRef.current));
@@ -322,21 +346,14 @@ export function CardStackVisual({
         if (front) front.style.opacity = String(1 - mx);
       }
       const lent = lenticularRef.current;
-      const liteLenticular =
-        heroStack && coarsePointerOrHoverNone ? false : true;
-      /* В сетке каталога много карточек — не трогаем lenticular (лишние стили на каждом move) */
-      if (
-        lent &&
-        !reduceMotionRef.current &&
-        liteLenticular &&
-        !catalogStack
-      ) {
+      /* Обновляется только карточка под активным указателем, без фоновой анимации сетки. */
+      if (lent && !reduceMotionRef.current) {
+        lent.style.transition = "none";
         lent.style.setProperty("--lenticular-x", String(px));
         lent.style.setProperty("--lenticular-y", String(py));
       }
     }
 
-    const tilt = tiltRef.current;
     const skip3dTilt =
       reduceMotionRef.current ||
       (heroStack && coarsePointerOrHoverNone && hasVario);
@@ -356,11 +373,15 @@ export function CardStackVisual({
       return;
     }
 
-    const ry = Math.max(-maxTilt, Math.min(maxTilt, nx * maxTilt));
+    const ry = isDraggingCard
+      ? Math.max(-180, Math.min(180, dragAngle!))
+      : Math.max(-maxTilt, Math.min(maxTilt, nx * maxTilt));
     const rx = Math.max(-maxTilt, Math.min(maxTilt, -ny * maxTilt));
 
     const tiltMag =
-      maxTilt > 0 ? Math.sqrt(rx * rx + ry * ry) / maxTilt : 0;
+      maxTilt > 0
+        ? Math.sqrt(rx * rx + Math.min(Math.abs(ry), maxTilt) ** 2) / maxTilt
+        : 0;
     const tiltZBoost = catalogStack ? 14 : 22;
     const z = idleTranslateZ + tiltMag * tiltZBoost;
     tilt.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg) translateZ(${z}px)`;
@@ -391,6 +412,14 @@ export function CardStackVisual({
       dismissTiltHint();
       /* iOS шлёт и pointer, и touch — движение обрабатывают touch listeners */
       if ((heroStack || navigationTapSafe) && e.pointerType === "touch") return;
+      if (e.pointerType === "mouse" && dragStartRef.current) {
+        const r = e.currentTarget.getBoundingClientRect();
+        if (r.width > 0) {
+          const dx = e.clientX - dragStartRef.current.x;
+          dragAngleRef.current = Math.max(-180, Math.min(180, (dx / r.width) * 180));
+          if (Math.abs(dx) > 8) suppressClickRef.current = true;
+        }
+      }
       pendingRef.current = { cx: e.clientX, cy: e.clientY };
       if (rafRef.current !== 0) cancelAnimationFrame(rafRef.current);
       rafRef.current = requestAnimationFrame(applyTilt);
@@ -418,6 +447,17 @@ export function CardStackVisual({
    */
   const onPointerDown = useCallback((e: PointerEvent<HTMLDivElement>) => {
     dismissTiltHint();
+    if (e.pointerType === "mouse") {
+      if (e.button !== 0) return;
+      dragStartRef.current = { x: e.clientX, y: e.clientY };
+      dragAngleRef.current = 0;
+      suppressClickRef.current = false;
+      try {
+        e.currentTarget.setPointerCapture(e.pointerId);
+      } catch {
+        /* ignore */
+      }
+    }
     /* На таче внутри ссылки: наклон/vario только после сдвига пальца — иначе первый тап не открывает карточку. */
     setExtrasReady(true);
     if (e.pointerType === "touch" || e.pointerType === "pen") {
@@ -440,6 +480,11 @@ export function CardStackVisual({
   }, [applyTilt, dismissTiltHint, heroStack, navigationTapSafe, catalogStack, heroDiagonalLayout]);
 
   const onPointerUp = useCallback((e: PointerEvent<HTMLDivElement>) => {
+    if (e.pointerType === "mouse" && dragStartRef.current) {
+      dragStartRef.current = null;
+      dragAngleRef.current = null;
+      resetInteractiveStateRef.current();
+    }
     if (!heroStack && !navigationTapSafe && (e.pointerType === "touch" || e.pointerType === "pen")) {
       try {
         e.currentTarget.releasePointerCapture(e.pointerId);
@@ -449,9 +494,13 @@ export function CardStackVisual({
     }
   }, [heroStack, navigationTapSafe]);
 
+  const resetInteractiveStateRef = useRef<() => void>(() => {});
+
   /** Сброс наклона/vario после ухода курсора или при смене карточки (без remount всего стека). */
   const resetInteractiveState = useCallback(() => {
     setHoverMotionEngaged(false);
+    dragStartRef.current = null;
+    dragAngleRef.current = null;
     pendingRef.current = null;
     if (rafRef.current !== 0) {
       cancelAnimationFrame(rafRef.current);
@@ -460,9 +509,14 @@ export function CardStackVisual({
     const tilt = tiltRef.current;
     const holoGlare = holoGlareRef.current;
     if (tilt) {
+      tilt.style.transition = "transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1)";
       tilt.style.transform = `rotateX(0deg) rotateY(0deg) translateZ(${idleTranslateZ}px)`;
     }
+    for (const layer of [cardBackRef.current, cardMiddleRef.current, cardFrontRef.current]) {
+      if (layer) layer.style.transition = "opacity 320ms cubic-bezier(0.2, 0.8, 0.2, 1)";
+    }
     if (holoGlare) {
+      holoGlare.style.transition = "opacity 320ms ease, background-position 360ms ease";
       holoGlare.style.opacity = "0";
       holoGlare.style.backgroundPosition = "50% 50%";
     }
@@ -548,6 +602,7 @@ export function CardStackVisual({
       if (ultra) ultra.style.opacity = "1";
     }
     if (lenticularRef.current) {
+      lenticularRef.current.style.transition = "--lenticular-x 320ms ease, --lenticular-y 320ms ease";
       lenticularRef.current.style.setProperty("--lenticular-x", "0.5");
       lenticularRef.current.style.setProperty("--lenticular-y", "0.5");
     }
@@ -557,6 +612,8 @@ export function CardStackVisual({
       hv.currentTime = 0;
     }
   }, [idleTranslateZ, hasVario, hasMiddle, smoothBlendUltra, morphActive]);
+
+  resetInteractiveStateRef.current = resetInteractiveState;
 
   const onPointerLeave = useCallback(() => {
     resetInteractiveState();
@@ -595,20 +652,35 @@ export function CardStackVisual({
       if (!touchStart || e.touches.length === 0) return;
       const pt = touchPoint(e.touches[0]!);
       if (!dragActive) {
-        if (!isCardTiltDrag(touchStart, pt)) return;
+        const dx = pt.x - touchStart.x;
+        const dy = pt.y - touchStart.y;
+        if (Math.abs(dy) > 28 && Math.abs(dy) >= Math.abs(dx)) {
+          touchStart = null;
+          return;
+        }
+        if (!isCardTiltDrag(touchStart, pt) || Math.abs(dx) < 28) return;
         dragActive = true;
+        dragStartRef.current = touchStart;
         dismissTiltHint();
         setHoverMotionEngaged(true);
         void hoverMotionVideoRef.current?.play()?.catch(() => {});
+      }
+      if (dragActive && dragStartRef.current) {
+        const r = el.getBoundingClientRect();
+        const dx = pt.x - dragStartRef.current.x;
+        dragAngleRef.current = r.width > 0
+          ? Math.max(-180, Math.min(180, (dx / r.width) * 180))
+          : 0;
       }
       applyFromTouch(pt.x, pt.y);
     };
 
     const onTouchEnd = (e: TouchEvent) => {
       if (dragActive) {
-        const t = e.changedTouches[0];
-        if (t) applyFromTouch(t.clientX, t.clientY);
         if (e.touches.length === 0) setHoverMotionEngaged(false);
+        dragStartRef.current = null;
+        dragAngleRef.current = null;
+        resetInteractiveState();
       } else {
         resetInteractiveState();
       }
@@ -824,19 +896,19 @@ export function CardStackVisual({
         <div className="card-container absolute inset-0 z-[2] rounded-2xl">
         <div
           ref={tiltZoneRef}
-          className={`${
-            interactiveTilt ? "card-stack-tilt-zone " : ""
-          }absolute inset-0 z-30 ${
-            heroStack || heroDiagonalLayout || navigationTapSafe || catalogStack
-              ? "touch-manipulation"
-              : "touch-none"
-          } ${interactiveTilt ? "" : "pointer-events-none"}`}
+          className={`${interactiveTilt ? "card-stack-tilt-zone " : ""}absolute inset-0 z-30 [touch-action:pan-y_pinch-zoom] ${interactiveTilt ? "" : "pointer-events-none"}`}
           onPointerEnter={interactiveTilt ? onPointerEnter : undefined}
           onPointerDown={interactiveTilt ? onPointerDown : undefined}
           onPointerMove={interactiveTilt ? onPointerMove : undefined}
           onPointerUp={interactiveTilt ? onPointerUp : undefined}
           onPointerCancel={interactiveTilt ? onPointerUp : undefined}
           onPointerLeave={interactiveTilt ? onPointerLeave : undefined}
+          onClickCapture={(e) => {
+            if (!suppressClickRef.current) return;
+            e.preventDefault();
+            e.stopPropagation();
+            suppressClickRef.current = false;
+          }}
         >
           <div
             className={`absolute inset-0 [transform-style:preserve-3d] motion-reduce:[perspective:none] ${
@@ -847,6 +919,7 @@ export function CardStackVisual({
           >
             <div
               ref={tiltRef}
+              data-cover-tilt={coverflowSlide ? "" : undefined}
               className={`absolute inset-0 [transform-style:preserve-3d] motion-reduce:transform-none ${
                 hoverMotionEngaged ? "[will-change:transform]" : ""
               } ${heroStack ? "origin-top-right" : "origin-center"}`}

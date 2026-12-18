@@ -5,10 +5,15 @@ import {
   getAdminCredentials,
   sealAdminSession,
 } from "@/app/lib/adminSession";
+import { clientIp, rateLimit } from "@/app/lib/rateLimit";
+import { tooManyRequests } from "@/app/lib/tooManyRequests";
 
 export const dynamic = "force-dynamic";
 
 export async function POST(request: NextRequest) {
+  const limited = rateLimit(`admin-login:${clientIp(request)}`, 8, 15 * 60 * 1000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfterSec);
+
   if (!getAdminCredentials()) {
     return NextResponse.json(
       {

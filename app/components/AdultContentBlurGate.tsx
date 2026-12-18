@@ -80,7 +80,7 @@ export function AdultContentBlurGate({
             data-adult-age-gate
             onClick={onConfirmPress}
             onPointerUp={onConfirmPress}
-            className="relative z-20 max-w-full touch-manipulation rounded-full border border-rose-400/75 bg-rose-950/95 px-4 py-2.5 text-xs font-semibold text-rose-50 shadow-[0_0_22px_rgba(244,63,94,0.35)] transition hover:bg-rose-900 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 sm:px-5 sm:py-3 sm:text-sm"
+            className="relative z-20 max-w-full touch-manipulation rounded-full border border-rose-400/75 bg-rose-950/95 px-4 py-2.5 text-xs font-semibold text-rose-50 shadow-[0_0_22px_rgba(236,72,153,0.35)] transition hover:bg-rose-900 active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-400 focus-visible:ring-offset-2 focus-visible:ring-offset-zinc-950 sm:px-5 sm:py-3 sm:text-sm"
           >
             Мне есть 18 лет
           </button>

@@ -45,32 +45,25 @@ export function BuyWholeCollectionButton({ collectionName, cards }: Props) {
   };
 
   return (
-    <div className="flex justify-center px-1">
+    <div className="flex justify-start px-1">
       <button
         type="button"
         onClick={onClick}
-        className="inline-flex w-full max-w-xl flex-col items-center gap-1 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-violet-700 px-4 py-3.5 text-center shadow-[0_10px_44px_rgba(124,58,237,0.45)] ring-1 ring-violet-400/40 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/90 sm:px-6"
+        className="inline-flex max-w-full flex-wrap items-center gap-x-3 gap-y-0.5 rounded-full bg-gradient-to-r from-violet-600 via-fuchsia-600 to-pink-600 px-4 py-2 text-left shadow-[0_8px_28px_-6px_rgba(192,38,211,0.6)] ring-1 ring-violet-300/40 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-300/90 sm:px-5 sm:py-2.5"
       >
-        <span className="text-sm font-semibold text-white sm:text-base">
-          Купить всю коллекцию
-        </span>
-        {offer.discounted ? (
-          <>
-            <span className="text-[11px] tabular-nums text-violet-200/80 line-through decoration-violet-200/50 sm:text-xs">
-              {money(offer.retail.rub, "₽")} · {money(offer.retail.byn, "BYN")}
-            </span>
-            <span className="text-sm font-semibold tabular-nums text-white sm:text-base">
-              со скидкой {money(offer.rub, "₽")} · {money(offer.byn, "BYN")}
-            </span>
-          </>
-        ) : (
-          <span className="text-sm font-semibold tabular-nums text-white sm:text-base">
-            {money(offer.rub, "₽")} · {money(offer.byn, "BYN")}
-          </span>
-        )}
-        <span className="text-[11px] text-violet-100/75">
-          {packCards.length}{" "}
+        <span className="text-[13px] font-semibold text-white sm:text-sm">
+          Купить всю коллекцию · {packCards.length}{" "}
           {packCards.length === 1 ? "карточка" : "карточек"}
+        </span>
+        <span className="inline-flex items-baseline gap-2 tabular-nums">
+          {offer.discounted ? (
+            <s className="text-[11px] text-violet-100/70 decoration-violet-100/50 sm:text-xs">
+              {money(offer.retail.byn, "BYN")}
+            </s>
+          ) : null}
+          <span className="text-[13px] font-bold text-white sm:text-sm">
+            {money(offer.byn, "BYN")} · {money(offer.rub, "₽")}
+          </span>
         </span>
       </button>
     </div>

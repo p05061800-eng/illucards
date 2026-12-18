@@ -84,7 +84,7 @@ export function CatalogFilterProvider({ children }: { children: ReactNode }) {
     }
 
     /* Мобильный: после просмотра карточки панель фильтров не остаётся развёрнутой. */
-    if (mobile && pathname === "/" && prev.startsWith("/card/")) {
+    if (mobile && pathname === "/shop" && prev.startsWith("/card/")) {
       setFiltersOpen(false);
     }
   }, [pathname, setSearch]);
@@ -98,7 +98,7 @@ export function CatalogFilterProvider({ children }: { children: ReactNode }) {
       });
       return;
     }
-    if (pathname === "/") {
+    if (pathname === "/shop") {
       router.push("/collection");
       return;
     }

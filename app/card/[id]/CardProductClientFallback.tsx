@@ -7,6 +7,7 @@ import { sortSectionCardsForDefaultCatalog } from "@/app/lib/collectionFilter";
 import { readProductPreview } from "@/app/lib/productCardPreview";
 import { resolveTmntCollections } from "@/app/lib/tmntCollections";
 import CardProductContent from "./CardProductContent";
+import { isCustomOrderCategory } from "@/app/lib/customOrderHeroCarousel";
 
 export function CardProductClientFallback({ id }: { id: string }) {
   const [card, setCard] = useState<StoredCard | null>(null);
@@ -43,6 +44,11 @@ export function CardProductClientFallback({ id }: { id: string }) {
     };
   }, [id]);
 
+  const isCustom = Boolean(card && isCustomOrderCategory(card.category));
+  useEffect(() => {
+    if (isCustom) window.location.replace("/create");
+  }, [isCustom]);
+
   const view = useMemo(() => {
     if (!card) return null;
     const cat = card.category?.trim() ?? "";
@@ -76,12 +82,16 @@ export function CardProductClientFallback({ id }: { id: string }) {
     );
   }
 
+  if (card && isCustomOrderCategory(card.category)) {
+    return <main className="main relative min-h-[50vh] bg-black" />;
+  }
+
   if (!card || !view) {
     return <main className="main relative min-h-[50vh] bg-black" />;
   }
 
   return (
-    <main className="main relative overflow-x-hidden text-white">
+    <main className="main relative overflow-x-clip text-white">
       <div
         className="pointer-events-none absolute inset-0 bg-black"
         aria-hidden

@@ -1,16 +1,21 @@
 import type { Metadata, Viewport } from "next";
 import { Suspense } from "react";
-import { Bebas_Neue, Geist_Mono, Inter } from "next/font/google";
-import { SiteFooter } from "@/components/SiteFooter";
-import Header from "@/components/Header";
+import { Geist_Mono, Inter } from "next/font/google";
 import { RefreshToHome } from "@/components/RefreshToHome";
-import { FloatingCartFab } from "@/components/FloatingCartFab";
-import { ScrollToTopButton } from "@/components/ScrollToTopButton";
+import { SiteChrome } from "@/components/SiteChrome";
 import { YandexMetrika } from "@/components/YandexMetrika";
 import { ClientStorageBuildMigration } from "@/app/components/ClientStorageBuildMigration";
 import { CatalogNavSync } from "@/app/components/CatalogNavSync";
 import { ScrollPositionRestore } from "@/app/components/ScrollPositionRestore";
 import { Providers } from "./providers";
+import { loadSiteChrome } from "./lib/loadSiteChrome";
+import {
+  homeBodyFont,
+  homeDisplayFont,
+  homeEyebrowFont,
+  homeLogoFont,
+  homeTaglineFont,
+} from "@/components/site/fonts";
 import "./globals.css";
 
 /** Без этого на телефоне страница может вести себя как «десктоп по ширине» — мелкий текст и сдвиги. */
@@ -26,14 +31,6 @@ const inter = Inter({
   variable: "--font-inter",
   display: "swap",
   adjustFontFallback: true,
-});
-
-/** Заголовки (латиница — сам шрифт; кириллица автоматически через Inter в стеке). */
-const bebasNeue = Bebas_Neue({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-bebas",
-  display: "swap",
 });
 
 const geistMono = Geist_Mono({
@@ -78,7 +75,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
@@ -93,13 +90,15 @@ export default function RootLayout({
     process.env.VERCEL_GIT_COMMIT_SHA?.trim() ||
     "dev";
 
+  const chrome = await loadSiteChrome();
+
   return (
     <html
       lang="ru"
-      className={`${inter.variable} ${bebasNeue.variable} ${geistMono.variable} antialiased`}
+      className={`${inter.variable} ${geistMono.variable} ${homeDisplayFont.variable} ${homeBodyFont.variable} ${homeEyebrowFont.variable} ${homeLogoFont.variable} ${homeTaglineFont.variable} antialiased`}
       data-telegram-order-bot={telegramOrderBot}
     >
-      <body className="flex flex-col overflow-x-hidden bg-[var(--background)] text-zinc-100 antialiased [color-scheme:dark]">
+      <body className="flex flex-col overflow-x-clip bg-[var(--background)] text-[var(--foreground)] antialiased [color-scheme:dark]">
         <ClientStorageBuildMigration buildId={appBuildId} />
         <Providers>
           <RefreshToHome />
@@ -107,13 +106,7 @@ export default function RootLayout({
             <ScrollPositionRestore />
             <CatalogNavSync />
           </Suspense>
-          <Header />
-          <div className="wrapper main relative z-0 flex w-full min-w-0 flex-col overflow-x-hidden">
-            {children}
-          </div>
-          <SiteFooter />
-          <FloatingCartFab />
-          <ScrollToTopButton />
+          <SiteChrome chrome={chrome}>{children}</SiteChrome>
         </Providers>
         <Suspense fallback={null}>
           <YandexMetrika />

@@ -7,7 +7,71 @@ const nextPublicAppBuildId =
   process.env.npm_package_version?.trim() ||
   "dev";
 
+/**
+ * Статические заголовки на все пути.
+ * `proxy.ts` матчит только `/`, `/api` и `/admin`, поэтому заголовки там
+ * не покрыли бы каталог, карточки и статику. Nonce не используем:
+ * Next.js и сниппет Яндекс.Метрики вставляют inline-скрипты без nonce,
+ * поэтому в script-src остаётся 'unsafe-inline' (не пользовательский HTML).
+ * HSTS только в production, чтобы не запинить http://localhost.
+ */
+const securityHeaders: { key: string; value: string }[] = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  {
+    key: "Permissions-Policy",
+    value: "camera=(), microphone=(), geolocation=()",
+  },
+  /**
+   * same-origin изолирует window.opener. Ссылки на Telegram открываются с noopener.
+   * Webvisor Метрики может перестать писать сессии — если сломается, ослабить до
+   * same-origin-allow-popups.
+   */
+  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
+  /**
+   * Чужие сайты не смогут встроить наши ответы. Картинки и шрифты с нашего
+   * origin и с Vercel Blob по-прежнему грузятся страницей (CORP проверяется
+   * у ресурса-источника, не у HTML, который их запрашивает).
+   */
+  { key: "Cross-Origin-Resource-Policy", value: "same-origin" },
+  {
+    key: "Content-Security-Policy",
+    value: [
+      "default-src 'self'",
+      "base-uri 'self'",
+      "object-src 'none'",
+      "frame-ancestors 'self'",
+      "form-action 'self'",
+      // unsafe-inline: рантайм Next.js и фиксированный сниппет Метрики (YandexMetrika.tsx).
+      // unsafe-eval только в dev: webpack там собирает скрипты через eval, без этого гидрация не стартует.
+      `script-src 'self' 'unsafe-inline' ${process.env.NODE_ENV === "production" ? "" : "'unsafe-eval' "}https://mc.yandex.ru https://mc.yandex.com https://yastatic.net`,
+      // unsafe-inline: атрибуты style={{}} и CSS-переменные, не пользовательский HTML.
+      "style-src 'self' 'unsafe-inline'",
+      "font-src 'self' data:",
+      "img-src 'self' blob: data: https://mc.yandex.ru https://mc.yandex.com https://*.public.blob.vercel-storage.com",
+      "media-src 'self' blob: https://*.public.blob.vercel-storage.com",
+      "connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.com https://mc.webvisor.org wss://mc.yandex.ru wss://mc.yandex.com",
+      "frame-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.com",
+      "child-src blob: https://mc.yandex.ru https://mc.yandex.com",
+      "worker-src 'self' blob:",
+      ...(process.env.NODE_ENV === "production"
+        ? ["upgrade-insecure-requests"]
+        : []),
+    ].join("; "),
+  },
+];
+
+if (process.env.NODE_ENV === "production") {
+  securityHeaders.unshift({
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains; preload",
+  });
+}
+
 const nextConfig: NextConfig = {
+  poweredByHeader: false,
+  allowedDevOrigins: ["127.0.0.1"],
   env: {
     NEXT_PUBLIC_APP_BUILD_ID: nextPublicAppBuildId,
   },
@@ -77,6 +141,24 @@ const nextConfig: NextConfig = {
       };
     }
     return config;
+  },
+  async headers() {
+    const privateCache = [
+      { key: "Cache-Control", value: "private, no-store" },
+    ];
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
+      },
+      { source: "/account", headers: privateCache },
+      { source: "/account/:path*", headers: privateCache },
+      { source: "/cart", headers: privateCache },
+      { source: "/checkout", headers: privateCache },
+      { source: "/favorites", headers: privateCache },
+      { source: "/admin", headers: privateCache },
+      { source: "/admin/:path*", headers: privateCache },
+    ];
   },
   async redirects() {
     return [

@@ -55,7 +55,7 @@ const RARITY_CORNER_BADGE: Record<CardRarity, string> = {
   limited:
     "border-amber-400/70 bg-amber-950/90 text-amber-100 shadow-[0_0_14px_rgba(251,191,36,0.5)]",
   adult:
-    "border-rose-400/70 bg-rose-950/90 text-rose-100 shadow-[0_0_14px_rgba(244,63,94,0.55)]",
+    "border-rose-400/70 bg-rose-950/90 text-rose-100 shadow-[0_0_14px_rgba(236,72,153,0.55)]",
   replica:
     "border-sky-400/70 bg-sky-950/90 text-sky-100 shadow-[0_0_14px_rgba(56,189,248,0.5)]",
   novelty:
@@ -94,7 +94,7 @@ const PARTICLE_RGB: Record<CardRarity, { r: number; g: number; b: number }> = {
 const CURSOR_GLOW: Record<CardRarity, string> = {
   common: "radial-gradient(circle, rgba(161,161,170,0.3), transparent 70%)",
   limited: "radial-gradient(circle, rgba(251,191,36,0.35), transparent 70%)",
-  adult: "radial-gradient(circle, rgba(244,63,94,0.35), transparent 70%)",
+  adult: "radial-gradient(circle, rgba(236,72,153,0.35), transparent 70%)",
   replica:
     "radial-gradient(circle, rgba(56,189,248,0.35), transparent 70%)",
   novelty: "radial-gradient(circle, rgba(52,211,153,0.35), transparent 70%)",

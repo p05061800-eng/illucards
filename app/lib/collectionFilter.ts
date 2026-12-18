@@ -1,4 +1,5 @@
 import type { StoredCard } from "@/app/api/cards/route";
+import { bilingualFieldsMatch } from "@/app/lib/bilingualSearch";
 import { cardHasRarityTag } from "@/app/lib/cardRarityTags";
 import { effectiveCardPriceByn } from "@/app/lib/formatPrice";
 
@@ -53,15 +54,11 @@ export function cardMatchesTypeFilters(
 }
 
 export function cardMatchesSearch(card: StoredCard, q: string): boolean {
-  const t = q.trim().toLowerCase();
-  if (!t) return true;
-  const parts = [
-    card.title,
-    card.description,
-    card.subcategory,
-    card.category,
-  ].map((s) => (s ?? "").toLowerCase());
-  return parts.some((s) => s.includes(t));
+  if (!q.trim()) return true;
+  return bilingualFieldsMatch(
+    [card.title, card.description, card.subcategory, card.category],
+    q,
+  );
 }
 
 export function filterCollectionCards(

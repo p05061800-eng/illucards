@@ -6,6 +6,7 @@ import { parseCardsJson } from "@/app/lib/cardsJson";
 import type { CategoryTile } from "@/app/lib/categoriesJson";
 import { parseCategoriesJson } from "@/app/lib/categoriesJson";
 import { sortSectionCardsForDefaultCatalog } from "@/app/lib/collectionFilter";
+import { buildCollectionSummaries } from "@/app/lib/collectionSummaries";
 import { resolveTmntCollections } from "@/app/lib/tmntCollections";
 
 const CARDS_PATH = path.join(process.cwd(), "data", "cards.json");
@@ -29,12 +30,21 @@ async function readFileCategories(): Promise<CategoryTile[]> {
   }
 }
 
+export type ProductCollectionLink = {
+  name: string;
+  href: string;
+  art: string;
+  fit: "cover" | "contain";
+  count: number;
+};
+
 export type ProductPageData = {
   card: StoredCard;
   categoryCards: StoredCard[];
   categoryNames: string[];
   firstCardIdByCategory: Record<string, string>;
   tmntCollections: ReturnType<typeof resolveTmntCollections>;
+  collections: ProductCollectionLink[];
 };
 
 function bundleFromList(
@@ -58,12 +68,22 @@ function bundleFromList(
     const first = sortSectionCardsForDefaultCatalog(inCat, all)[0];
     if (first) firstCardIdByCategory[name] = first.id;
   }
+  const collections = buildCollectionSummaries(all, categoryTiles)
+    .summaries.filter((s) => s.name !== cat && s.count > 0)
+    .map((s) => ({
+      name: s.name,
+      href: s.href,
+      art: s.packArt,
+      fit: s.packFit,
+      count: s.count,
+    }));
   return {
     card,
     categoryCards,
     categoryNames,
     firstCardIdByCategory,
     tmntCollections: resolveTmntCollections(categoryTiles),
+    collections,
   };
 }
 

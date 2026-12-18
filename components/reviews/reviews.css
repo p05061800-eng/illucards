@@ -1,0 +1,326 @@
+/* ---------- Страница «Отзывы» ---------- */
+
+.ic-rv {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  gap: 1rem;
+  width: min(100% - 2rem, 720px);
+  margin: 0 auto;
+  padding: 2rem 0 4rem;
+}
+
+.ic-rv-head {
+  display: grid;
+  gap: 0.5rem;
+  margin-bottom: 0.25rem;
+}
+
+.ic-rv-score {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.85rem;
+}
+
+.ic-rv-score b {
+  font-family: var(--hs-font-display), sans-serif;
+  font-size: 1.6rem;
+  color: #fff;
+}
+
+.ic-rv-stars {
+  display: inline-flex;
+  gap: 1px;
+  color: rgba(255, 255, 255, 0.18);
+  font-size: 0.85rem;
+  line-height: 1;
+}
+
+.ic-rv-stars.is-lg {
+  font-size: 1.05rem;
+}
+
+.ic-rv-stars i {
+  font-style: normal;
+}
+
+.ic-rv-stars i.is-on {
+  color: #fbbf24;
+}
+
+.ic-rv-panel {
+  border: 1px solid rgba(255, 255, 255, 0.07);
+  border-radius: 14px;
+  background: rgba(16, 12, 22, 0.92);
+  padding: 1.1rem;
+}
+
+/* Форма */
+.ic-rv-form {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.ic-rv-form__title {
+  margin: 0;
+  font-family: var(--hs-font-display), sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.ic-rv-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.ic-rv-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.ic-rv-rate {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.ic-rv-rate button {
+  padding: 0 0.1rem;
+  background: none;
+  border: 0;
+  color: rgba(255, 255, 255, 0.2);
+  font-size: 1.6rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 0.15s, transform 0.15s;
+}
+
+.ic-rv-rate button.is-on {
+  color: #fbbf24;
+}
+
+.ic-rv-rate button:hover {
+  transform: scale(1.1);
+}
+
+.ic-rv-input {
+  width: 100%;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  padding: 0.7rem 0.85rem;
+  color: #fff;
+  font-size: 0.9rem;
+  resize: vertical;
+}
+
+.ic-rv-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.ic-rv-input:focus {
+  outline: none;
+  border-color: rgba(217, 70, 239, 0.6);
+  box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.15);
+}
+
+.ic-rv-drop {
+  min-height: 46px;
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.ic-rv-drop:hover:not(:disabled) {
+  border-color: rgba(236, 72, 153, 0.7);
+  color: #fff;
+}
+
+.ic-rv-files {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ic-rv-files li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  max-width: 100%;
+  padding: 0.25rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 8px;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.ic-rv-files li span {
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ic-rv-files button {
+  background: none;
+  border: 0;
+  color: #fb7185;
+  cursor: pointer;
+}
+
+.ic-rv-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.ic-rv-hint.is-center {
+  text-align: center;
+}
+
+.ic-rv-msg {
+  margin: 0;
+  font-size: 0.82rem;
+}
+
+.ic-rv-msg.is-err {
+  color: #fb7185;
+}
+
+.ic-rv-msg.is-ok {
+  color: #34d399;
+}
+
+.ic-rv-submit {
+  min-height: 46px;
+  border: 0;
+  border-radius: 10px;
+  background: linear-gradient(90deg, #8b5cf6, #d946ef 55%, #ec4899);
+  box-shadow: 0 8px 26px -8px rgba(217, 70, 239, 0.7);
+  color: #fff;
+  font-weight: 700;
+  cursor: pointer;
+  transition: filter 0.2s;
+}
+
+.ic-rv-submit:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+
+.ic-rv-submit:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+/* Лента */
+.ic-rv-list {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ic-rv-item {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.ic-rv-item__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.6rem;
+}
+
+.ic-rv-item__name {
+  font-size: 0.92rem;
+}
+
+.ic-rv-item__date {
+  margin-left: auto;
+  font-size: 0.72rem;
+  color: rgba(255, 255, 255, 0.4);
+}
+
+.ic-rv-item__card {
+  justify-self: start;
+  padding: 0.15rem 0.55rem;
+  border: 1px solid rgba(192, 132, 252, 0.35);
+  border-radius: 999px;
+  font-size: 0.7rem;
+  color: #e9d5ff;
+}
+
+.ic-rv-item__text {
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.6;
+  color: rgba(255, 255, 255, 0.78);
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
+.ic-rv-media {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.ic-rv-media__img {
+  width: 84px;
+  height: 84px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.ic-rv-media__img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.ic-rv-media__video {
+  width: min(100%, 260px);
+  max-height: 340px;
+  border-radius: 10px;
+  background: #000;
+}
+
+.ic-rv-reply {
+  padding: 0.7rem 0.85rem;
+  border-left: 3px solid #d946ef;
+  border-radius: 0 10px 10px 0;
+  background: rgba(217, 70, 239, 0.08);
+}
+
+.ic-rv-reply__who {
+  display: block;
+  margin-bottom: 0.25rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: #f0abfc;
+}
+
+.ic-rv-reply p {
+  margin: 0;
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: rgba(255, 255, 255, 0.75);
+  white-space: pre-line;
+}
+
+.ic-rv-empty {
+  text-align: center;
+  color: rgba(255, 255, 255, 0.5);
+}

@@ -21,7 +21,7 @@ import { IMAGE_W, sizedImageSrc } from "@/app/lib/sizedImage";
 import { saveCurrentScrollPosition } from "@/app/lib/catalogScrollRestore";
 import { stashProductCard } from "@/app/lib/productCardPreview";
 import { restorePageScrollAfterLayoutChange } from "@/app/lib/preservePageScroll";
-import { buildNoveltiesCarouselCards } from "@/app/lib/noveltiesHeroCarousel";
+import { buildHeroShowcaseCards } from "@/app/lib/noveltiesHeroCarousel";
 import { sortSectionCardsForDefaultCatalog } from "@/app/lib/collectionFilter";
 import {
   CardViewer,
@@ -114,7 +114,7 @@ export default function HeroSection({
 
   /** Все активные новинки из каталога (не зависят от выбранной категории в герое). */
   const allNoveltiesCards = useMemo(
-    () => buildNoveltiesCarouselCards(cards),
+    () => buildHeroShowcaseCards(cards),
     [cards],
   );
 
@@ -438,7 +438,7 @@ export default function HeroSection({
                       <div className="hero-product-stage">
                         <div className="hero-title hero-novelty-header w-full shrink-0 text-center">
                           <div className="hero-novelty-header-inner mx-auto flex w-full max-w-full flex-col items-center gap-1">
-                            <h2 className="hero-novelties-title hero-wordmark-shine hero-wordmark-shine--mirror hero-scale-wordmark relative m-0 mx-auto block w-full max-w-full origin-center text-balance text-center font-bold tracking-tight drop-shadow-[0_2px_0_rgba(0,0,0,0.55),0_10px_36px_rgba(109,40,217,0.45),0_22px_48px_rgba(0,0,0,0.45)]">
+                            <h2 className="hero-novelties-title hero-wordmark-shine hero-wordmark-shine--mirror hero-scale-wordmark relative m-0 mx-auto block w-full max-w-full origin-center text-balance text-center font-bold tracking-tight drop-shadow-[0_2px_0_rgba(0,0,0,0.55),0_10px_36px_rgba(126,34,206,0.45),0_22px_48px_rgba(0,0,0,0.45)]">
                               Новинки
                             </h2>
                             {activeBrowseCards.length > 1 ? (
@@ -552,7 +552,7 @@ export default function HeroSection({
                                     className={[
                                       "hero-novelties-thumb shrink-0 overflow-hidden rounded-lg border-2 bg-zinc-900 transition",
                                       active
-                                        ? "border-violet-400 shadow-[0_0_16px_rgba(168,85,247,0.45)]"
+                                        ? "border-violet-400 shadow-[0_0_16px_rgba(217,70,239,0.45)]"
                                         : "border-white/10 opacity-75 hover:border-violet-300/50 hover:opacity-100",
                                     ].join(" ")}
                                   >

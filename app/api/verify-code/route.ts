@@ -6,11 +6,16 @@ import {
 } from "@/app/lib/telegramLoginCodesStore";
 import { botVerifyLoginCode } from "@/app/lib/telegramBotRenderApi";
 import { syncCartToTelegramBotAfterVerify } from "@/app/lib/telegramCartBotSync";
+import { clientIp, rateLimit } from "@/app/lib/rateLimit";
+import { tooManyRequests } from "@/app/lib/tooManyRequests";
 
 const SERVICE_UNAVAILABLE_MSG =
   "Сервис входа временно недоступен. Подождите минуту, нажмите «Войти через Telegram» и введите новый код.";
 
 export async function POST(request: Request) {
+  const limited = rateLimit(`verify-code:${clientIp(request)}`, 10, 15 * 60 * 1000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfterSec);
+
   let body: unknown;
   try {
     body = await request.json();

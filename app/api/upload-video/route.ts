@@ -1,5 +1,7 @@
 import { randomUUID } from "crypto";
 import { NextResponse } from "next/server";
+import { clientIp, rateLimit } from "@/app/lib/rateLimit";
+import { tooManyRequests } from "@/app/lib/tooManyRequests";
 import { savePublicUpload } from "@/app/lib/durableJson";
 import { tryTranscodeToTmntPosterMp4 } from "@/app/lib/tmntHoverVideo";
 
@@ -35,6 +37,9 @@ function resolveVideoExt(file: File): string | null {
 }
 
 export async function POST(req: Request) {
+  const limited = rateLimit(`upload-video:${clientIp(req)}`, 8, 10 * 60 * 1000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfterSec);
+
   const data = await req.formData();
   const file = data.get("file");
 

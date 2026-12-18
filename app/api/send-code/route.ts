@@ -4,6 +4,8 @@ import {
   normalizeTelegramUsername,
 } from "@/app/lib/telegramBotUsersStore";
 import { botSendLoginCode } from "@/app/lib/telegramBotRenderApi";
+import { clientIp, rateLimit } from "@/app/lib/rateLimit";
+import { tooManyRequests } from "@/app/lib/tooManyRequests";
 
 const NOT_FOUND_MSG = "Пользователь не писал боту";
 
@@ -12,6 +14,9 @@ const NOT_FOUND_MSG = "Пользователь не писал боту";
  * Локальный fallback: если бот недоступен, код в Redis сайта не выдаётся без бота.
  */
 export async function POST(request: Request) {
+  const limited = rateLimit(`send-code:${clientIp(request)}`, 5, 15 * 60 * 1000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfterSec);
+
   let body: unknown;
   try {
     body = await request.json();

@@ -2,25 +2,22 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BadgePercent, Heart, ShieldCheck, Truck } from "lucide-react";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { Heart } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
 import type { StoredCard } from "../../api/cards/route";
-import type { UserReviewEntry } from "@/app/lib/userReviews";
+import type { ProductCollectionLink } from "@/app/lib/loadProductPageData";
 import { CardDescriptionText } from "../../components/CardDescriptionText";
 import { CardRatingStars } from "../../components/CardRatingStars";
 import { FavoritePopup } from "../../components/FavoritePopup";
-import { InteractiveRating } from "../../components/InteractiveRating";
 import { useMergedRating } from "../../context/CardRatingsContext";
 import { useFavorites } from "../../context/FavoritesContext";
+import { useCart } from "../../context/CartContext";
 import { useAddToCartWithFeedback } from "../../lib/cartUx/useAddToCartWithFeedback";
-import {
-  filterCollectionCards,
-  sortCardsByPrice,
-  sortSectionCardsForDefaultCatalog,
-} from "@/app/lib/collectionFilter";
+import { sortSectionCardsForDefaultCatalog } from "@/app/lib/collectionFilter";
 import { rememberCatalogReturnCardId } from "../../lib/catalogScrollRestore";
-import { CatalogBackLink } from "@/app/components/CatalogBackLink";
 import { collectionPath } from "../../lib/collectionAnchor";
+import { collectionAccent } from "@/app/lib/collectionAccent";
+import { cardsCountLabel } from "@/app/lib/cardsWord";
 import { IMAGE_W, sizedImageSrc } from "../../lib/sizedImage";
 import {
   isTmntCategory,
@@ -32,56 +29,27 @@ import {
   cardArtFaceFitStyle,
   cardArtFaceObjectFitClass,
 } from "../../lib/imageFocus";
-import { useCatalogFilter } from "@/app/context/CatalogFilterContext";
 import { useCategoryPlateHighlight } from "@/app/context/CategoryFramesContext";
 import { CardPriceDualRow } from "../../components/CardPriceDualRow";
 import {
   AdultContentBlurGate,
   isAdultAgeGateTarget,
 } from "../../components/AdultContentBlurGate";
-import {
-  cardRequiresAgeConfirmation,
-} from "../../lib/cardRequiresAgeConfirmation";
+import { cardRequiresAgeConfirmation } from "../../lib/cardRequiresAgeConfirmation";
 import { stashProductCard } from "../../lib/productCardPreview";
 import { useCardLinkTouchNav } from "../../lib/useCardLinkTouchNav";
 import { CatalogCardRarityFrame } from "../../components/CatalogCardRarityFrame";
 import { useAdultContentGateOptional } from "../../context/AdultContentContext";
-import { ProductReviewsSection } from "../../components/ProductReviewsSection";
 import { CardProductGallery } from "./CardProductGallery";
 import { CustomOrderBuyPanel } from "./CustomOrderBuyPanel";
 import { isCustomOrderCategory } from "@/app/lib/customOrderHeroCarousel";
-import type { CardRarity } from "../../lib/cardRarityTags";
-import {
-  formatRarityLabelsRu,
-  primaryRarityForUi,
-} from "../../lib/cardRarityTags";
+import { formatRarityLabelsRu } from "../../lib/cardRarityTags";
+import { ChevronIcon } from "@/components/site/icons";
 
-const RARITY_BADGE: Record<CardRarity, string> = {
-  common:
-    "border-zinc-500/50 bg-zinc-900/90 text-zinc-200 shadow-[0_0_12px_rgba(161,161,170,0.25)]",
-  limited:
-    "border-amber-400/50 bg-amber-950/80 text-amber-100 shadow-[0_0_16px_rgba(251,191,36,0.35)]",
-  adult:
-    "border-rose-400/50 bg-rose-950/80 text-rose-100 shadow-[0_0_16px_rgba(244,63,94,0.35)]",
-  replica:
-    "border-sky-400/50 bg-sky-950/80 text-sky-100 shadow-[0_0_16px_rgba(56,189,248,0.35)]",
-  novelty:
-    "border-emerald-400/50 bg-emerald-950/80 text-emerald-100 shadow-[0_0_16px_rgba(52,211,153,0.35)]",
-  hot_price:
-    "border-fuchsia-400/60 bg-gradient-to-r from-fuchsia-600 to-pink-600 text-white shadow-[0_0_20px_rgba(217,70,239,0.45)]",
-};
-
-function ratingCountWord(n: number): string {
-  const m = n % 100;
-  if (m >= 11 && m <= 14) return "оценок";
-  const mod = n % 10;
-  if (mod === 1) return "оценка";
-  if (mod >= 2 && mod <= 4) return "оценки";
-  return "оценок";
-}
+const MAX_QTY = 99;
 
 const MINI_RAIL_ADULT_BADGE =
-  "pointer-events-none absolute right-0.5 top-0.5 z-[130] rounded border border-rose-400/85 bg-rose-950/92 px-1 py-0.5 text-[9px] font-extrabold uppercase leading-none text-rose-50 shadow-[0_0_12px_rgba(244,63,94,0.35)]";
+  "pointer-events-none absolute right-0.5 top-0.5 z-[130] rounded border border-rose-400/85 bg-rose-950/92 px-1 py-0.5 text-[9px] font-extrabold uppercase leading-none text-rose-50 shadow-[0_0_12px_rgba(236,72,153,0.35)]";
 
 function MiniRailCard({ card: c }: { card: StoredCard }) {
   const router = useRouter();
@@ -186,8 +154,10 @@ function CardMiniRail({
 }) {
   if (cards.length === 0) return null;
   return (
-    <section className="border-t border-white/10 pt-7">
-      <h2 className="mb-3 text-base font-bold text-white">{title}</h2>
+    <section className="ic-panel mt-6">
+      <div className="ic-panel__head">
+        <h2 className="ic-panel__kicker ic-panel__kicker--lg">{title}</h2>
+      </div>
       <div className="scrollbar-hide flex gap-2.5 overflow-x-auto pb-2 sm:gap-3">
         {cards.map((c) => (
           <MiniRailCard key={c.id} card={c} />
@@ -197,55 +167,38 @@ function CardMiniRail({
   );
 }
 
+function effectLabel(effect: StoredCard["effect"]): string {
+  if (!effect) return "";
+  if (effect === "3d-horizontal") return "3D";
+  if (effect === "morphing") return "Morphing";
+  return effect.toUpperCase();
+}
+
 type Props = {
   card: StoredCard;
   categoryCards: StoredCard[];
   categoryNames?: string[];
   firstCardIdByCategory?: Record<string, string>;
   tmntCollections?: readonly TmntCollectionDef[];
+  collections?: ProductCollectionLink[];
 };
 
 export default function CardProductContent({
   card,
   categoryCards,
   tmntCollections = resolveTmntCollections(),
+  collections = [],
 }: Props) {
-  const [favoritePopup, setFavoritePopup] = useState(false);
-  const { isFavorite, toggleFavorite } = useFavorites();
-  const {
-    search,
-    categoryFilter,
-    typeFilter,
-    toggleType,
-    priceSort,
-    filtersOpen,
-  } = useCatalogFilter();
-  const { setHighlightCategory } = useCategoryPlateHighlight();
   const router = useRouter();
+  const [favoritePopup, setFavoritePopup] = useState(false);
+  const [qty, setQty] = useState(1);
+  const { isFavorite, toggleFavorite } = useFavorites();
+  const { addToCart } = useCart();
+  const { setHighlightCategory } = useCategoryPlateHighlight();
   const liked = isFavorite(card.id);
   const addToCartWithFeedback = useAddToCartWithFeedback();
-  const rarityUi = primaryRarityForUi(card);
-  const rarityLine = formatRarityLabelsRu(card);
-  const backHref = card.category?.trim()
-    ? collectionPath(card.category)
-    : "/collection";
   const inStock = card.inStock !== false;
-  const merged = useMergedRating(card);
-  const adminReviews = card.reviews ?? [];
-  const [userReviews, setUserReviews] = useState<UserReviewEntry[]>([]);
-
-  const refreshUserReviews = useCallback(() => {
-    void fetch(`/api/user-reviews?cardId=${encodeURIComponent(card.id)}`)
-      .then((res) => res.json())
-      .then((d: { reviews?: UserReviewEntry[] }) => {
-        setUserReviews(d.reviews ?? []);
-      })
-      .catch(() => {});
-  }, [card.id]);
-
-  useEffect(() => {
-    refreshUserReviews();
-  }, [refreshUserReviews]);
+  const isCustom = isCustomOrderCategory(card.category);
 
   useEffect(() => {
     rememberCatalogReturnCardId(card.id);
@@ -259,40 +212,21 @@ export default function CardProductContent({
 
   const moreFromCategory = categoryCards.filter((c) => c.id !== card.id);
 
-  /**
-   * Листание стрелками: только карточки выбранной категории (или категории текущей карточки),
-   * с учётом фильтров из шапки.
-   */
-  const galleryBrowseCards = useMemo(() => {
-    const scopeCategory =
-      categoryFilter.trim() || card.category?.trim() || "";
+  /** Листание стрелками — по карточкам коллекции в порядке каталога. */
+  const browseCards = useMemo(() => {
+    const cat = card.category?.trim() ?? "";
     const pool = categoryCards.length > 0 ? categoryCards : [card];
-    const inCategory = scopeCategory
-      ? pool.filter((c) => (c.category?.trim() ?? "") === scopeCategory)
+    const inCategory = cat
+      ? pool.filter((c) => (c.category?.trim() ?? "") === cat)
       : pool;
-
-    const base =
+    const sorted =
       inCategory.length > 0
         ? sortSectionCardsForDefaultCatalog([...inCategory], pool)
         : [card];
+    return sorted.some((c) => c.id === card.id) ? sorted : [card, ...sorted];
+  }, [categoryCards, card]);
 
-    const filtered = filterCollectionCards(base, {
-      search,
-      category: categoryFilter,
-      typeFilter,
-    });
-    const sorted = sortCardsByPrice(filtered, priceSort);
-    if (sorted.length === 0) return [card];
-    if (sorted.some((c) => c.id === card.id)) return sorted;
-    return [card, ...sorted];
-  }, [
-    categoryCards,
-    card,
-    search,
-    categoryFilter,
-    typeFilter,
-    priceSort,
-  ]);
+  const number = Math.max(0, browseCards.findIndex((c) => c.id === card.id)) + 1;
 
   const onFavoriteClick = useCallback(() => {
     const was = isFavorite(card.id);
@@ -300,218 +234,176 @@ export default function CardProductContent({
     if (!was) setFavoritePopup(true);
   }, [card, isFavorite, toggleFavorite]);
 
+  const addQty = useCallback(() => {
+    const source = document.querySelector("[data-cart-fly-source]");
+    addToCartWithFeedback(card, source as HTMLElement | null);
+    for (let i = 1; i < qty; i++) addToCart(card);
+  }, [addToCart, addToCartWithFeedback, card, qty]);
+
+  const orderNow = useCallback(() => {
+    addQty();
+    router.push("/checkout");
+  }, [addQty, router]);
+
+  const subName = isTmntCategory(card.category)
+    ? tmntCollectionName(card.subcategory, tmntCollections)
+    : card.subcategory?.trim() ?? "";
+  const aboutImage = card.backImage?.trim() || card.frontImage?.trim() || "";
+  const accentStyle = { "--acc": collectionAccent(card.category ?? "") } as CSSProperties;
+
   return (
     <>
       <FavoritePopup show={favoritePopup} onClose={() => setFavoritePopup(false)} />
 
-      <div className="relative z-10 mx-auto flex w-full max-w-[1200px] flex-col gap-5 px-4 pb-20 pt-2 sm:gap-6 sm:px-5 sm:pt-4 lg:gap-8 lg:px-8 xl:max-w-[1240px] xl:px-10">
-        <CatalogBackLink href={backHref} parent="collection" showFilter />
-
-        {filtersOpen ? (
-          <div className="mb-4 rounded-2xl border border-white/10 bg-zinc-950/80 p-4 text-sm text-zinc-200 shadow-[0_0_30px_rgba(0,0,0,0.25)]">
-            <div>
-              <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-zinc-400">
-                Тип карточки
-              </label>
-              <div className="grid gap-2 sm:grid-cols-2">
-                {[
-                  { key: "adult", label: "18+" },
-                  { key: "limited", label: "Лимитированные" },
-                  { key: "common", label: "Обычные" },
-                  { key: "replica", label: "Реплики" },
-                  { key: "hotPrice", label: "Горячая цена" },
-                  { key: "novelties", label: "Новинки" },
-                ].map(({ key, label }) => (
-                  <button
-                    key={key}
-                    type="button"
-                    onClick={() => toggleType(key as keyof typeof typeFilter)}
-                    className={`inline-flex items-center justify-center rounded-full border px-3 py-1.5 text-xs font-semibold transition ${
-                      typeFilter[key as keyof typeof typeFilter]
-                        ? "border-violet-400/70 bg-violet-500/15 text-violet-100"
-                        : "border-white/10 bg-white/5 text-zinc-300 hover:border-violet-400/30 hover:bg-white/10 hover:text-white"
-                    }`}
-                  >
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </div>
-          </div>
-        ) : null}
-
-        <div className="overflow-visible rounded-2xl border border-white/[0.07] bg-gradient-to-br from-zinc-950/95 via-zinc-950/80 to-violet-950/[0.35] p-4 shadow-[0_0_56px_-20px_rgba(88,28,135,0.4)] sm:p-6 lg:p-8 xl:p-9">
-          <div className="grid gap-7 overflow-visible md:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] md:items-start md:gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-12">
-          <div className="order-1 -mt-1 min-w-0 overflow-visible px-0 sm:-mt-2 sm:px-1 md:sticky md:top-16 lg:top-20">
-            <CardProductGallery card={card} browseCards={galleryBrowseCards} />
+      <div className="ic-product">
+        <div className="ic-product__grid">
+          <div className="ic-product__left">
+            <CardProductGallery card={card} browseCards={browseCards} />
           </div>
 
-          <div className="order-2 flex min-w-0 flex-col pt-1 md:max-w-none md:pt-0 lg:pr-1">
-            <div className="mb-3 flex flex-wrap gap-1.5">
-              <span
-                className={`inline-flex rounded-full border px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${RARITY_BADGE[rarityUi]}`}
-              >
-                {rarityLine}
-              </span>
-              {card.isNew ? (
-                <span className="inline-flex items-center rounded-full border border-emerald-400/45 bg-emerald-950/60 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-100">
-                  Новинка
+          <div className="ic-product__right">
+            <section className="ic-panel" style={accentStyle}>
+              <div className="ic-buy__top">
+                {card.category ? (
+                  <Link href={collectionPath(card.category)} className="ic-buy__col">
+                    {card.category}
+                  </Link>
+                ) : null}
+                <span className="ic-buy__no">№ {String(number).padStart(3, "0")}</span>
+                <span className={inStock ? "ic-buy__stock" : "ic-buy__stock is-out"}>
+                  {inStock ? "В наличии" : "Раскупили"}
                 </span>
-              ) : null}
-              {inStock ? (
-                <span className="inline-flex items-center rounded-full border border-emerald-500/40 bg-emerald-950/50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                  В наличии
-                </span>
-              ) : (
-                <span className="inline-flex items-center rounded-full border border-rose-500/40 bg-rose-950/50 px-2.5 py-0.5 text-[11px] font-semibold text-rose-200">
-                  Уже раскупили
-                </span>
-              )}
-            </div>
-
-            <h1 className="mb-2 text-2xl font-bold leading-tight text-white sm:text-[1.65rem] md:text-3xl xl:text-[2rem]">
-              {card.title}
-            </h1>
-
-            <div className="mb-4 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-zinc-400 sm:text-sm">
-              <Link
-                href={collectionPath(card.category)}
-                className="font-medium text-violet-300/95 transition hover:text-violet-200 hover:underline"
-              >
-                {card.category}
-              </Link>
-              {isTmntCategory(card.category) ? (
-                <span className="text-zinc-500">
-                  · {tmntCollectionName(card.subcategory, tmntCollections)}
-                </span>
-              ) : card.subcategory?.trim() ? (
-                <span className="text-zinc-500">· {card.subcategory.trim()}</span>
-              ) : null}
-              {card.effect ? (
-                <span className="rounded-lg border border-white/10 bg-white/[0.04] px-2 py-0.5 text-xs uppercase tracking-wide text-zinc-400">
-                  {card.effect === "3d-horizontal"
-                    ? "3D"
-                    : card.effect === "morphing"
-                      ? "Morphing"
-                      : card.effect}
-                </span>
-              ) : null}
-            </div>
-
-            <div className="mb-2 flex flex-wrap items-center gap-2.5">
-              <CardRatingStars value={merged.avg} compact />
-              <span className="text-base font-semibold tabular-nums text-amber-200 sm:text-[0.95rem]">
-                {merged.avg.toFixed(1)}
-              </span>
-              <span className="text-xs text-zinc-500 sm:text-sm">
-                {merged.totalCount}{" "}
-                {ratingCountWord(merged.totalCount)}
-              </span>
-            </div>
-
-            <div className="mb-4">
-              <InteractiveRating cardId={card.id} compact />
-            </div>
-
-            <div className="mb-4 flex flex-wrap gap-2">
-              <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900/60 px-2.5 py-1.5 text-[11px] text-zinc-200">
-                <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-400" />
-                Лучшее качество
               </div>
-              <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900/60 px-2.5 py-1.5 text-[11px] text-zinc-200">
-                <Truck className="h-3.5 w-3.5 shrink-0 text-sky-400" />
-                Быстрая доставка
-              </div>
-              <div className="flex items-center gap-1.5 rounded-lg border border-white/10 bg-zinc-900/60 px-2.5 py-1.5 text-[11px] text-zinc-200">
-                <BadgePercent className="h-3.5 w-3.5 shrink-0 text-violet-400" />
-                Хорошая цена
-              </div>
-            </div>
 
-            <CardPriceDualRow card={card} variant="product" />
+              <h1 className="ic-buy__title">{card.title}</h1>
 
-            {isCustomOrderCategory(card.category) ? (
-              <>
+              {isCustom ? (
                 <CustomOrderBuyPanel card={card} inStock={inStock} />
-                <div className="mb-6 flex w-full max-w-xl sm:max-w-none">
-                  <button
-                    type="button"
-                    onClick={onFavoriteClick}
-                    aria-pressed={liked}
-                    className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition sm:min-w-[160px] ${
-                      liked
-                        ? "border border-rose-500/50 bg-rose-950/50 text-rose-100 shadow-[0_0_24px_rgba(244,63,94,0.2)] ring-1 ring-rose-400/35 hover:bg-rose-950/70"
-                        : "border border-white/15 bg-zinc-900/80 text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-rose-500/40 hover:bg-zinc-800/90 hover:text-white"
-                    }`}
-                  >
-                    <Heart
-                      className={`h-4 w-4 shrink-0 ${liked ? "fill-rose-400 text-rose-400" : "text-zinc-300"}`}
-                      aria-hidden
-                    />
-                    {liked ? "В избранном" : "В избранное"}
-                  </button>
-                </div>
-              </>
-            ) : (
-              <div className="mb-6 flex w-full max-w-xl flex-col gap-2.5 sm:max-w-none sm:flex-row sm:gap-3">
-                <button
-                  type="button"
-                  disabled={!inStock}
-                  onClick={() => {
-                    const source = document.querySelector("[data-cart-fly-source]");
-                    addToCartWithFeedback(card, source as HTMLElement | null);
-                  }}
-                  className="w-full rounded-xl border border-purple-500/45 bg-purple-950/40 px-4 py-2.5 text-sm font-semibold text-purple-100 transition hover:border-purple-400/55 hover:bg-purple-900/50 disabled:cursor-not-allowed disabled:opacity-40"
-                >
-                  В корзину
-                </button>
-                <button
-                  type="button"
-                  onClick={onFavoriteClick}
-                  aria-pressed={liked}
-                  className={`flex w-full items-center justify-center gap-2 rounded-xl py-2.5 text-sm font-semibold transition sm:min-w-[160px] ${
-                    liked
-                      ? "border border-rose-500/50 bg-rose-950/50 text-rose-100 shadow-[0_0_24px_rgba(244,63,94,0.2)] ring-1 ring-rose-400/35 hover:bg-rose-950/70"
-                      : "border border-white/15 bg-zinc-900/80 text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] hover:border-rose-500/40 hover:bg-zinc-800/90 hover:text-white"
-                  }`}
-                >
-                  <Heart
-                    className={`h-4 w-4 shrink-0 ${liked ? "fill-rose-400 text-rose-400" : "text-zinc-300"}`}
-                    aria-hidden
-                  />
-                  {liked ? "В избранном" : "В избранное"}
-                </button>
-              </div>
-            )}
+              ) : (
+                <>
+                  <div className="ic-buy__row">
+                    <div className="ic-buy__price">
+                      <CardPriceDualRow card={card} variant="product" />
+                      <span className="ic-buy__per">за карточку</span>
+                    </div>
+                    <div className="ic-qty" role="group" aria-label="Количество">
+                      <button
+                        type="button"
+                        aria-label="Меньше"
+                        disabled={qty <= 1}
+                        onClick={() => setQty((q) => Math.max(1, q - 1))}
+                      >
+                        −
+                      </button>
+                      <output aria-live="polite">{qty}</output>
+                      <button
+                        type="button"
+                        aria-label="Больше"
+                        disabled={qty >= MAX_QTY}
+                        onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}
+                      >
+                        +
+                      </button>
+                    </div>
+                  </div>
 
-            <section className="mb-6 rounded-xl border border-white/[0.06] bg-black/20 p-4 sm:p-5">
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
-                Описание
-              </h2>
-              <div className="max-w-none text-sm leading-relaxed text-zinc-300 sm:text-[0.9375rem]">
-                <CardDescriptionText
-                  text={card.description}
-                  fallback="Описание появится позже."
-                />
+                  <div className="ic-buy__cta">
+                    <button
+                      type="button"
+                      className="ic-btn ic-btn--primary"
+                      disabled={!inStock}
+                      onClick={orderNow}
+                    >
+                      Заказать
+                    </button>
+                    <button
+                      type="button"
+                      className="ic-btn"
+                      disabled={!inStock}
+                      onClick={addQty}
+                    >
+                      В корзину
+                    </button>
+                    <button
+                      type="button"
+                      className={liked ? "ic-btn ic-btn--icon is-on" : "ic-btn ic-btn--icon"}
+                      onClick={onFavoriteClick}
+                      aria-pressed={liked}
+                      aria-label={liked ? "Убрать из избранного" : "В избранное"}
+                    >
+                      <Heart className={`h-4 w-4 ${liked ? "fill-current" : ""}`} aria-hidden />
+                    </button>
+                  </div>
+                </>
+              )}
+
+              <div className="ic-buy__tags">
+                <span className="ic-tag">{formatRarityLabelsRu(card)}</span>
+                {card.effect ? <span className="ic-tag">{effectLabel(card.effect)}</span> : null}
+                {subName ? <span className="ic-tag">{subName}</span> : null}
+                {card.isNew ? <span className="ic-tag">Новинка</span> : null}
               </div>
             </section>
 
-            <ProductReviewsSection
-              cardId={card.id}
-              cardCategory={card.category}
-              mergedAvg={merged.avg}
-              mergedTotalCount={merged.totalCount}
-              adminReviews={adminReviews}
-              userReviews={userReviews}
-              onUserReviewsRefresh={refreshUserReviews}
-            />
+            <section className="ic-panel">
+              <div className="ic-panel__head">
+                <h2 className="ic-panel__kicker">О персонаже</h2>
+              </div>
+              <div className="ic-about">
+                <div className="ic-about__text">
+                  <CardDescriptionText
+                    text={card.description}
+                    fallback="Описание появится позже."
+                  />
+                </div>
+                {aboutImage && !cardRequiresAgeConfirmation(card) ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={sizedImageSrc(aboutImage, IMAGE_W.compact)}
+                    alt=""
+                    className="ic-about__img"
+                    loading="lazy"
+                  />
+                ) : null}
+              </div>
+            </section>
+
+            {collections.length > 0 ? (
+              <section className="ic-panel">
+                <div className="ic-panel__head">
+                  <h2 className="ic-panel__kicker ic-panel__kicker--lg">Другие коллекции</h2>
+                  <Link href="/collection" className="ic-panel__more">
+                    Все
+                    <ChevronIcon className="h-3 w-3" />
+                  </Link>
+                </div>
+                <ul className="ic-cols">
+                  {collections.slice(0, 8).map((c) => (
+                    <li key={c.href}>
+                      <Link href={c.href}>
+                        <span className="ic-cols__art">
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={c.art}
+                            alt=""
+                            loading="lazy"
+                            className={c.fit === "contain" ? "is-contain" : undefined}
+                          />
+                        </span>
+                        <span className="ic-cols__name">{c.name}</span>
+                        <span className="ic-cols__count">{cardsCountLabel(c.count)}</span>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            ) : null}
           </div>
-        </div>
         </div>
 
         {moreFromCategory.length > 0 ? (
           <CardMiniRail
-            title={`Ещё из категории «${card.category}»`}
+            title={`Ещё из «${card.category}»`}
             cards={moreFromCategory}
           />
         ) : null}

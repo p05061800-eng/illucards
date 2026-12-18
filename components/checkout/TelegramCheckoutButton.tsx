@@ -150,7 +150,7 @@ export function TelegramCheckoutButton({
         }}
         disabled={disabled}
         className={
-          "inline-flex w-full flex-wrap items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-violet-700 px-4 py-3.5 text-sm font-semibold text-white shadow-[0_10px_44px_rgba(124,58,237,0.5)] ring-1 ring-violet-400/40 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/90 disabled:pointer-events-none disabled:opacity-40 sm:gap-3 sm:px-6 sm:py-4 sm:text-base " +
+          "inline-flex w-full flex-wrap items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-violet-600 via-purple-600 to-violet-700 px-4 py-3.5 text-sm font-semibold text-white shadow-[0_10px_44px_rgba(192,38,211,0.5)] ring-1 ring-violet-400/40 transition hover:brightness-110 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-400/90 disabled:pointer-events-none disabled:opacity-40 sm:gap-3 sm:px-6 sm:py-4 sm:text-base " +
           className
         }
       >

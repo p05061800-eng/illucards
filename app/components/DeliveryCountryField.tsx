@@ -21,14 +21,14 @@ export function DeliveryCountryField({
 }: Props) {
   return (
     <div
-      className={`rounded-xl border border-violet-500/35 bg-gradient-to-br from-violet-950/50 via-purple-950/30 to-black/50 shadow-[0_0_20px_rgba(124,58,237,0.12)] ring-1 ring-inset ring-violet-400/15 ${
-        compact ? "p-2" : "rounded-2xl p-4 shadow-[0_0_28px_rgba(124,58,237,0.18)]"
+      className={`rounded-xl border border-violet-500/35 bg-gradient-to-br from-violet-950/50 via-purple-950/30 to-black/50 shadow-[0_0_20px_rgba(192,38,211,0.12)] ring-1 ring-inset ring-violet-400/15 ${
+        compact ? "p-2" : "rounded-2xl p-4 shadow-[0_0_28px_rgba(192,38,211,0.18)]"
       } ${className}`.trim()}
     >
       <div className={compact ? "flex flex-col gap-1.5" : "flex flex-col gap-3"}>
         <div className="flex items-center gap-2">
           <span
-            className="flex h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(167,139,250,0.9)]"
+            className="flex h-1.5 w-1.5 shrink-0 rounded-full bg-violet-400 shadow-[0_0_8px_rgba(232,121,249,0.9)]"
             aria-hidden
           />
           <label

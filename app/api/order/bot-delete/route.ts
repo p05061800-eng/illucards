@@ -1,6 +1,7 @@
 import type { NextRequest } from "next/server";
 import { NextResponse } from "next/server";
 import { getOrder } from "@/app/lib/ordersStore";
+import { rejectUnlessOrderUpdateSecret } from "@/app/lib/botApiAuth";
 
 /**
  * POST /api/order/bot-delete — legacy endpoint from бота.
@@ -8,13 +9,8 @@ import { getOrder } from "@/app/lib/ordersStore";
  * Body: { order_id: string, telegram_user_id: number }
  */
 export async function POST(request: NextRequest) {
-  const secret = process.env.ILLUCARDS_ORDER_UPDATE_SECRET?.trim();
-  if (secret) {
-    const auth = request.headers.get("authorization");
-    if (auth !== `Bearer ${secret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-  }
+  const denied = rejectUnlessOrderUpdateSecret(request);
+  if (denied) return denied;
 
   let body: unknown;
   try {

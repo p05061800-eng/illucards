@@ -1,4 +1,7 @@
-/** Иерархия витрины: главная → /collection → /collection/[slug] → /card/[id]. */
+/** Витрина магазина. Стартовый экран сайта — отдельно, на `/`. */
+export const STORE_HOME_PATH = "/shop";
+
+/** Иерархия витрины: магазин → /collection → /collection/[slug] → /card/[id]. */
 
 const STACK_KEY = "illucards:catalog-hierarchy-stack";
 
@@ -14,7 +17,7 @@ export function catalogPathname(path: string): string {
 export function isCatalogHierarchyPath(pathname: string): boolean {
   const p = catalogPathname(pathname);
   return (
-    p === "/" ||
+    p === STORE_HOME_PATH ||
     p === "/collection" ||
     p.startsWith("/collection/") ||
     p.startsWith("/card/")
@@ -36,7 +39,7 @@ export function isCardPath(pathname: string): boolean {
 
 function catalogDepth(pathname: string): number {
   const p = catalogPathname(pathname);
-  if (p === "/") return 0;
+  if (p === STORE_HOME_PATH) return 0;
   if (p === "/collection") return 1;
   if (p.startsWith("/collection/")) return 2;
   if (p.startsWith("/card/")) return 3;
@@ -103,13 +106,13 @@ export function peekCatalogHierarchyParent(): string | null {
 }
 
 export function acceptCardBackParent(parent: string): boolean {
-  return isCollectionSlugPath(parent) || parent === "/";
+  return isCollectionSlugPath(parent) || parent === STORE_HOME_PATH || parent === "/";
 }
 
 export function acceptCollectionBackParent(parent: string): boolean {
-  return isCollectionIndexPath(parent) || parent === "/";
+  return isCollectionIndexPath(parent) || parent === STORE_HOME_PATH || parent === "/";
 }
 
 export function acceptCategoryIndexBackParent(parent: string): boolean {
-  return parent === "/";
+  return parent === STORE_HOME_PATH || parent === "/";
 }

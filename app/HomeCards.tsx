@@ -34,6 +34,7 @@ import { CardPriceDualRow } from "./components/CardPriceDualRow";
 import { effectiveCardPriceByn } from "./lib/formatPrice";
 import { categories } from "@/data/categories";
 import { categoryLabel } from "./lib/categoryLabels";
+import { cardMatchesSearch } from "./lib/collectionFilter";
 
 type Props = {
   cards: StoredCard[];
@@ -43,7 +44,7 @@ const fieldClass =
   "w-full rounded-xl border border-white/10 bg-zinc-950/90 px-4 py-2.5 text-sm text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] transition placeholder:text-zinc-600 focus:border-purple-500/45 focus:outline-none focus:ring-2 focus:ring-purple-500/25";
 
 const ADULT_BADGE_CLASS =
-  "pointer-events-none absolute right-0.5 top-0.5 z-[130] rounded border border-rose-400/85 bg-rose-950/92 px-1 py-0.5 text-[9px] font-extrabold uppercase leading-none tracking-wide text-rose-50 shadow-[0_0_12px_rgba(244,63,94,0.35)]";
+  "pointer-events-none absolute right-0.5 top-0.5 z-[130] rounded border border-rose-400/85 bg-rose-950/92 px-1 py-0.5 text-[9px] font-extrabold uppercase leading-none tracking-wide text-rose-50 shadow-[0_0_12px_rgba(236,72,153,0.35)]";
 
 function CardItem({
   card,
@@ -199,7 +200,7 @@ function CardItem({
         <button
           type="button"
           onClick={onBuy}
-          className="relative w-full overflow-hidden rounded-full bg-gradient-to-r from-purple-600 via-violet-600 to-fuchsia-600 py-2.5 text-xs font-semibold text-white shadow-[0_0_28px_rgba(168,85,247,0.55),0_0_56px_rgba(139,92,246,0.2)] ring-1 ring-purple-400/40 transition-all duration-300 ease-out before:pointer-events-none before:absolute before:inset-0 before:bg-gradient-to-t before:from-transparent before:to-white/10 before:opacity-0 before:transition-opacity before:duration-300 hover:from-purple-500 hover:via-violet-500 hover:to-fuchsia-500 hover:shadow-[0_0_40px_rgba(192,132,252,0.75),0_0_80px_rgba(139,92,246,0.35)] hover:brightness-110 hover:ring-purple-300/50 hover:before:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/90 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
+          className="relative w-full overflow-hidden rounded-full bg-gradient-to-r from-purple-600 via-violet-600 to-fuchsia-600 py-2.5 text-xs font-semibold text-white shadow-[0_0_28px_rgba(217,70,239,0.55),0_0_56px_rgba(217,70,239,0.2)] ring-1 ring-purple-400/40 transition-all duration-300 ease-out before:pointer-events-none before:absolute before:inset-0 before:bg-gradient-to-t before:from-transparent before:to-white/10 before:opacity-0 before:transition-opacity before:duration-300 hover:from-purple-500 hover:via-violet-500 hover:to-fuchsia-500 hover:shadow-[0_0_40px_rgba(232,121,249,0.75),0_0_80px_rgba(217,70,239,0.35)] hover:brightness-110 hover:ring-purple-300/50 hover:before:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/90 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
         >
           <span className="relative z-10">Купить</span>
         </button>
@@ -208,14 +209,6 @@ function CardItem({
       </div>
     </article>
   );
-}
-
-function matchesSearch(card: StoredCard, query: string): boolean {
-  const q = query.trim().toLowerCase();
-  if (!q) return true;
-  const title = (card.title || "").toLowerCase();
-  const desc = (card.description || "").toLowerCase();
-  return title.includes(q) || desc.includes(q);
 }
 
 const RARITY_SORT: Record<CardRarity, number> = {
@@ -266,7 +259,7 @@ function cardsNoun(n: number): string {
 }
 
 const catalogArrowBtnClass =
-  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/12 bg-zinc-950/85 text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:border-purple-400/50 hover:bg-purple-950/55 hover:shadow-[0_0_28px_rgba(168,85,247,0.45)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/12 disabled:hover:bg-zinc-950/85 disabled:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/70 sm:h-12 sm:w-12";
+  "flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/12 bg-zinc-950/85 text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:border-purple-400/50 hover:bg-purple-950/55 hover:shadow-[0_0_28px_rgba(217,70,239,0.45)] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:border-white/12 disabled:hover:bg-zinc-950/85 disabled:hover:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/70 sm:h-12 sm:w-12";
 
 export default function HomeCards({ cards }: Props) {
   const [activeCategoryName, setActiveCategoryName] = useState<string>(
@@ -282,7 +275,7 @@ export default function HomeCards({ cards }: Props) {
     const pool = cards.filter(
       (card) =>
         card.category === activeCategoryName &&
-        matchesSearch(card, searchQuery)
+        cardMatchesSearch(card, searchQuery)
     );
     return sortCards(pool, sortMode, cards);
   }, [cards, activeCategoryName, searchQuery, sortMode]);
@@ -365,7 +358,7 @@ export default function HomeCards({ cards }: Props) {
   if (cards.length === 0) {
     return (
       <div className="mx-auto w-full max-w-6xl px-3 py-16 text-center sm:px-4">
-        <h2 className="bg-gradient-to-r from-white via-purple-100 to-violet-200 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-4xl">
+        <h2 className="bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-4xl">
           Каталог
         </h2>
         <p className="mx-auto mt-6 max-w-md text-zinc-500">
@@ -386,7 +379,7 @@ export default function HomeCards({ cards }: Props) {
       <header className="w-full pb-4 pt-2">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="text-center sm:text-left">
-            <h2 className="bg-gradient-to-r from-white via-purple-100 to-violet-200 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-4xl">
+            <h2 className="bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-3xl font-bold tracking-tight text-transparent md:text-4xl">
               Каталог
             </h2>
             <p className="mx-auto mt-3 max-w-md text-sm text-zinc-500 sm:mx-0">
@@ -395,7 +388,7 @@ export default function HomeCards({ cards }: Props) {
           </div>
           <Link
             href="/admin"
-            className="inline-flex shrink-0 items-center justify-center self-end rounded-xl bg-gradient-to-r from-purple-600 via-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(168,85,247,0.45)] ring-1 ring-purple-400/35 transition hover:from-purple-500 hover:via-violet-500 hover:to-fuchsia-500 hover:shadow-[0_0_48px_rgba(192,132,252,0.7),0_0_72px_rgba(139,92,246,0.35)] sm:self-start"
+            className="inline-flex shrink-0 items-center justify-center self-end rounded-xl bg-gradient-to-r from-purple-600 via-violet-600 to-fuchsia-600 px-5 py-2.5 text-sm font-semibold text-white shadow-[0_0_28px_rgba(217,70,239,0.45)] ring-1 ring-purple-400/35 transition hover:from-purple-500 hover:via-violet-500 hover:to-fuchsia-500 hover:shadow-[0_0_48px_rgba(232,121,249,0.7),0_0_72px_rgba(217,70,239,0.35)] sm:self-start"
           >
             Добавить карточку
           </Link>

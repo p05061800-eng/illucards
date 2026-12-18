@@ -218,7 +218,7 @@ export function CartDrawer() {
         style={{
           backgroundImage: `
             radial-gradient(ellipse 120% 80% at 100% 0%, rgba(88, 28, 135, 0.22), transparent 50%),
-            radial-gradient(ellipse 80% 50% at 0% 100%, rgba(139, 92, 246, 0.08), transparent 45%),
+            radial-gradient(ellipse 80% 50% at 0% 100%, rgba(217, 70, 239, 0.08), transparent 45%),
             linear-gradient(180deg, #09090b 0%, #050506 100%)
           `,
           transform: cartOpen
@@ -237,7 +237,7 @@ export function CartDrawer() {
         <header className="flex shrink-0 items-center justify-between gap-2 border-b border-white/[0.06] px-4 py-2.5 sm:px-5">
           <h2
             id={titleId}
-            className="bg-gradient-to-r from-white via-purple-100 to-violet-200 bg-clip-text text-base font-semibold tracking-tight text-transparent sm:text-lg"
+            className="bg-gradient-to-r from-white via-white to-zinc-300 bg-clip-text text-base font-semibold tracking-tight text-transparent sm:text-lg"
           >
             Корзина
             {cartItems.length > 0 ? (
@@ -285,7 +285,7 @@ export function CartDrawer() {
             </p>
           ) : cartItems.length === 0 ? (
             <div className="flex flex-1 flex-col items-center justify-center px-6 pb-10 pt-6 text-center">
-              <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-3xl border border-purple-500/20 bg-gradient-to-br from-purple-950/80 to-zinc-950 shadow-[0_0_48px_rgba(139,92,246,0.15),inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-white/5">
+              <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-3xl border border-purple-500/20 bg-gradient-to-br from-purple-950/80 to-zinc-950 shadow-[0_0_48px_rgba(217,70,239,0.15),inset_0_1px_0_rgba(255,255,255,0.06)] ring-1 ring-white/5">
                 <svg
                   className="h-11 w-11 text-purple-400/90"
                   fill="none"
@@ -307,7 +307,7 @@ export function CartDrawer() {
               <Link
                 href="/collection"
                 onClick={closeCart}
-                className="mt-8 inline-flex items-center justify-center rounded-full bg-gradient-to-r from-purple-600 via-violet-600 to-fuchsia-600 px-8 py-3 text-sm font-semibold text-white shadow-[0_0_32px_rgba(168,85,247,0.45)] ring-1 ring-purple-400/35 transition hover:from-purple-500 hover:via-violet-500 hover:to-fuchsia-500 hover:shadow-[0_0_44px_rgba(192,132,252,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/80"
+                className="mt-8 inline-flex items-center justify-center rounded-full bg-gradient-to-r from-purple-600 via-violet-600 to-fuchsia-600 px-8 py-3 text-sm font-semibold text-white shadow-[0_0_32px_rgba(217,70,239,0.45)] ring-1 ring-purple-400/35 transition hover:from-purple-500 hover:via-violet-500 hover:to-fuchsia-500 hover:shadow-[0_0_44px_rgba(232,121,249,0.55)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/80"
               >
                 Перейти к каталогу
               </Link>
@@ -396,7 +396,7 @@ export function CartDrawer() {
                         onClick={() => setCurrency("BYN")}
                         className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide transition ${
                           currency === "BYN"
-                            ? "bg-purple-600/90 text-white shadow-[0_0_14px_rgba(168,85,247,0.35)]"
+                            ? "bg-purple-600/90 text-white shadow-[0_0_14px_rgba(217,70,239,0.35)]"
                             : "text-zinc-500 hover:text-zinc-300"
                         }`}
                       >
@@ -407,7 +407,7 @@ export function CartDrawer() {
                         onClick={() => setCurrency("RUB")}
                         className={`rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-wide transition ${
                           currency === "RUB"
-                            ? "bg-purple-600/90 text-white shadow-[0_0_14px_rgba(168,85,247,0.35)]"
+                            ? "bg-purple-600/90 text-white shadow-[0_0_14px_rgba(217,70,239,0.35)]"
                             : "text-zinc-500 hover:text-zinc-300"
                         }`}
                       >
@@ -427,7 +427,7 @@ export function CartDrawer() {
                 />
                 <TelegramCheckoutButton
                   onBeforeNavigate={closeCart}
-                  className="rounded-full py-3 text-sm shadow-[0_0_36px_rgba(124,58,237,0.5)]"
+                  className="rounded-full py-3 text-sm shadow-[0_0_36px_rgba(192,38,211,0.5)]"
                 />
               </div>
             </>

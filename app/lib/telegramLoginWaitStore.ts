@@ -262,6 +262,45 @@ export async function markLoginWaitReady(
   await writeWaitRow(waitId, row);
 }
 
+const PROD_LOGIN_WAIT_ORIGIN = "https://www.illucards.by";
+
+/**
+ * Локальный dev без Redis не видит подтверждение: бот пишет его на прод.
+ * Подтягиваем готовый wait с прода и сохраняем локально, чтобы вход в ЛК завершился.
+ */
+async function peekLoginWaitFromProduction(
+  waitId: string,
+): Promise<LoginWaitProfile | null> {
+  if (process.env.NODE_ENV !== "development") return null;
+  if (redisRestCredentials()) return null;
+  try {
+    const res = await fetch(
+      `${PROD_LOGIN_WAIT_ORIGIN}/api/telegram-login-wait?wait_id=${encodeURIComponent(waitId)}`,
+      { cache: "no-store" },
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as {
+      ready?: unknown;
+      user_id?: unknown;
+      username?: unknown;
+    };
+    const uid =
+      typeof data.user_id === "number" && Number.isFinite(data.user_id) && data.user_id > 0
+        ? Math.floor(data.user_id)
+        : null;
+    if (data.ready !== true || uid == null) return null;
+    const username =
+      typeof data.username === "string" && data.username.trim()
+        ? data.username.trim().replace(/^@/, "")
+        : undefined;
+    const profile: LoginWaitProfile = { user_id: uid, ...(username ? { username } : {}) };
+    await markLoginWaitReady(waitId, profile);
+    return profile;
+  } catch {
+    return null;
+  }
+}
+
 /** Профиль из готового wait_id без списания (для poll / fallback). */
 export async function peekLoginWaitProfile(
   waitId: string,
@@ -272,10 +311,10 @@ export async function peekLoginWaitProfile(
   if (done) return done;
 
   const row = await readWaitRow(waitId);
-  if (!row || row.status !== "ready" || (row.expires ?? 0) <= Date.now()) {
-    return null;
+  if (row && row.status === "ready" && (row.expires ?? 0) > Date.now()) {
+    return profileFromWaitRow(row);
   }
-  return profileFromWaitRow(row);
+  return peekLoginWaitFromProduction(waitId);
 }
 
 export async function isLoginWaitReady(waitId: string): Promise<boolean> {
@@ -292,7 +331,12 @@ export async function consumeLoginWait(
   const done = await readDoneProfile(waitId);
   if (done) return done;
 
-  const row = await readWaitRow(waitId);
+  let row = await readWaitRow(waitId);
+  if (!row || row.status !== "ready" || (row.expires ?? 0) <= Date.now()) {
+    const mirrored = await peekLoginWaitFromProduction(waitId);
+    if (!mirrored) return null;
+    row = await readWaitRow(waitId);
+  }
   if (!row || row.status !== "ready" || (row.expires ?? 0) <= Date.now()) {
     return null;
   }

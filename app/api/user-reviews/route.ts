@@ -6,6 +6,8 @@ import {
   isAllowedReviewVideoUrl,
   readUserReviews,
 } from "@/app/lib/userReviews";
+import { clientIp, rateLimit } from "@/app/lib/rateLimit";
+import { tooManyRequests } from "@/app/lib/tooManyRequests";
 
 const MAX_REVIEW_IMAGES = 8;
 const MAX_REVIEW_VIDEOS = 5;
@@ -22,6 +24,9 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+  const limited = rateLimit(`review:${clientIp(req)}`, 8, 60 * 60 * 1000);
+  if (!limited.ok) return tooManyRequests(limited.retryAfterSec);
+
   let body: unknown;
   try {
     body = await req.json();
@@ -42,11 +47,12 @@ export async function POST(req: Request) {
   const text = typeof o.text === "string" ? o.text.trim() : "";
   const rating = Number(o.rating);
 
-  if (!cardId) {
-    return NextResponse.json({ error: "Укажите товар." }, { status: 400 });
+  if (!authorRaw.trim() && !cardId) {
+    return NextResponse.json({ error: "Укажите имя." }, { status: 400 });
   }
 
-  if (!(await hasPurchasedCard(cardId))) {
+  /* Отзыв о конкретной карточке — только после её покупки; общий отзыв о магазине — без привязки. */
+  if (cardId && !(await hasPurchasedCard(cardId))) {
     return NextResponse.json(
       {
         error:

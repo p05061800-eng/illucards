@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { redirect } from "next/navigation";
+import { isCustomOrderCategory } from "@/app/lib/customOrderHeroCarousel";
 import path from "path";
 import { promises as fs } from "fs";
 import { parseCardsJson } from "../../lib/cardsJson";
@@ -61,9 +63,10 @@ export default async function CardPage({ params }: PageProps) {
   if (!data) {
     return <CardProductClientFallback id={id} />;
   }
+  if (isCustomOrderCategory(data.card.category)) redirect("/create");
 
   return (
-    <main className="main relative overflow-x-hidden text-white">
+    <main className="main relative overflow-x-clip text-white">
       <div
         className="pointer-events-none absolute inset-0 bg-black"
         aria-hidden
@@ -73,7 +76,7 @@ export default async function CardPage({ params }: PageProps) {
         aria-hidden
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_50%_at_50%_100%,rgba(30,27,75,0.12),transparent_60%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_90%_50%_at_50%_100%,rgba(69,4,15,0.12),transparent_60%)]"
         aria-hidden
       />
 
@@ -83,6 +86,7 @@ export default async function CardPage({ params }: PageProps) {
         categoryNames={data.categoryNames}
         firstCardIdByCategory={data.firstCardIdByCategory}
         tmntCollections={data.tmntCollections}
+        collections={data.collections}
       />
     </main>
   );

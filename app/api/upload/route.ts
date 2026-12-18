@@ -1,6 +1,8 @@
 import { randomUUID } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { rejectUnlessAdmin } from "@/app/lib/adminSession";
+import { clientIp, rateLimit } from "@/app/lib/rateLimit";
+import { tooManyRequests } from "@/app/lib/tooManyRequests";
 import { savePublicUpload } from "@/app/lib/durableJson";
 import {
   imageBufferLogoWebp,
@@ -15,6 +17,8 @@ import {
   isTransformersPrimeCategory,
 } from "@/app/lib/cardAspectRatio";
 
+const MAX_IMAGE_BYTES = 16 * 1024 * 1024;
+
 function isUploadBlob(value: FormDataEntryValue | null): value is File {
   return (
     typeof value === "object" &&
@@ -26,11 +30,20 @@ function isUploadBlob(value: FormDataEntryValue | null): value is File {
 
 export async function POST(req: NextRequest) {
   try {
+    const limited = rateLimit(`upload:${clientIp(req)}`, 30, 10 * 60 * 1000);
+    if (!limited.ok) return tooManyRequests(limited.retryAfterSec);
+
     const data = await req.formData();
     const file = data.get("file");
 
     if (!isUploadBlob(file) || file.size < 1) {
       return NextResponse.json({ error: "no file" }, { status: 400 });
+    }
+    if (file.size > MAX_IMAGE_BYTES) {
+      return NextResponse.json(
+        { error: "Файл слишком большой (макс. 16 МБ)." },
+        { status: 400 },
+      );
     }
 
     const mime = "type" in file && typeof file.type === "string" ? file.type : "";

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { CatalogBackLink } from "@/app/components/CatalogBackLink";
+import Link from "next/link";
 import { HomeCollection } from "@/app/components/HomeCollection";
 import { toStorefrontCard } from "@/app/lib/cardsJson";
 import {
@@ -12,6 +12,8 @@ import {
 } from "@/app/lib/collectionAnchor";
 import { loadGitCatalogCards } from "@/app/lib/loadCatalogCards";
 import { loadGitCategoryTiles } from "@/app/lib/loadCategoryTiles";
+import { cardsWord } from "@/app/lib/cardsWord";
+import { isCustomOrderCategory } from "@/app/lib/customOrderHeroCarousel";
 
 export const revalidate = 60;
 export const dynamicParams = true;
@@ -30,7 +32,12 @@ async function resolveCollection(slug: string) {
   const cards = cardsRaw
     .filter((c) => cardBelongsToCollectionName(c.category, name))
     .map(toStorefrontCard);
-  return { name, cards, tiles };
+  const tile = tiles.find((t) => t.name.trim() === name);
+  const cover = tile?.plateImage?.trim() || tile?.image?.trim() || cards[0]?.frontImage || "";
+  const backdropWide = tile?.backdropImage?.trim() || "";
+  const backdrop = backdropWide || tile?.image?.trim() || "";
+  const backdropMobile = tile?.mobileImage?.trim() || "";
+  return { name, cards, tiles, cover, backdrop, backdropWide, backdropMobile };
 }
 
 export async function generateStaticParams(): Promise<{ slug: string }[]> {
@@ -79,13 +86,51 @@ export default async function CollectionSlugPage({ params }: PageProps) {
   if (!data) notFound();
 
   return (
-    <main className="main relative min-h-screen overflow-x-hidden text-white">
+    <main className="hs main relative min-h-screen overflow-x-hidden text-white">
+      {data.backdrop ? (
+        <div
+          className={[
+            "hs-collection-backdrop",
+            data.backdropMobile ? "hs-collection-backdrop--tall" : "",
+            data.backdropWide ? "hs-collection-backdrop--wide" : "",
+          ]
+            .filter(Boolean)
+            .join(" ")}
+          aria-hidden
+        >
+          <picture>
+            {data.backdropMobile ? (
+              <source media="(max-width: 767px)" srcSet={data.backdropMobile} />
+            ) : null}
+            <img src={data.backdrop} alt="" fetchPriority="high" />
+          </picture>
+        </div>
+      ) : null}
+      <header className="hs-collection-wrap hs-collection-head">
+        <div className="hs-collection-head__back">
+          <Link href="/collection" className="hs-pill">
+            ← Все коллекции
+          </Link>
+        </div>
+        {data.cover ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={data.cover} alt="" className="hs-collection-head__cover" />
+        ) : null}
+        <div className="hs-collection-head__text">
+          <h1 className="hs-collection-head__title">{data.name}</h1>
+          <p className="hs-collection-head__sub">
+            {isCustomOrderCategory(data.name)
+              ? "Карточка с твоим героем — нажми, чтобы заказать"
+              : data.cards.length > 0
+                ? `${data.cards.length} ${cardsWord(data.cards.length)} — нажми, чтобы заказать`
+                : "Карточки серии скоро появятся — любого героя можно заказать уже сейчас"}
+          </p>
+        </div>
+      </header>
       <div
         id="collection"
-        className="mx-auto w-full max-w-[min(100%,1800px)] scroll-mt-24 px-5 pb-16 pt-3 sm:px-10 sm:pb-20 sm:pt-5"
+        className="hs-collection-wrap relative z-[1] scroll-mt-28 pb-16 sm:pb-20"
       >
-        <CatalogBackLink href="/collection" parent="categories" showFilter />
-        <h1 className="sr-only">{data.name}</h1>
         <HomeCollection
           cards={data.cards}
           categories={data.tiles}

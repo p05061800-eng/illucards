@@ -24,7 +24,7 @@ export function FloatingCartFab() {
           onClick={() => setCurrency("BYN")}
           className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide transition sm:px-3 sm:text-xs ${
             currency === "BYN"
-              ? "bg-purple-600 text-white shadow-[0_0_16px_rgba(168,85,247,0.45)]"
+              ? "bg-purple-600 text-white shadow-[0_0_16px_rgba(217,70,239,0.45)]"
               : "text-zinc-400 hover:text-white"
           }`}
         >
@@ -35,7 +35,7 @@ export function FloatingCartFab() {
           onClick={() => setCurrency("RUB")}
           className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide transition sm:px-3 sm:text-xs ${
             currency === "RUB"
-              ? "bg-purple-600 text-white shadow-[0_0_16px_rgba(168,85,247,0.45)]"
+              ? "bg-purple-600 text-white shadow-[0_0_16px_rgba(217,70,239,0.45)]"
               : "text-zinc-400 hover:text-white"
           }`}
         >

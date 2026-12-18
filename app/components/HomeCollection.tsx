@@ -22,6 +22,10 @@ import {
   type RefObject,
 } from "react";
 import type { StoredCard } from "../api/cards/route";
+import {
+  bilingualIncludes,
+  bilingualTitleEquals,
+} from "../lib/bilingualSearch";
 import type { CategoryTile } from "../lib/categoriesJson";
 import { useCatalogFilter } from "../context/CatalogFilterContext";
 import {
@@ -158,7 +162,7 @@ function CollectionTextHeading({
     >
       <h2
         id={`${sectionId}-heading`}
-        className={`mx-auto max-w-4xl text-balance text-center font-bold uppercase tracking-[0.14em] text-transparent bg-gradient-to-b from-white via-violet-50 to-violet-200/90 bg-clip-text drop-shadow-[0_0_28px_rgba(167,139,250,0.35)] ${
+        className={`mx-auto max-w-4xl text-balance text-center font-bold uppercase tracking-[0.14em] text-transparent bg-gradient-to-b from-white via-violet-50 to-violet-200/90 bg-clip-text drop-shadow-[0_0_28px_rgba(232,121,249,0.35)] ${
           compact
             ? "text-sm sm:text-base"
             : "text-lg sm:text-xl md:text-[1.65rem] md:tracking-[0.16em]"
@@ -260,8 +264,7 @@ export function HomeCollection({
           ?.scrollIntoView({ behavior: "smooth", block: "start" });
         return;
       }
-      const lower = q.toLowerCase();
-      const exact = cards.find((c) => c.title.trim().toLowerCase() === lower);
+      const exact = cards.find((c) => bilingualTitleEquals(c.title, q));
       if (exact) {
         setSearch("");
         collapseMobileFilters();
@@ -271,7 +274,7 @@ export function HomeCollection({
         router.push(`/card/${exact.id}`);
         return;
       }
-      const byTitle = cards.filter((c) => c.title.toLowerCase().includes(lower));
+      const byTitle = cards.filter((c) => bilingualIncludes(c.title, q));
       if (byTitle.length === 1) {
         setSearch("");
         collapseMobileFilters();
@@ -318,19 +321,22 @@ export function HomeCollection({
 
   const lockedName = lockedCategory?.trim() ?? "";
 
+  /* На странице коллекции панели поиска нет — общий поиск/фильтры каталога не должны прятать карточки. */
   const filteredRaw = useMemo(
     () =>
-      filterCollectionCards(cards, {
-        search,
-        category: lockedName ? "" : categoryFilter,
-        typeFilter,
-      }),
+      lockedName
+        ? cards
+        : filterCollectionCards(cards, {
+            search,
+            category: categoryFilter,
+            typeFilter,
+          }),
     [cards, search, categoryFilter, typeFilter, lockedName]
   );
 
   const filteredSorted = useMemo(
-    () => sortCardsByPrice(filteredRaw, priceSort),
-    [filteredRaw, priceSort]
+    () => (lockedName ? filteredRaw : sortCardsByPrice(filteredRaw, priceSort)),
+    [filteredRaw, priceSort, lockedName]
   );
 
   const sections: CatalogCollectionSection[] = useMemo(() => {
@@ -362,15 +368,16 @@ export function HomeCollection({
   }, [sections]);
 
   const hasActiveFilters =
-    search.trim() !== "" ||
-    (!lockedName && categoryFilter.trim() !== "") ||
-    typeFilter.adult ||
-    typeFilter.limited ||
-    typeFilter.common ||
-    typeFilter.replica ||
-    typeFilter.hotPrice ||
-    typeFilter.novelties ||
-    priceSort !== "default";
+    !lockedName &&
+    (search.trim() !== "" ||
+      categoryFilter.trim() !== "" ||
+      typeFilter.adult ||
+      typeFilter.limited ||
+      typeFilter.common ||
+      typeFilter.replica ||
+      typeFilter.hotPrice ||
+      typeFilter.novelties ||
+      priceSort !== "default");
 
   /** На странице одной коллекции показываем все карточки сразу. */
   const useCategoryRowPreview = !lockedName && !hasActiveFilters;
@@ -505,14 +512,18 @@ export function HomeCollection({
     { key: "novelties", label: "Новинки", Icon: Sparkles },
   ];
 
-  const outerStack = viewportCompact ? "space-y-3 sm:space-y-4" : "space-y-10 sm:space-y-12";
+  const outerStack =
+    viewportCompact || lockedName
+      ? "space-y-3 sm:space-y-4"
+      : "space-y-10 sm:space-y-12";
   const sectionStack = viewportCompact
     ? "space-y-5 sm:space-y-6"
     : "space-y-16 sm:space-y-20";
 
   return (
     <div className={outerStack}>
-      <div className="relative overflow-visible rounded-2xl border border-white/[0.09] bg-gradient-to-br from-violet-950/40 via-zinc-950/90 to-fuchsia-950/25 p-[1px] shadow-[0_0_48px_-8px_rgba(139,92,246,0.4)]">
+      {lockedName ? null : (
+      <div className="relative overflow-visible rounded-2xl border border-white/[0.09] bg-gradient-to-br from-violet-950/40 via-zinc-950/90 to-fuchsia-950/25 p-[1px] shadow-[0_0_48px_-8px_rgba(217,70,239,0.4)]">
         <div
           className={`relative overflow-visible rounded-[15px] bg-zinc-950/90 backdrop-blur-md ${
             viewportCompact
@@ -620,7 +631,7 @@ export function HomeCollection({
                         }
                         className={`flex-1 rounded-md px-1 py-1.5 text-center text-[11px] font-medium transition-all ${
                           priceSort === value
-                            ? "bg-gradient-to-b from-violet-500/35 to-fuchsia-600/25 text-white shadow-[0_0_16px_rgba(139,92,246,0.2)] ring-1 ring-white/12"
+                            ? "bg-gradient-to-b from-violet-500/35 to-fuchsia-600/25 text-white shadow-[0_0_16px_rgba(217,70,239,0.2)] ring-1 ring-white/12"
                             : "text-zinc-500 hover:bg-white/[0.04] hover:text-zinc-300"
                         }`}
                       >
@@ -643,7 +654,7 @@ export function HomeCollection({
                         onClick={() => toggleType(key)}
                         className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1.5 text-[11px] font-medium transition-all active:scale-[0.98] ${
                           on
-                            ? "border-violet-400/45 bg-gradient-to-r from-violet-600/35 via-fuchsia-600/25 to-violet-600/30 text-white shadow-[0_0_18px_rgba(139,92,246,0.2)]"
+                            ? "border-violet-400/45 bg-gradient-to-r from-violet-600/35 via-fuchsia-600/25 to-violet-600/30 text-white shadow-[0_0_18px_rgba(217,70,239,0.2)]"
                             : "border-white/[0.08] bg-white/[0.03] text-zinc-400 hover:border-white/15 hover:bg-white/[0.06] hover:text-zinc-200"
                         }`}
                       >
@@ -699,6 +710,7 @@ export function HomeCollection({
           ) : null}
         </div>
       </div>
+      )}
 
       {lockedName && lockedName !== TMNT_PARENT_CATEGORY ? (
         <BuyWholeCollectionButton
@@ -719,7 +731,7 @@ export function HomeCollection({
                 cardBelongsToCatalogSection(c, section),
               );
               const sectionCards =
-                priceSort === "default"
+                lockedName || priceSort === "default"
                   ? sortSectionCardsForDefaultCatalog(rawSection, cards)
                   : rawSection;
               return { section, sectionCards, showTmntParentBanner };
@@ -750,7 +762,7 @@ export function HomeCollection({
                 className="scroll-mt-24"
                 aria-labelledby={`${sectionId}-heading`}
               >
-                {showTmntParentBanner ? (
+                {showTmntParentBanner && !lockedName ? (
                   <div
                     id={tmntParentBannerDomId()}
                     className="relative z-0 -mx-6 w-[calc(100%+3rem)] max-w-none scroll-mt-24 sm:-mx-10 sm:w-[calc(100%+5rem)]"
@@ -764,8 +776,13 @@ export function HomeCollection({
                     heading={section.heading}
                     sectionId={sectionId}
                     compact={viewportCompact}
-                    afterParentBanner={showTmntParentBanner}
+                    afterParentBanner={showTmntParentBanner && !lockedName}
                   />
+                ) : section.titleMode === "banner" && lockedName ? (
+                  /* Страница коллекции: баннер уже в фоне, название — в шапке страницы */
+                  <h2 id={`${sectionId}-heading`} className="sr-only">
+                    {section.heading}
+                  </h2>
                 ) : section.titleMode === "banner" ? (
                   <>
                     <div
@@ -800,6 +817,8 @@ export function HomeCollection({
                       className={`collection-card-grid min-w-0 ${
                         viewportCompact
                           ? "collection-card-grid--viewport-compact mt-2"
+                          : lockedName
+                            ? "collection-card-grid--gallery mt-5"
                           : section.titleMode === "text"
                             ? "mt-6 sm:mt-8"
                             : "mt-8"
@@ -811,7 +830,11 @@ export function HomeCollection({
                           id={catalogCardAnchorId(card.id)}
                           className="scroll-mt-24 flex h-full min-h-0 min-w-0"
                         >
-                          <CardPreview card={card} hideUltraLayer />
+                          <CardPreview
+                            card={card}
+                            hideUltraLayer
+                            hideRating={Boolean(lockedName)}
+                          />
                         </div>
                       ))}
                     </div>
@@ -833,7 +856,7 @@ export function HomeCollection({
                             onClick={() =>
                               setCategoryExpanded(section.sectionKey, true)
                             }
-                            className="rounded-xl border border-violet-500/35 bg-violet-950/35 px-6 py-2 text-sm font-semibold text-violet-100 shadow-[0_0_24px_rgba(139,92,246,0.15)] transition hover:border-violet-400/55 hover:bg-violet-900/45"
+                            className="rounded-xl border border-violet-500/35 bg-violet-950/35 px-6 py-2 text-sm font-semibold text-violet-100 shadow-[0_0_24px_rgba(217,70,239,0.15)] transition hover:border-violet-400/55 hover:bg-violet-900/45"
                           >
                             Смотреть ещё
                             {restCount > 0 ? (

@@ -5,6 +5,8 @@ import { useRouter } from "next/navigation";
 import {
   useCallback,
   useEffect,
+  useLayoutEffect,
+  useState,
   type KeyboardEvent as ReactKeyboardEvent,
   type MouseEvent as ReactMouseEvent,
 } from "react";
@@ -16,6 +18,8 @@ import { stashProductCard } from "../../lib/productCardPreview";
 import { useCardLinkTouchNav } from "../../lib/useCardLinkTouchNav";
 import { ultraOrHeroBgUrl } from "../../lib/cardUltraBg";
 import { CardStackVisual } from "@/components/hero/CardStackVisual";
+import { HeroPhoneCoverflow } from "@/components/hero/HeroPhoneCoverflow";
+import { ProductFlipStage } from "@/components/flip/ProductFlipStage";
 
 function eventTargetsAgeGate(target: EventTarget | null): boolean {
   return isAdultAgeGateTarget(target);
@@ -44,7 +48,7 @@ export const PRODUCT_PAGE_STACK_ROOT_CLASS =
 
 /** Кнопки листания карточки на странице товара — те же классы можно использовать в герое. */
 export const PRODUCT_CARD_NAV_ARROW_CLASS =
-  "relative z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/12 bg-zinc-950/90 text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:border-purple-400/50 hover:bg-purple-950/55 hover:shadow-[0_0_24px_rgba(168,85,247,0.45),0_0_40px_rgba(139,92,246,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/70 md:h-11 md:w-11";
+  "relative z-20 flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/12 bg-zinc-950/90 text-zinc-100 shadow-[inset_0_1px_0_rgba(255,255,255,0.06)] transition hover:border-purple-400/50 hover:bg-purple-950/55 hover:shadow-[0_0_24px_rgba(217,70,239,0.45),0_0_40px_rgba(217,70,239,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-500/70 md:h-11 md:w-11";
 
 const arrowClassName = PRODUCT_CARD_NAV_ARROW_CLASS;
 
@@ -205,6 +209,15 @@ export function CardViewer({
     [n, idx, browseCards, onNavigate, router]
   );
 
+  const [phoneLayout, setPhoneLayout] = useState(false);
+  useLayoutEffect(() => {
+    const mq = window.matchMedia("(max-width: 768px)");
+    const sync = () => setPhoneLayout(mq.matches);
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
   const prevHref =
     !onNavigate && n > 1
       ? `/card/${browseCards[(idx - 1 + n) % n]!.id}`
@@ -249,7 +262,19 @@ export function CardViewer({
    * оставляем только область стопки — иначе «пустой» низ перехватывает клики
    * по кнопкам под карточкой (напр. «Купить первым»).
    */
-  const stackVisual = (
+  const phoneCoverflow =
+    phoneLayout && hideNavigation && layout === "product" && n > 0;
+
+  const stackVisual = phoneCoverflow ? (
+    <HeroPhoneCoverflow
+      cards={browseCards}
+      activeId={active?.id ?? activeCard.id}
+      onNavigate={onNavigate}
+      onCardClick={clickable ? (id) => onCardClick?.(id) : undefined}
+    />
+  ) : layout === "product" && !hideNavigation ? (
+    <ProductFlipStage card={active} />
+  ) : (
     <CardStackVisual
       key={hideNavigation ? "hero-novelty-carousel" : active.id}
       card={active}
@@ -264,10 +289,12 @@ export function CardViewer({
 
   const centerColumn = (
     <div
-      className={`relative z-0 flex min-h-0 min-w-0 touch-pan-y overflow-visible px-0.5 ${hideNavigation ? "w-full flex-none items-start justify-center" : `flex-1 ${wrapMax} justify-center`} ${clickable && !adultLocked ? "pointer-events-none" : ""}`}
+      className={`relative z-0 flex min-h-0 min-w-0 overflow-visible px-0.5 ${phoneCoverflow ? "" : "touch-pan-y"} ${hideNavigation ? "w-full flex-none items-start justify-center" : `flex-1 ${wrapMax} justify-center`} ${clickable && !adultLocked && !phoneCoverflow ? "pointer-events-none" : ""}`}
     >
       <div className="grid w-full min-w-0 min-h-0 place-items-start justify-items-center overflow-visible py-1">
-        {clickable ? (
+        {phoneCoverflow ? (
+          stackVisual
+        ) : clickable ? (
           adultLocked ? (
             <div
               className={clickableStackClass(hideNavigation, layout)}

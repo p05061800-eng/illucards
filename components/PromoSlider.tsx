@@ -221,9 +221,9 @@ function navigatePromoHref(href: string, router: ReturnType<typeof useRouter>) {
       const path = internal.slice(0, hashAt) || "/";
       const id = decodeURIComponent(internal.slice(hashAt + 1));
       if (
-        (path === "/" || path === "") &&
+        (path === "/" || path === "" || path === "/shop") &&
         typeof window !== "undefined" &&
-        window.location.pathname === "/"
+        (window.location.pathname === "/shop" || window.location.pathname === "/")
       ) {
         document.getElementById(id)?.scrollIntoView({
           behavior: "smooth",

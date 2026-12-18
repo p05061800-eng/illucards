@@ -264,7 +264,7 @@ export function PremiumVaultCard({ card, className, overlay }: Props) {
 
         {/* Мягкое свечение между слоями — одна тень */}
         <div
-          className="pointer-events-none absolute inset-0 rounded-2xl opacity-70 [transform:translateZ(4px)] [box-shadow:0_0_36px_rgba(139,92,246,0.14)]"
+          className="pointer-events-none absolute inset-0 rounded-2xl opacity-70 [transform:translateZ(4px)] [box-shadow:0_0_36px_rgba(217,70,239,0.14)]"
           aria-hidden
         />
 

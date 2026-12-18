@@ -4,7 +4,7 @@ import { Play } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import type { StoredCard } from "@/app/api/cards/route";
 import { focusObjectPositionOnly } from "@/app/lib/imageFocus";
-import { CardViewer } from "@/app/components/card-showcase";
+import { ProductStage } from "@/components/product/ProductStage";
 
 type Props = {
   card: StoredCard;
@@ -41,18 +41,14 @@ export function CardProductGallery({ card, browseCards }: Props) {
 
   return (
     <div className="relative z-10 w-full overflow-visible pb-2 pt-0 sm:pb-3 sm:pt-0">
-      <CardViewer
-        layout="product"
-        activeCard={card}
-        browseCards={browseCards}
-      />
+      <ProductStage card={card} browseCards={browseCards} />
 
       {hasVideo ? (
-        <div className="mt-4 flex flex-wrap justify-center gap-2 sm:mt-4 sm:justify-start sm:gap-3">
+        <div className="mt-3 flex flex-wrap justify-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={() => setVideoOpen(true)}
-            className="relative z-10 inline-flex items-center gap-1.5 rounded-lg border border-purple-400/55 bg-purple-950/70 px-3 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(168,85,247,0.3)] ring-1 ring-white/10 transition hover:border-purple-300/80 hover:bg-purple-900/85 hover:shadow-[0_0_28px_rgba(192,132,252,0.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/70 sm:text-sm"
+            className="relative z-10 inline-flex items-center gap-1.5 rounded-lg border border-purple-400/55 bg-purple-950/70 px-3 py-2 text-xs font-semibold text-white shadow-[0_0_20px_rgba(217,70,239,0.3)] ring-1 ring-white/10 transition hover:border-purple-300/80 hover:bg-purple-900/85 hover:shadow-[0_0_28px_rgba(232,121,249,0.38)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-purple-400/70 sm:text-sm"
           >
             <Play className="h-3.5 w-3.5 shrink-0 fill-white text-white sm:h-4 sm:w-4" aria-hidden />
             Смотреть видео

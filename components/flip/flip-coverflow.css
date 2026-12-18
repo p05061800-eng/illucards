@@ -1,0 +1,225 @@
+@property --acc {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #a855f7;
+}
+
+.ic-cf {
+  --cw: clamp(150px, 15vw, 230px);
+  position: relative;
+  width: 100%;
+  transition: --acc 0.6s ease;
+}
+
+.ic-cf__track {
+  /* Края ленты мягко растворяются в фоне */
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+  outline: none;
+  cursor: grab;
+  -webkit-overflow-scrolling: touch;
+}
+
+.ic-cf__track::-webkit-scrollbar {
+  display: none;
+}
+
+.ic-cf__track.is-drag {
+  scroll-snap-type: none;
+  cursor: grabbing;
+}
+
+.ic-cf__list {
+  display: flex;
+  margin: 0;
+  padding: calc(var(--cw) * 0.22) calc(50% - var(--cw) * 0.55) calc(var(--cw) * 0.34);
+  list-style: none;
+}
+
+.ic-cf__slide {
+  position: relative;
+  flex: none;
+  width: calc(var(--cw) * 1.1);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;
+  perspective: 1000px;
+  cursor: pointer;
+}
+
+.ic-cf__item {
+  position: relative;
+  width: var(--cw);
+  margin-inline: auto;
+  transform-origin: 50% 60%;
+}
+
+.ic-cf__card .ic-flip__face--front {
+  box-shadow:
+    0 26px 50px -20px rgba(0, 0, 0, 0.8),
+    0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent);
+}
+
+.ic-cf__slide.is-center .ic-cf__card .ic-flip__face--front {
+  box-shadow:
+    0 0 0 1.5px color-mix(in srgb, var(--c) 85%, white),
+    0 0 26px color-mix(in srgb, var(--c) 65%, transparent),
+    0 30px 60px -20px rgba(0, 0, 0, 0.85);
+}
+
+/* Перелив — только у центральной: у соседей его всё равно почти не видно */
+.ic-cf__slide:not(.is-center) .ic-flip__holo,
+.ic-cf__slide:not(.is-center) .ic-flip__sheen,
+.ic-cf__slide:not(.is-center) .ic-flip__lines {
+  display: none;
+}
+
+/* Цветное пятно за карточкой и тень на полу */
+.ic-cf__glow {
+  position: absolute;
+  left: -30%;
+  right: -30%;
+  top: 8%;
+  bottom: -6%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 55%, transparent), transparent);
+  opacity: 0;
+  transition: opacity 0.35s;
+  pointer-events: none;
+}
+
+.ic-cf__floor {
+  position: absolute;
+  left: 4%;
+  right: 4%;
+  bottom: -14%;
+  height: 12%;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, 0.85), transparent);
+  pointer-events: none;
+}
+
+.ic-cf__slide.is-center .ic-cf__floor {
+  background:
+    radial-gradient(closest-side, color-mix(in srgb, var(--c) 55%, transparent), transparent 80%),
+    radial-gradient(closest-side, rgba(0, 0, 0, 0.8), transparent);
+}
+
+.ic-cf__slide.is-center .ic-cf__glow {
+  opacity: 1;
+}
+
+.ic-cf__nav {
+  position: absolute;
+  top: calc(var(--cw) * 0.22 + var(--cw) * 0.66);
+  z-index: 25;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  translate: 0 -50%;
+  border: 1px solid color-mix(in srgb, var(--acc) 55%, transparent);
+  border-radius: 50%;
+  background: rgba(10, 8, 20, 0.8);
+  color: #fff;
+  cursor: pointer;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.ic-cf__nav:hover,
+.ic-cf__nav:focus-visible {
+  border-color: var(--acc);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--acc) 60%, transparent);
+  outline: none;
+}
+
+.ic-cf__nav .hs-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.ic-cf__nav.is-prev {
+  left: 0.25rem;
+}
+
+.ic-cf__nav.is-prev .hs-icon {
+  transform: rotate(180deg);
+}
+
+.ic-cf__nav.is-next {
+  right: 0.25rem;
+}
+
+/* Центральную карточку крутят — курсор «схватить» только на ней */
+.ic-cf__slide.is-center .ic-cf__card {
+  cursor: grab;
+}
+
+.ic-cf__cap {
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  margin-top: -0.25rem;
+  text-align: center;
+}
+
+.ic-cf__cap b {
+  font-family: var(--hs-font-display, inherit);
+  font-size: clamp(0.95rem, 1.6vw, 1.2rem);
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 18px var(--acc);
+}
+
+.ic-cf__cap span {
+  font-size: 0.8rem;
+  color: rgba(226, 214, 240, 0.65);
+}
+
+.ic-cf__dots {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 0.85rem;
+}
+
+.ic-cf__dots i {
+  width: 14px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.2);
+  transition: width 0.3s, background 0.3s;
+}
+
+.ic-cf__dots i.is-on {
+  width: 30px;
+  background: var(--acc);
+  box-shadow: 0 0 10px var(--acc);
+}
+
+@media (max-width: 767px) {
+  .ic-cf {
+    --cw: min(52vw, 230px);
+  }
+
+  .ic-cf__slide {
+    perspective: 760px;
+  }
+
+  .ic-cf__nav {
+    width: 34px;
+    height: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ic-cf {
+    transition: none;
+  }
+}

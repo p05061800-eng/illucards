@@ -21,7 +21,12 @@ type Props = {
   variant?: "page" | "embedded";
 };
 
-type UploadField = "banner" | "plate";
+type UploadField = "banner" | "plate" | "pack" | "mobile" | "wide";
+
+const BACKDROP_FIELDS = [
+  { field: "wide", key: "backdropImage", label: "Фон для компьютера", hint: "Файл (16:9)", ratio: "aspect-video", width: "w-[96px]" },
+  { field: "mobile", key: "mobileImage", label: "Фон для телефона", hint: "Файл (9:16)", ratio: "aspect-[9/16]", width: "w-[54px]" },
+] as const;
 
 export function AdminCategoriesEditor({ variant = "page" }: Props) {
   const refreshCategoryFrames = useCategoryFramesRefresh();
@@ -104,6 +109,12 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
               image: data.url!,
               imageFocus: DEFAULT_IMAGE_FOCUS,
             };
+          } else if (field === "pack") {
+            next[index] = { ...next[index], packImage: data.url! };
+          } else if (field === "mobile") {
+            next[index] = { ...next[index], mobileImage: data.url! };
+          } else if (field === "wide") {
+            next[index] = { ...next[index], backdropImage: data.url! };
           } else {
             next[index] = {
               ...next[index],
@@ -132,6 +143,28 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
       const row = { ...next[index] };
       delete row.plateImage;
       delete row.plateImageFocus;
+      next[index] = row;
+      return next;
+    });
+  };
+
+  const clearPack = (index: number) => {
+    setCats((prev) => {
+      if (!prev[index]) return prev;
+      const next = [...prev];
+      const row = { ...next[index] };
+      delete row.packImage;
+      next[index] = row;
+      return next;
+    });
+  };
+
+  const clearBackdrop = (index: number, key: "mobileImage" | "backdropImage") => {
+    setCats((prev) => {
+      if (!prev[index]) return prev;
+      const next = [...prev];
+      const row = { ...next[index] };
+      delete row[key];
       next[index] = row;
       return next;
     });
@@ -174,7 +207,10 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
         фото раздела в коллекции.{" "}
         <span className="font-medium text-zinc-400">Плашка</span> — отдельное
         квадратное фото для полоски категорий вверху главной; если не задано,
-        подставляется баннер. Пропорции карточек на витрине — по файлу лица
+        подставляется баннер.{" "}
+        <span className="font-medium text-zinc-400">Наклейка бустера</span> —
+        вертикальный постер на чёрном бустере; если не задана, на бустер
+        клеится плашка. Пропорции карточек на витрине — по файлу лица
         (метаданные после загрузки).
       </p>
 
@@ -330,6 +366,96 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
               ) : null}
             </div>
           </div>
+
+          <div className="flex min-w-0 flex-col gap-2">
+            <span className="text-xs text-zinc-500">Наклейка бустера</span>
+            <label className="flex cursor-pointer flex-col gap-1 text-xs text-zinc-400">
+              {uploadingKey === `${i}-pack` ? "Загрузка…" : "Файл (вертикальный)"}
+              <input
+                type="file"
+                accept="image/*"
+                disabled={busy}
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) void upload(file, i, "pack");
+                  e.target.value = "";
+                }}
+                className="max-w-[220px] text-zinc-300 file:mr-2 file:rounded file:border-0 file:bg-violet-600 file:px-3 file:py-1.5 file:text-xs file:text-white"
+              />
+            </label>
+            <div className="flex flex-wrap items-end gap-3">
+              <div className="w-[72px] shrink-0">
+                {cat.packImage ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img
+                    src={cat.packImage}
+                    alt=""
+                    className="w-full rounded-md border border-white/15 object-cover"
+                  />
+                ) : (
+                  <div className="flex aspect-[3/4] w-full items-center justify-center rounded-md border border-dashed border-white/15 bg-zinc-900/80 px-1 text-center text-[10px] leading-tight text-zinc-500">
+                    как плашка
+                  </div>
+                )}
+              </div>
+              {cat.packImage ? (
+                <button
+                  type="button"
+                  onClick={() => clearPack(i)}
+                  className="rounded border border-white/20 bg-black/50 px-2 py-1 text-xs text-zinc-400 hover:border-zinc-500 hover:text-white"
+                >
+                  Сбросить наклейку
+                </button>
+              ) : null}
+            </div>
+          </div>
+
+          {BACKDROP_FIELDS.map((b) => (
+            <div key={b.field} className="flex min-w-0 flex-col gap-2">
+              <span className="text-xs text-zinc-500">{b.label}</span>
+              <label className="flex cursor-pointer flex-col gap-1 text-xs text-zinc-400">
+                {uploadingKey === `${i}-${b.field}` ? "Загрузка…" : b.hint}
+                <input
+                  type="file"
+                  accept="image/*"
+                  disabled={busy}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) void upload(file, i, b.field);
+                    e.target.value = "";
+                  }}
+                  className="max-w-[220px] text-zinc-300 file:mr-2 file:rounded file:border-0 file:bg-violet-600 file:px-3 file:py-1.5 file:text-xs file:text-white"
+                />
+              </label>
+              <div className="flex flex-wrap items-end gap-3">
+                <div className={`${b.width} shrink-0`}>
+                  {cat[b.key] ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={cat[b.key]}
+                      alt=""
+                      className={`${b.ratio} w-full rounded-md border border-white/15 object-cover`}
+                    />
+                  ) : (
+                    <div
+                      className={`${b.ratio} flex w-full items-center justify-center rounded-md border border-dashed border-white/15 bg-zinc-900/80 px-1 text-center text-[10px] leading-tight text-zinc-500`}
+                    >
+                      как баннер
+                    </div>
+                  )}
+                </div>
+                {cat[b.key] ? (
+                  <button
+                    type="button"
+                    onClick={() => clearBackdrop(i, b.key)}
+                    className="rounded border border-white/20 bg-black/50 px-2 py-1 text-xs text-zinc-400 hover:border-zinc-500 hover:text-white"
+                  >
+                    Сбросить фон
+                  </button>
+                ) : null}
+              </div>
+            </div>
+          ))}
 
           <button
             type="button"

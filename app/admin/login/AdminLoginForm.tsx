@@ -46,7 +46,7 @@ export function AdminLoginForm({ nextPath }: Props) {
   return (
     <form
       onSubmit={onSubmit}
-      className="w-full max-w-md rounded-2xl border border-white/10 bg-zinc-950/70 p-6 shadow-[0_0_40px_rgba(168,85,247,0.18)] backdrop-blur-md md:p-8"
+      className="w-full max-w-md rounded-2xl border border-white/10 bg-zinc-950/70 p-6 shadow-[0_0_40px_rgba(217,70,239,0.18)] backdrop-blur-md md:p-8"
     >
       <h1 className="text-2xl font-bold tracking-tight">
         <span className="bg-gradient-to-r from-purple-300 via-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
@@ -91,7 +91,7 @@ export function AdminLoginForm({ nextPath }: Props) {
       <button
         type="submit"
         disabled={pending}
-        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-purple-500/40 bg-purple-600/80 px-5 py-2.5 text-sm font-medium text-white shadow-[0_0_24px_rgba(168,85,247,0.3)] transition hover:bg-purple-500 disabled:opacity-60"
+        className="mt-6 inline-flex w-full items-center justify-center rounded-full border border-purple-500/40 bg-purple-600/80 px-5 py-2.5 text-sm font-medium text-white shadow-[0_0_24px_rgba(217,70,239,0.3)] transition hover:bg-purple-500 disabled:opacity-60"
       >
         {pending ? "Входим…" : "Войти"}
       </button>

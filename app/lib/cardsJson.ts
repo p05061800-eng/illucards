@@ -457,7 +457,8 @@ export function toStorefrontCard(card: StoredCard): StoredCard {
     category: card.category ?? "",
     subcategory: card.subcategory ?? "",
     frontImage: card.frontImage,
-    backImage: "",
+    /* Кадр B варио нужен флип-карточке в сетке: при повороте лицо сменяется оборотом. */
+    backImage: card.backImage ?? "",
     inStock: card.inStock,
     ratingAvg: card.ratingAvg,
     reviewCount: card.reviewCount,
@@ -477,6 +478,7 @@ export function toStorefrontCard(card: StoredCard): StoredCard {
   if (card.frontImageHeight) out.frontImageHeight = card.frontImageHeight;
   if (card.cardArtFramePreset) out.cardArtFramePreset = card.cardArtFramePreset;
   if (card.frontImageFocus) out.frontImageFocus = card.frontImageFocus;
+  if (card.backImageFocus) out.backImageFocus = card.backImageFocus;
   return out;
 }
 

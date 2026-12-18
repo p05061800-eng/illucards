@@ -432,6 +432,7 @@ async function persistCards(cards: StoredCard[]): Promise<void> {
     JSON.stringify(cards, null, 2),
   );
   revalidatePath("/");
+  revalidatePath("/shop");
   revalidatePath("/admin");
   revalidatePath("/collection", "layout");
   revalidatePath("/card", "layout");

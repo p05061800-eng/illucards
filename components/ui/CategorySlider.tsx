@@ -44,7 +44,7 @@ export default function CategorySlider(props: CategorySliderProps) {
     if (behavior === "callback") {
       props.onSelect(null);
     } else {
-      router.push("/");
+      router.push("/shop");
     }
   };
 
@@ -89,12 +89,12 @@ export default function CategorySlider(props: CategorySliderProps) {
             />
             <div className="pointer-events-none absolute inset-0 bg-black/30 transition duration-300 group-hover:bg-black/10" />
             <div
-              className="pointer-events-none absolute inset-0 opacity-0 shadow-[0_0_30px_rgba(168,85,247,0.6)] transition-opacity duration-300 ease-out group-hover:opacity-100"
+              className="pointer-events-none absolute inset-0 opacity-0 shadow-[0_0_30px_rgba(217,70,239,0.6)] transition-opacity duration-300 ease-out group-hover:opacity-100"
               aria-hidden
             />
             {allActive ? (
               <div
-                className="pointer-events-none absolute inset-0 shadow-[0_0_40px_rgba(168,85,247,0.9)]"
+                className="pointer-events-none absolute inset-0 shadow-[0_0_40px_rgba(217,70,239,0.9)]"
                 aria-hidden
               />
             ) : null}
@@ -138,13 +138,13 @@ export default function CategorySlider(props: CategorySliderProps) {
               <div className="pointer-events-none absolute inset-0 bg-black/30 transition duration-300 ease-out group-hover:bg-black/10" />
 
               <div
-                className="pointer-events-none absolute inset-0 opacity-0 shadow-[0_0_30px_rgba(168,85,247,0.6)] transition-opacity duration-300 ease-out group-hover:opacity-100"
+                className="pointer-events-none absolute inset-0 opacity-0 shadow-[0_0_30px_rgba(217,70,239,0.6)] transition-opacity duration-300 ease-out group-hover:opacity-100"
                 aria-hidden
               />
 
               {active ? (
                 <div
-                  className="pointer-events-none absolute inset-0 shadow-[0_0_40px_rgba(168,85,247,0.9)]"
+                  className="pointer-events-none absolute inset-0 shadow-[0_0_40px_rgba(217,70,239,0.9)]"
                   aria-hidden
                 />
               ) : null}

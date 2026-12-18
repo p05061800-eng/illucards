@@ -55,7 +55,7 @@ export function getCategoryTintStyle(category: string | undefined): string {
   }
   if (slug === "marvel" || c === "spider-man" || c === "Marvel") {
     return [
-      "linear-gradient(180deg, rgba(30,27,75,0.55) 0%, transparent 48%)",
+      "linear-gradient(180deg, rgba(69,4,15,0.55) 0%, transparent 48%)",
       "linear-gradient(180deg, transparent 38%, rgba(0,0,0,0.85) 100%)",
       "radial-gradient(ellipse 100% 60% at 50% 0%, rgba(59,130,246,0.18), transparent 50%)",
     ].join(", ");

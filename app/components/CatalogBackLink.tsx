@@ -19,7 +19,7 @@ const PILL_CLASS =
   "inline-flex min-h-9 items-center gap-1.5 rounded-full border px-3 py-1.5 text-sm font-semibold shadow-[0_6px_20px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.12)] backdrop-blur-md transition";
 
 const BACK_PILL_CLASS =
-  `${PILL_CLASS} border-violet-300/55 bg-zinc-950/95 text-white hover:border-violet-200/80 hover:bg-zinc-900`;
+  `${PILL_CLASS} border-white/15 bg-[#0d1119]/95 text-white hover:border-[#a855f7] hover:bg-[#a855f7]/15`;
 
 const FILTER_PILL_CLASS = PILL_CLASS;
 
@@ -120,7 +120,7 @@ export function CatalogBackLink({
       className={`${FILTER_PILL_CLASS} ${
         filtersOpen
           ? "border-violet-400/60 bg-violet-950/90 text-violet-100"
-          : "border-white/20 bg-zinc-950/95 text-zinc-100 hover:border-white/35 hover:bg-zinc-900"
+          : "border-white/15 bg-[#0d1119]/95 text-[var(--foreground)] hover:border-[#a855f7] hover:bg-[#a855f7]/15"
       }`}
     >
       <SlidersHorizontal className="h-4 w-4 text-violet-300/80" aria-hidden />

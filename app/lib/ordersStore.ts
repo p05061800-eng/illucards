@@ -13,6 +13,7 @@ import { ORDERS_DIR } from "@/app/lib/orderPaths";
 import type { OrderPaymentMethod } from "@/app/lib/orderPayment";
 import { parseOrderPaymentMethod } from "@/app/lib/orderPayment";
 import type { OrderLineIn, OrderRecord, OrderStatus } from "@/app/lib/orderTypes";
+import { sanitizeCustomOrderLineMeta } from "@/app/lib/customOrderDraft";
 import { sanitizeOrderLineImageUrl } from "@/app/lib/sanitizeOrderLineImageUrl";
 import { notifyTelegramWebhookUserState } from "@/app/lib/telegramStateBotSync";
 import { clearSyncedCartForTelegramUser } from "@/app/lib/telegramUserStateStore";
@@ -258,6 +259,11 @@ function parseItemsLoose(raw: unknown): OrderLineIn[] | null {
     if (typeof o.rarity === "string" && o.rarity.trim()) {
       line.rarity = parseCardRarity(o.rarity);
     }
+    const lineKeyRaw =
+      typeof o.lineKey === "string" ? o.lineKey.trim().slice(0, 80) : "";
+    if (lineKeyRaw) line.lineKey = lineKeyRaw;
+    const customOrder = sanitizeCustomOrderLineMeta(o.customOrder ?? o.custom_order);
+    if (customOrder) line.customOrder = customOrder;
     out.push(line);
   }
   return out;

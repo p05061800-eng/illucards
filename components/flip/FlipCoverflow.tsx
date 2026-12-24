@@ -30,6 +30,8 @@ export type CoverflowItem = {
 
 /** Пауза перед открытием первого бустера, чтобы было видно, как он открывается. */
 const FIRST_OPEN_MS = 350;
+/** Сколько открытый бустер с карточкой стоит в центре, прежде чем лента сама листает дальше. */
+const AUTO_MS = 4200;
 /** Лента повторена трижды: уходя в крайнюю копию, незаметно переносимся в среднюю. */
 const COPIES = 3;
 
@@ -71,10 +73,32 @@ export function FlipCoverflow({
     return (loop ? n : 0) + start;
   });
   const [ready, setReady] = useState(false);
+  const [held, setHeld] = useState(false);
+  const holdTimer = useRef(0);
   useEffect(() => {
     const t = window.setTimeout(() => setReady(true), FIRST_OPEN_MS);
     return () => window.clearTimeout(t);
   }, []);
+  useEffect(() => () => window.clearTimeout(holdTimer.current), []);
+
+  /** Палец или мышь на ленте — автолистание ждёт, пока отпустят. */
+  const hold = useCallback(() => {
+    window.clearTimeout(holdTimer.current);
+    setHeld(true);
+  }, []);
+  const release = useCallback(() => {
+    window.clearTimeout(holdTimer.current);
+    holdTimer.current = window.setTimeout(() => setHeld(false), AUTO_MS);
+  }, []);
+
+  // Лента сама листает коллекции: в центре бустер открывается и из него выезжает карточка
+  useEffect(() => {
+    if (!ready || held || n < 2 || prefersReducedMotion()) return;
+    const t = window.setTimeout(() => {
+      if (!document.hidden) goRef.current(centerRef.current + 1);
+    }, AUTO_MS);
+    return () => window.clearTimeout(t);
+  }, [ready, held, center, n]);
 
   const onCenterChangeRef = useRef(onCenterChange);
   useEffect(() => {
@@ -275,6 +299,9 @@ export function FlipCoverflow({
         aria-label={ariaLabel}
         aria-activedescendant={`ic-cf-${center}`}
         onKeyDown={onKeyDown}
+        onPointerDown={hold}
+        onPointerUp={release}
+        onPointerCancel={release}
       >
         <ul className="ic-cf__list">
           {slides.map((it, i) => {

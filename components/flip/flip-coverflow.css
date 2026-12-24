@@ -37,7 +37,8 @@
 .ic-cf__list {
   display: flex;
   margin: 0;
-  padding: calc(var(--cw) * 0.22) calc(50% - var(--cw) * 0.55) calc(var(--cw) * 0.34);
+  /* Сверху место для карточки, которая выезжает из открытого бустера */
+  padding: calc(var(--cw) * 0.42) calc(50% - var(--cw) * 0.55) calc(var(--cw) * 0.34);
   list-style: none;
 }
 
@@ -66,7 +67,7 @@
 }
 
 .ic-cf__pack .hs-pack.is-open .hs-pack__card {
-  transform: translateY(-34%);
+  transform: translateY(-52%);
 }
 
 /* Цветное пятно за карточкой и тень на полу */
@@ -106,7 +107,7 @@
 
 .ic-cf__nav {
   position: absolute;
-  top: calc(var(--cw) * 0.22 + var(--cw) * 0.66);
+  top: calc(var(--cw) * 0.42 + var(--cw) * 0.66);
   z-index: 25;
   display: grid;
   place-items: center;
@@ -201,6 +202,7 @@
   .ic-cf__nav {
     width: 34px;
     height: 34px;
+    top: calc(var(--cw) * 0.42 + var(--cw) * 0.66);
   }
 }
 

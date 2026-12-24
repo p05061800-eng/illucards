@@ -7,6 +7,7 @@ import { useCart } from "@/app/context/CartContext";
 import { useCurrency } from "@/app/context/CurrencyContext";
 import {
   customOrderCartTitle,
+  CUSTOM_ORDER_STAT_VALUE_MAX_LEN,
   emptyCustomOrderStats,
   isCustomOrderDraftEmpty,
   sanitizeCustomOrderDraft,
@@ -367,18 +368,28 @@ export function CardBuilder({ collections, orderCard, priceByn, priceRub }: Prop
                       onChange={(e) => setStat(i, { name: e.target.value })}
                     />
                     <input
-                      className="ic-cb-input"
+                      className="ic-cb-input ic-cb-input--stat-value"
                       value={row.value}
                       inputMode="numeric"
-                      maxLength={6}
+                      pattern="[0-9]*"
+                      maxLength={CUSTOM_ORDER_STAT_VALUE_MAX_LEN}
                       placeholder={STAT_HINTS[i]?.value ?? "90"}
                       aria-label={`Значение характеристики ${i + 1}`}
-                      onChange={(e) => setStat(i, { value: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+                      onChange={(e) =>
+                        setStat(i, {
+                          value: e.target.value
+                            .replace(/\D/g, "")
+                            .slice(0, CUSTOM_ORDER_STAT_VALUE_MAX_LEN),
+                        })
+                      }
                     />
                   </div>
                 ))}
               </div>
-              <p className="ic-cb-hint">До пяти характеристик, значения цифрами, например «Сила — 90». Можно заполнить не все или оставить пустым.</p>
+              <p className="ic-cb-hint">
+                До пяти характеристик, значения цифрами (до трёх цифр), например «Сила — 100». Можно
+                заполнить не все или оставить пустым.
+              </p>
             </Step>
           </div>
 

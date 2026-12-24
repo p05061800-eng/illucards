@@ -29,6 +29,15 @@ export function sanitizeCustomOrderLineMeta(raw: unknown): CustomOrderLineMeta |
 
 export const CUSTOM_ORDER_STAT_COUNT = 5;
 
+/** Значение характеристики на макете: до трёх цифр (0–999). */
+export const CUSTOM_ORDER_STAT_VALUE_MAX_LEN = 3;
+
+function sanitizeStatValue(raw: unknown): string {
+  return clip(raw, CUSTOM_ORDER_STAT_VALUE_MAX_LEN)
+    .replace(/\D/g, "")
+    .slice(0, CUSTOM_ORDER_STAT_VALUE_MAX_LEN);
+}
+
 export function emptyCustomOrderStats(): CustomOrderStat[] {
   return Array.from({ length: CUSTOM_ORDER_STAT_COUNT }, () => ({ name: "", value: "" }));
 }
@@ -60,7 +69,7 @@ export function sanitizeCustomOrderDraft(raw: unknown): CustomOrderDraft | null 
     const s = row as Record<string, unknown>;
     return {
       name: clip(s.name, 32).trim(),
-      value: clip(s.value, 6).replace(/\D/g, "").slice(0, 6),
+      value: sanitizeStatValue(s.value),
     };
   });
   const draft: CustomOrderDraft = {

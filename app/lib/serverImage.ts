@@ -79,6 +79,20 @@ export async function imageBufferLogoWebp(buffer: Buffer): Promise<Buffer> {
     .toBuffer();
 }
 
+const CUSTOMER_PHOTO_MAX_SIDE = 2400;
+
+/** Фото клиента для карточки на заказ: любые пропорции, без кадрирования. */
+export async function imageBufferCustomerPhotoWebp(buffer: Buffer): Promise<Buffer> {
+  return sharp(buffer)
+    .rotate()
+    .resize(CUSTOMER_PHOTO_MAX_SIDE, CUSTOMER_PHOTO_MAX_SIDE, {
+      fit: "inside",
+      withoutEnlargement: true,
+    })
+    .webp({ quality: 85, effort: 4, smartSubsample: true })
+    .toBuffer();
+}
+
 const PROMO_BANNER_MAX_W = 1920;
 const PROMO_BANNER_MAX_H = 2400;
 

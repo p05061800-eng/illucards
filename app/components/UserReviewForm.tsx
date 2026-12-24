@@ -8,18 +8,6 @@ import { PrivacyConsentCheckbox } from "@/app/components/PrivacyConsentCheckbox"
 const MAX_IMAGES = 8;
 const MAX_VIDEOS = 5;
 
-const PURCHASED_LS_KEY = "illucards-purchased-cards";
-
-function readPurchasedFromLocalStorage(cardId: string): boolean {
-  try {
-    const raw = localStorage.getItem(PURCHASED_LS_KEY);
-    const p = raw ? (JSON.parse(raw) as unknown) : [];
-    return Array.isArray(p) && p.map(String).includes(cardId);
-  } catch {
-    return false;
-  }
-}
-
 async function uploadImage(file: File): Promise<string> {
   const fd = new FormData();
   fd.set("file", file);
@@ -71,17 +59,16 @@ export function UserReviewForm({
 
   useEffect(() => {
     let cancel = false;
-    void fetch(`/api/purchases?cardId=${encodeURIComponent(cardId)}`)
+    void fetch(`/api/user-reviews?eligibility=1&cardId=${encodeURIComponent(cardId)}`, {
+      credentials: "include",
+      cache: "no-store",
+    })
       .then((r) => r.json())
-      .then((d: { purchased?: boolean }) => {
-        if (cancel) return;
-        const server = Boolean(d.purchased);
-        setCanReview(server || readPurchasedFromLocalStorage(cardId));
+      .then((d: { canReview?: boolean }) => {
+        if (!cancel) setCanReview(Boolean(d.canReview));
       })
       .catch(() => {
-        if (!cancel) {
-          setCanReview(readPurchasedFromLocalStorage(cardId));
-        }
+        if (!cancel) setCanReview(false);
       });
     return () => {
       cancel = true;
@@ -138,6 +125,7 @@ export function UserReviewForm({
       }
       const res = await fetch("/api/user-reviews", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cardId,
@@ -194,7 +182,7 @@ export function UserReviewForm({
     return (
       <div className={shell}>
         <p className="text-sm leading-relaxed text-zinc-400">
-          Отзыв можно оставить только после покупки этой карточки на сайте.
+          Отзыв можно оставить только после того, как заказ с этой карточкой доставлен.
           Фото и видео не обязательны — достаточно оценки и текста.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">

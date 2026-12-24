@@ -1,434 +1,438 @@
 "use client";
 
-import { useRouter } from "next/navigation";
-import { useCallback, useMemo, useRef, useState, type ChangeEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type ReactNode } from "react";
 import type { StoredCard } from "@/app/api/cards/route";
+import { useAuth } from "@/app/context/AuthContext";
 import { useCart } from "@/app/context/CartContext";
 import { useCurrency } from "@/app/context/CurrencyContext";
-import { CUSTOM_ORDER_COPY_RATE } from "@/app/lib/customOrderPricing";
+import {
+  customOrderCartTitle,
+  emptyCustomOrderStats,
+  isCustomOrderDraftEmpty,
+  sanitizeCustomOrderDraft,
+  type CustomOrderDraft,
+  type CustomOrderStat,
+} from "@/app/lib/customOrderDraft";
 import { formatCardPrice } from "@/app/lib/formatPrice";
-import { FlipCard, type FlipCardHandle, type FlipSide } from "@/components/flip/FlipCard";
+import { playClick } from "@/app/lib/cartUx/playClick";
 import "./builder.css";
 
-export type BuilderHero = { id: string; title: string; image: string };
-export type BuilderCollection = { name: string; art: string; heroes: BuilderHero[] };
-
 type Props = {
-  collections: BuilderCollection[];
+  collections: { name: string }[];
   /** Служебная карточка «на заказ»: через неё заказ попадает в корзину. */
   orderCard: StoredCard | null;
   priceByn: number;
   priceRub: number;
 };
 
-const PHRASES = [
-  "Не сдамся, пока бьётся сердце.",
-  "Сильнейший — тот, кто встаёт после падения.",
-  "Мечта стоит любой цены.",
-  "Защищу тех, кто мне дорог.",
-  "Мой путь — мои правила.",
+const STAT_HINTS = [
+  { name: "Сила", value: "90" },
+  { name: "Интеллект", value: "75" },
+  { name: "Скорость", value: "88" },
+  { name: "Ловкость", value: "70" },
+  { name: "Удача", value: "95" },
 ];
 
-const VERSIONS = [
-  { id: "regular", label: "Обычная" },
-  { id: "special", label: "Особая" },
-  { id: "bonus", label: "Бонус" },
-] as const;
-type VersionId = (typeof VERSIONS)[number]["id"];
+function draftKey(userId: number): string {
+  return `illucards-custom-order-draft:${userId}`;
+}
 
-const OTHER = "__other__";
-const OWN_BACK = "__own__";
-const SERIES_BACK = "__series__";
-const MAX_QTY = 99;
+function readLocalDraft(userId: number): CustomOrderDraft | null {
+  try {
+    return sanitizeCustomOrderDraft(JSON.parse(localStorage.getItem(draftKey(userId)) || "null"));
+  } catch {
+    return null;
+  }
+}
+
+function writeLocalDraft(userId: number, draft: CustomOrderDraft | null): void {
+  try {
+    if (!draft) localStorage.removeItem(draftKey(userId));
+    else localStorage.setItem(draftKey(userId), JSON.stringify(draft));
+  } catch {
+    /* private mode / quota */
+  }
+}
 
 async function uploadImage(file: File): Promise<string> {
   const fd = new FormData();
   fd.set("file", file);
+  fd.set("purpose", "customer-photo");
   const res = await fetch("/api/upload", { method: "POST", body: fd });
   const data = (await res.json()) as { url?: string; error?: string };
   if (!res.ok || !data.url) throw new Error(data.error ?? "Не удалось загрузить фото");
   return data.url;
 }
 
-function Step({ n, title, children }: { n: number; title: string; children: ReactNode }) {
+function Step({ n, title, optional, children }: { n: number; title: string; optional?: boolean; children: ReactNode }) {
   return (
     <section className="ic-cb-step" aria-labelledby={`cb-step-${n}`}>
       <h2 id={`cb-step-${n}`} className="ic-cb-step__title">
         <span>{n}</span>
         {title}
+        {optional ? <em>необязательно</em> : null}
       </h2>
       {children}
     </section>
   );
 }
 
-function UploadTile({
-  label,
-  url,
-  busy,
-  onFile,
-}: {
-  label: string;
-  url: string;
-  busy: boolean;
-  onFile: (f: File) => void;
-}) {
-  const ref = useRef<HTMLInputElement>(null);
-  return (
-    <button type="button" className={url ? "ic-cb-tile is-upload has-img" : "ic-cb-tile is-upload"} onClick={() => ref.current?.click()}>
-      <span className="ic-cb-tile__img">
-        {url ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={url} alt="" />
-        ) : (
-          <span className="ic-cb-plus">{busy ? "…" : "+"}</span>
-        )}
-      </span>
-      <span className="ic-cb-tile__name">{busy ? "Загружаем…" : label}</span>
-      <input
-        ref={ref}
-        type="file"
-        accept="image/png,image/jpeg,image/webp"
-        hidden
-        onChange={(e: ChangeEvent<HTMLInputElement>) => {
-          const f = e.target.files?.[0];
-          e.target.value = "";
-          if (f) onFile(f);
-        }}
-      />
-    </button>
-  );
+function blankDraft(): CustomOrderDraft {
+  return {
+    universe: "",
+    customUniverse: "",
+    characters: "",
+    photoUrl: "",
+    title: "",
+    description: "",
+    cardNumber: "",
+    stats: emptyCustomOrderStats(),
+    savedAt: 0,
+  };
 }
 
-/** Конструктор своей карточки: шаги слева, живое превью с флипом и итог справа. */
+function validate(draft: CustomOrderDraft): string | null {
+  const universe = draft.customUniverse.trim() || draft.universe.trim();
+  if (!universe) return "Выберите вселенную или напишите свою.";
+  if (draft.characters.trim().length < 2) return "Напишите персонажа, в которого хотите перевоплотиться.";
+  if (!draft.photoUrl) return "Пришлите ваше фото.";
+  if (draft.title.trim().length < 2) return "Напишите название для карточки.";
+  return null;
+}
+
+/** Конструктор карточки на заказ: шесть полей и черновик в аккаунте. */
 export function CardBuilder({ collections, orderCard, priceByn, priceRub }: Props) {
-  const router = useRouter();
   const { currency } = useCurrency();
   const { addCustomOrderToCart } = useCart();
-  const flipRef = useRef<FlipCardHandle>(null);
-  const [side, setSide] = useState<FlipSide>("front");
+  const { hydrated: authHydrated, primaryTelegramUserId } = useAuth();
+  const photoRef = useRef<HTMLInputElement>(null);
+  const listRef = useRef<HTMLDivElement>(null);
+  const restoredFor = useRef<number | null>(null);
+  const dirty = useRef(false);
 
-  const [mode, setMode] = useState<"hero" | "photo">("hero");
-  const [colIdx, setColIdx] = useState(0);
-  const [heroId, setHeroId] = useState<string>(collections[0]?.heroes[0]?.id ?? OTHER);
-  const [otherHero, setOtherHero] = useState("");
-  const [photoUrl, setPhotoUrl] = useState("");
-  const [phrase, setPhrase] = useState("");
-  const [back, setBack] = useState<string>(SERIES_BACK);
-  const [ownBackUrl, setOwnBackUrl] = useState("");
-  const [version, setVersion] = useState<VersionId>("special");
-  const [qty, setQty] = useState(1);
-  const [uploading, setUploading] = useState<"photo" | "back" | null>(null);
+  const [draft, setDraft] = useState<CustomOrderDraft>(blankDraft);
+  const [listOpen, setListOpen] = useState(false);
+  const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
+  const [canSave, setCanSave] = useState(false);
 
-  const col = collections[colIdx];
-  const hero = col?.heroes.find((h) => h.id === heroId) ?? null;
+  const patch = useCallback((partial: Partial<CustomOrderDraft>) => {
+    dirty.current = true;
+    setDraft((prev) => ({ ...prev, ...partial, savedAt: Date.now() }));
+  }, []);
 
-  const upload = useCallback(async (f: File, target: "photo" | "back") => {
+  const setStat = useCallback((index: number, partial: Partial<CustomOrderStat>) => {
+    dirty.current = true;
+    setDraft((prev) => ({
+      ...prev,
+      savedAt: Date.now(),
+      stats: prev.stats.map((row, i) => (i === index ? { ...row, ...partial } : row)),
+    }));
+  }, []);
+
+  useEffect(() => {
+    if (!listOpen) return;
+    const onDoc = (e: MouseEvent) => {
+      if (!listRef.current?.contains(e.target as Node)) setListOpen(false);
+    };
+    document.addEventListener("mousedown", onDoc);
+    return () => document.removeEventListener("mousedown", onDoc);
+  }, [listOpen]);
+
+  useEffect(() => {
+    if (!authHydrated) return;
+    const userId = primaryTelegramUserId;
+    if (userId == null) {
+      setCanSave(false);
+      return;
+    }
+    if (restoredFor.current === userId) {
+      setCanSave(true);
+      return;
+    }
+    restoredFor.current = userId;
+    const local = readLocalDraft(userId);
+    if (local && !dirty.current) setDraft(local);
+    setCanSave(true);
+    void fetch("/api/user-state", { credentials: "include", cache: "no-store" })
+      .then(async (res) => (res.ok ? res.json() : null))
+      .then((data: { customOrderDraft?: unknown } | null) => {
+        const remote = sanitizeCustomOrderDraft(data?.customOrderDraft);
+        if (!remote || dirty.current) return;
+        const localSaved = local?.savedAt ?? 0;
+        if (remote.savedAt >= localSaved) setDraft(remote);
+      })
+      .catch(() => {});
+  }, [authHydrated, primaryTelegramUserId]);
+
+  useEffect(() => {
+    if (!canSave || primaryTelegramUserId == null) return;
+    const userId = primaryTelegramUserId;
+    const payload = isCustomOrderDraftEmpty(draft) ? null : draft;
+    writeLocalDraft(userId, payload);
+    const timer = window.setTimeout(() => {
+      void fetch("/api/user-state", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user_id: userId, custom_order_draft: payload }),
+      }).catch(() => {});
+    }, 500);
+    return () => window.clearTimeout(timer);
+  }, [canSave, draft, primaryTelegramUserId]);
+
+  const onPhoto = useCallback(async (file: File) => {
     setError(null);
-    setUploading(target);
+    setUploading(true);
     try {
-      const url = await uploadImage(f);
-      if (target === "photo") setPhotoUrl(url);
-      else {
-        setOwnBackUrl(url);
-        setBack(OWN_BACK);
-      }
+      const url = await uploadImage(file);
+      patch({ photoUrl: url });
     } catch (e) {
       setError(e instanceof Error ? e.message : "Не удалось загрузить фото");
     } finally {
-      setUploading(null);
+      setUploading(false);
     }
-  }, []);
+  }, [patch]);
 
-  const frontImage =
-    mode === "photo" ? photoUrl || col?.art || "" : hero?.image || col?.art || "";
-  const backCol = back === SERIES_BACK ? col : collections.find((c) => c.name === back);
-  const backImage = back === OWN_BACK ? ownBackUrl || null : backCol?.art ?? null;
-  const backLabel =
-    back === OWN_BACK ? "свой оборот" : back === SERIES_BACK ? `оборот серии ${col?.name ?? ""}` : back;
-
-  const heroLabel =
-    mode === "photo"
-      ? "по вашему фото"
-      : heroId === OTHER
-        ? `${otherHero.trim() || "другой герой"}${col ? `, ${col.name}` : ""}`
-        : `${hero?.title ?? ""}${col ? `, ${col.name}` : ""}`;
-  const versionLabel = VERSIONS.find((v) => v.id === version)!.label;
-
-  const ready =
-    Boolean(orderCard) &&
-    (mode === "photo" ? Boolean(photoUrl) : heroId !== OTHER || otherHero.trim().length > 1) &&
-    (back !== OWN_BACK || Boolean(ownBackUrl));
-
-  const totalByn = priceByn + priceByn * CUSTOM_ORDER_COPY_RATE * (qty - 1);
-  const totalRub = priceRub + priceRub * CUSTOM_ORDER_COPY_RATE * (qty - 1);
-
-  const checkout = useCallback(() => {
-    if (!orderCard || !ready) return;
-    const parts = [
-      `Своя карточка: ${heroLabel}`,
-      versionLabel,
-      backLabel,
-      phrase.trim() ? `фраза «${phrase.trim()}»` : "",
-    ].filter(Boolean);
+  const addToCart = useCallback(() => {
+    if (!orderCard) return;
+    const problem = validate(draft);
+    if (problem) {
+      setError(problem);
+      setNotice(null);
+      return;
+    }
+    const clean = sanitizeCustomOrderDraft({ ...draft, savedAt: Date.now() });
+    if (!clean) return;
     addCustomOrderToCart(
-      { ...orderCard, title: parts.join(" · ").slice(0, 300), frontImage: frontImage || orderCard.frontImage },
+      {
+        ...orderCard,
+        title: customOrderCartTitle(clean),
+        frontImage: clean.photoUrl || orderCard.frontImage,
+      },
       1,
-      qty - 1,
+      0,
     );
-    router.push("/checkout");
-  }, [addCustomOrderToCart, backLabel, frontImage, heroLabel, orderCard, phrase, qty, ready, router, versionLabel]);
+    playClick();
+    dirty.current = false;
+    setDraft(blankDraft());
+    setError(null);
+    setNotice("Карточка в корзине");
+    if (primaryTelegramUserId != null) writeLocalDraft(primaryTelegramUserId, null);
+  }, [addCustomOrderToCart, draft, orderCard, primaryTelegramUserId]);
 
-  const backOptions = useMemo(() => collections.map((c) => ({ name: c.name, art: c.art })), [collections]);
+  const universeLabel = draft.universe || "Выберите вселенную";
+  const shownUniverse = draft.customUniverse.trim() || draft.universe || "не выбрана";
 
   return (
     <main className="hs relative min-h-screen overflow-x-clip">
       <div className="ic-cb">
         <header className="ic-cb-head">
           <h1 className="hs-h2">
-            Своя <span className="hs-grad">карточка</span>
+            Карточка <span className="hs-grad">на заказ</span>
           </h1>
-          <p>Превью обновляется сразу — карточку можно покрутить.</p>
+          <p>Заполните карточку и добавьте её в корзину. В аккаунте черновик сохранится, если выйти со страницы.</p>
         </header>
 
         <div className="ic-cb-grid">
           <div className="ic-cb-steps">
-            <Step n={1} title="Кто будет на карточке?">
-              <div className="ic-cb-seg" role="tablist">
-                <button type="button" role="tab" aria-selected={mode === "hero"} className={mode === "hero" ? "is-on" : undefined} onClick={() => setMode("hero")}>
-                  Персонаж из коллекции
-                </button>
-                <button type="button" role="tab" aria-selected={mode === "photo"} className={mode === "photo" ? "is-on" : undefined} onClick={() => setMode("photo")}>
-                  По вашему фото
-                </button>
-              </div>
-
-              {mode === "hero" ? (
-                <>
-                  <div className="ic-cb-chips">
-                    {collections.map((c, i) => (
-                      <button
-                        key={c.name}
-                        type="button"
-                        className={i === colIdx ? "ic-cb-chip is-on" : "ic-cb-chip"}
-                        onClick={() => {
-                          setColIdx(i);
-                          setHeroId(c.heroes[0]?.id ?? OTHER);
-                        }}
-                      >
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={c.art} alt="" loading="lazy" />
-                        {c.name}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="ic-cb-tiles">
-                    {col?.heroes.map((h) => (
-                      <button
-                        key={h.id}
-                        type="button"
-                        className={h.id === heroId ? "ic-cb-tile is-on" : "ic-cb-tile"}
-                        onClick={() => setHeroId(h.id)}
-                      >
-                        <span className="ic-cb-tile__img">
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img src={h.image} alt="" loading="lazy" />
-                        </span>
-                        <span className="ic-cb-tile__name">{h.title}</span>
-                      </button>
-                    ))}
-                    <button
-                      type="button"
-                      className={heroId === OTHER ? "ic-cb-tile is-upload is-on" : "ic-cb-tile is-upload"}
-                      onClick={() => setHeroId(OTHER)}
-                    >
-                      <span className="ic-cb-tile__img">
-                        <span className="ic-cb-plus">+</span>
-                      </span>
-                      <span className="ic-cb-tile__name">Другой</span>
-                    </button>
-                  </div>
-                  {heroId === OTHER ? (
-                    <input
-                      className="ic-cb-input"
-                      value={otherHero}
-                      maxLength={80}
-                      placeholder="Кого нарисовать? Например: Леви Аккерман"
-                      onChange={(e) => setOtherHero(e.target.value)}
-                    />
-                  ) : null}
-                </>
-              ) : (
-                <div className="ic-cb-tiles">
-                  <UploadTile
-                    label={photoUrl ? "Заменить фото" : "Загрузить фото"}
-                    url={photoUrl}
-                    busy={uploading === "photo"}
-                    onFile={(f) => void upload(f, "photo")}
-                  />
-                  <p className="ic-cb-hint">Чёткое фото, лицо крупно. Мы перерисуем его в стиле серии.</p>
-                </div>
-              )}
-
-              <label className="ic-cb-label" htmlFor="cb-phrase">
-                Фраза на карточке
-              </label>
-              <textarea
-                id="cb-phrase"
-                className="ic-cb-input"
-                rows={3}
-                maxLength={120}
-                value={phrase}
-                placeholder="Своя: девиз, титул, любимая цитата"
-                onChange={(e) => setPhrase(e.target.value)}
-              />
-              <span className="ic-cb-label">Или выберите готовую</span>
-              <div className="ic-cb-phrases">
-                {PHRASES.map((p) => (
-                  <button key={p} type="button" className={phrase === p ? "is-on" : undefined} onClick={() => setPhrase(p)}>
-                    {p}
-                  </button>
-                ))}
-              </div>
-              <p className="ic-cb-hint">Оставьте пустым — будет фраза героя. Своя фраза заменит её при печати.</p>
-            </Step>
-
-            <Step n={2} title="Оборот карточки">
-              <div className="ic-cb-tiles is-row">
+            <Step n={1} title="Выберите вселенную для карточки">
+              <div className="ic-cb-drop" ref={listRef}>
                 <button
                   type="button"
-                  className={back === SERIES_BACK ? "ic-cb-tile is-on" : "ic-cb-tile"}
-                  onClick={() => setBack(SERIES_BACK)}
+                  className={listOpen ? "ic-cb-drop__btn is-open" : "ic-cb-drop__btn"}
+                  aria-expanded={listOpen}
+                  aria-haspopup="listbox"
+                  onClick={() => setListOpen((v) => !v)}
                 >
-                  <span className="ic-cb-tile__img">
-                    {col ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={col.art} alt="" loading="lazy" />
-                    ) : null}
-                  </span>
-                  <span className="ic-cb-tile__name">Оборот серии</span>
+                  {universeLabel}
                 </button>
-                <UploadTile
-                  label="Свой оборот"
-                  url={ownBackUrl}
-                  busy={uploading === "back"}
-                  onFile={(f) => void upload(f, "back")}
-                />
-                {backOptions.map((b) => (
-                  <button
-                    key={b.name}
-                    type="button"
-                    className={back === b.name ? "ic-cb-tile is-on" : "ic-cb-tile"}
-                    onClick={() => setBack(b.name)}
-                  >
-                    <span className="ic-cb-tile__img">
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src={b.art} alt="" loading="lazy" />
-                    </span>
-                    <span className="ic-cb-tile__name">{b.name}</span>
-                  </button>
-                ))}
+                {listOpen ? (
+                  <ul className="ic-cb-drop__list" role="listbox" aria-label="Вселенные">
+                    {collections.map((c) => (
+                      <li key={c.name}>
+                        <button
+                          type="button"
+                          role="option"
+                          aria-selected={draft.universe === c.name}
+                          className={draft.universe === c.name ? "is-on" : undefined}
+                          onClick={() => {
+                            patch({ universe: c.name });
+                            setListOpen(false);
+                          }}
+                        >
+                          {c.name}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
-              <p className="ic-cb-hint">Чтобы увидеть оборот, нажмите «Обратная сторона» под превью.</p>
+              <label className="ic-cb-label" htmlFor="cb-universe">
+                Или напишите свою вселенную, если нет подходящей
+              </label>
+              <input
+                id="cb-universe"
+                className="ic-cb-input"
+                value={draft.customUniverse}
+                maxLength={80}
+                placeholder="Например: Ведьмак"
+                onChange={(e) => patch({ customUniverse: e.target.value })}
+              />
+              <p className="ic-cb-hint">Достаточно выбрать вселенную из списка или написать свою.</p>
             </Step>
 
-            <Step n={3} title="Версия карточки">
-              <div className="ic-cb-seg is-3">
-                {VERSIONS.map((v) => (
-                  <button key={v.id} type="button" className={version === v.id ? "is-on" : undefined} onClick={() => setVersion(v.id)}>
-                    {v.label}
-                  </button>
-                ))}
-              </div>
+            <Step n={2} title="Напишите персонажа, в которого хотите перевоплотиться">
+              <input
+                className="ic-cb-input"
+                value={draft.characters}
+                maxLength={240}
+                placeholder="Например: Человек-паук или Человек-паук, Веном"
+                onChange={(e) => patch({ characters: e.target.value })}
+              />
+              <p className="ic-cb-hint">Если на фото несколько человек, перечислите персонажей через запятую.</p>
             </Step>
 
-            <Step n={4} title="Количество">
-              <div className="ic-cb-qty" role="group" aria-label="Количество">
-                <button type="button" aria-label="Меньше" disabled={qty <= 1} onClick={() => setQty((q) => Math.max(1, q - 1))}>
-                  −
-                </button>
-                <output>{qty}</output>
-                <button type="button" aria-label="Больше" disabled={qty >= MAX_QTY} onClick={() => setQty((q) => Math.min(MAX_QTY, q + 1))}>
-                  +
-                </button>
+            <Step n={3} title="Пришлите ваше фото">
+              <button type="button" className={draft.photoUrl ? "ic-cb-photo has-img" : "ic-cb-photo"} onClick={() => photoRef.current?.click()}>
+                {draft.photoUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={draft.photoUrl} alt="Ваше фото для карточки" />
+                ) : (
+                  <span>{uploading ? "Загружаем…" : "Нажмите, чтобы выбрать фото"}</span>
+                )}
+              </button>
+              <input
+                ref={photoRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                hidden
+                onChange={(e: ChangeEvent<HTMLInputElement>) => {
+                  const f = e.target.files?.[0];
+                  e.target.value = "";
+                  if (f) void onPhoto(f);
+                }}
+              />
+              <p className="ic-cb-hint">
+                Например: селфи, фото в полный рост или общее фото с друзьями. Подойдёт любой размер, главное — чтобы лица было хорошо видно.
+              </p>
+            </Step>
+
+            <Step n={4} title="Напишите название для карточки">
+              <input
+                className="ic-cb-input"
+                value={draft.title}
+                maxLength={80}
+                placeholder="Например: Андрей-паук"
+                onChange={(e) => patch({ title: e.target.value })}
+              />
+            </Step>
+
+            <Step n={5} title="Напишите описание для карточки" optional>
+              <textarea
+                className="ic-cb-input"
+                rows={3}
+                maxLength={400}
+                value={draft.description}
+                placeholder="Например: Не каждая история начинается с укуса паука, некоторые с одной случайной встречи"
+                onChange={(e) => patch({ description: e.target.value })}
+              />
+              <label className="ic-cb-label" htmlFor="cb-number">
+                Номер карточки
+              </label>
+              <input
+                id="cb-number"
+                className="ic-cb-input ic-cb-input--short"
+                value={draft.cardNumber}
+                maxLength={4}
+                placeholder="Например: 0042"
+                onChange={(e) => patch({ cardNumber: e.target.value.slice(0, 4) })}
+              />
+              <p className="ic-cb-hint">Максимум 4 символа, например 0042 или A-07.</p>
+            </Step>
+
+            <Step n={6} title="Придумайте названия для характеристик и их значения" optional>
+              <div className="ic-cb-stats">
+                {draft.stats.map((row, i) => (
+                  <div key={i} className="ic-cb-stat">
+                    <input
+                      className="ic-cb-input"
+                      value={row.name}
+                      maxLength={32}
+                      placeholder={`Например: ${STAT_HINTS[i]?.name ?? "Сила"}`}
+                      aria-label={`Название характеристики ${i + 1}`}
+                      onChange={(e) => setStat(i, { name: e.target.value })}
+                    />
+                    <input
+                      className="ic-cb-input"
+                      value={row.value}
+                      inputMode="numeric"
+                      maxLength={6}
+                      placeholder={STAT_HINTS[i]?.value ?? "90"}
+                      aria-label={`Значение характеристики ${i + 1}`}
+                      onChange={(e) => setStat(i, { value: e.target.value.replace(/\D/g, "").slice(0, 6) })}
+                    />
+                  </div>
+                ))}
               </div>
-              <p className="ic-cb-hint">Каждая следующая копия того же макета — со скидкой 50%.</p>
+              <p className="ic-cb-hint">До пяти характеристик, значения цифрами, например «Сила — 90». Можно заполнить не все или оставить пустым.</p>
             </Step>
           </div>
 
           <aside className="ic-cb-aside">
-            <div className="ic-cb-preview">
-              <span className="ic-cb-preview__tip">Крутите карточку — она ваша</span>
-              {frontImage ? (
-                <FlipCard
-                  ref={flipRef}
-                  frameA={frontImage}
-                  back={backImage}
-                  backLabel="IlluCards"
-                  alt="Превью вашей карточки"
-                  mode="grid"
-                  sweepOnMount={400}
-                  aspectRatio="3 / 4"
-                  thicknessLayers={5}
-                  onSideChange={setSide}
-                  className="ic-cb-preview__card"
-                >
-                  {phrase.trim() ? <span className="ic-cb-phrase">{phrase.trim()}</span> : null}
-                  {mode === "hero" && heroId === OTHER ? (
-                    <span className="ic-cb-badge">{otherHero.trim() || "Ваш герой"}</span>
-                  ) : null}
-                </FlipCard>
-              ) : null}
-              <div className="ic-cb-preview__ctrl">
-                <button type="button" onClick={() => flipRef.current?.sweep(1200)}>
-                  Покачать
-                </button>
-                <button type="button" onClick={() => flipRef.current?.turn()}>
-                  {side === "front" ? "Обратная сторона" : "Лицевая сторона"}
-                </button>
-              </div>
-            </div>
-
             <div className="ic-cb-sum">
               <dl>
                 <div>
-                  <dt>Карточка</dt>
-                  <dd>{heroLabel}</dd>
+                  <dt>Вселенная</dt>
+                  <dd>{shownUniverse}</dd>
                 </div>
                 <div>
-                  <dt>Версия</dt>
-                  <dd>{versionLabel}</dd>
+                  <dt>Персонаж</dt>
+                  <dd>{draft.characters.trim() || "—"}</dd>
                 </div>
                 <div>
-                  <dt>Количество</dt>
-                  <dd>
-                    {qty} × {formatCardPrice(priceByn, currency, priceRub)}
-                    {qty > 1 ? " (копии −50%)" : ""}
-                  </dd>
+                  <dt>Название</dt>
+                  <dd>{draft.title.trim() || "—"}</dd>
+                </div>
+                <div>
+                  <dt>Номер</dt>
+                  <dd>{draft.cardNumber.trim() || "—"}</dd>
                 </div>
               </dl>
               <p className="ic-cb-total">
                 <span>Итого</span>
-                <b>{formatCardPrice(totalByn, currency, totalRub)}</b>
+                <b>{formatCardPrice(priceByn, currency, priceRub)}</b>
               </p>
               {error ? (
                 <p className="ic-cb-err" role="alert">
                   {error}
                 </p>
               ) : null}
-              <button type="button" className="ic-cb-buy" disabled={!ready} onClick={checkout}>
-                Оформить заказ
+              {notice ? (
+                <p className="ic-cb-notice" role="status">
+                  {notice}
+                </p>
+              ) : null}
+              <button type="button" className="ic-cb-buy" disabled={!orderCard || uploading} onClick={addToCart}>
+                В корзину
               </button>
               <p className="ic-cb-hint is-center">
                 {orderCard
-                  ? "Заказ придёт нам напрямую — напишем вам в Telegram и пришлём макет на согласование."
+                  ? primaryTelegramUserId
+                    ? "Черновик сохраняется в вашем аккаунте, пока карточка не окажется в корзине."
+                    : "Войдите в аккаунт — тогда черновик сохранится, если вы случайно закроете страницу."
                   : "Приём заказов на свои карточки временно приостановлен."}
               </p>
             </div>
           </aside>
         </div>
       </div>
+      {notice ? (
+        <div className="ic-cb-toast" role="status">
+          Карточка в корзине
+        </div>
+      ) : null}
     </main>
   );
 }

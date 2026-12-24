@@ -70,6 +70,15 @@
   font-size: 0.75rem;
 }
 
+.ic-cb-step__title em,
+.ic-cb-label em {
+  margin-left: 0.35rem;
+  font-style: normal;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.4);
+}
+
 /* Переключатель вкладок / версий */
 .ic-cb-seg {
   display: grid;
@@ -246,6 +255,134 @@
   outline: none;
   border-color: rgba(217, 70, 239, 0.6);
   box-shadow: 0 0 0 3px rgba(217, 70, 239, 0.15);
+}
+
+.ic-cb-input--short {
+  max-width: 8rem;
+}
+
+.ic-cb-drop {
+  position: relative;
+}
+
+.ic-cb-drop__btn {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 0.88rem;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ic-cb-drop__btn.is-open,
+.ic-cb-drop__btn:focus-visible {
+  border-color: rgba(217, 70, 239, 0.6);
+  outline: none;
+}
+
+.ic-cb-drop__list {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: 240px;
+  margin: 0;
+  padding: 0.3rem;
+  overflow: auto;
+  list-style: none;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  background: #16121c;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+}
+
+.ic-cb-drop__list button {
+  width: 100%;
+  min-height: 36px;
+  padding: 0.4rem 0.7rem;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.84rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.ic-cb-drop__list button:hover,
+.ic-cb-drop__list button.is-on {
+  background: linear-gradient(90deg, rgba(139, 92, 246, 0.45), rgba(217, 70, 239, 0.35));
+  color: #fff;
+}
+
+.ic-cb-photo {
+  display: grid;
+  place-items: center;
+  width: min(220px, 70%);
+  aspect-ratio: 3 / 4;
+  border: 1.5px dashed rgba(255, 255, 255, 0.28);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  color: rgba(255, 255, 255, 0.7);
+  font-size: 0.82rem;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.ic-cb-photo.has-img {
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: auto;
+  justify-self: start;
+  border-style: solid;
+  border-color: #d946ef;
+}
+
+.ic-cb-photo img {
+  display: block;
+  max-width: 100%;
+  max-height: 420px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.ic-cb-stats {
+  display: grid;
+  gap: 0.45rem;
+}
+
+.ic-cb-stat {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 6.5rem;
+  gap: 0.45rem;
+}
+
+.ic-cb-notice {
+  margin: 0 0 0.6rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #86efac;
+}
+
+.ic-cb-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 1.25rem;
+  z-index: 80;
+  translate: -50% 0;
+  padding: 0.75rem 1.1rem;
+  border-radius: 999px;
+  background: #14532d;
+  color: #ecfdf5;
+  font-weight: 700;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
 }
 
 .ic-cb-phrases {

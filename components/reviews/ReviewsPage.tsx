@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useMemo, useRef, useState, type ChangeEvent } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { PrivacyConsentCheckbox } from "@/app/components/PrivacyConsentCheckbox";
 import "./reviews.css";
 
@@ -58,6 +58,45 @@ async function uploadFile(file: File, endpoint: "/api/upload" | "/api/upload-vid
   return data.url;
 }
 
+function ReviewGate({ onPosted }: { onPosted: (r: SiteReview) => void }) {
+  const [state, setState] = useState<{ canReview: boolean; reason: string | null } | null>(null);
+
+  useEffect(() => {
+    let cancel = false;
+    void fetch("/api/user-reviews?eligibility=1", { credentials: "include", cache: "no-store" })
+      .then((r) => r.json())
+      .then((d: { canReview?: boolean; reason?: string | null }) => {
+        if (!cancel) setState({ canReview: Boolean(d.canReview), reason: d.reason ?? null });
+      })
+      .catch(() => {
+        if (!cancel) setState({ canReview: false, reason: "Не удалось проверить заказы. Обновите страницу." });
+      });
+    return () => {
+      cancel = true;
+    };
+  }, []);
+
+  if (state?.canReview) return <ReviewForm onPosted={onPosted} />;
+
+  return (
+    <section className="ic-rv-panel ic-rv-form" aria-labelledby="rv-form-title">
+      <h2 id="rv-form-title" className="ic-rv-form__title">
+        Оставить отзыв
+      </h2>
+      <p className="ic-rv-hint">
+        {state == null
+          ? "Проверяем ваши заказы…"
+          : state.reason ?? "Отзыв можно оставить только после того, как заказ доставлен."}
+      </p>
+      {state && !state.canReview ? (
+        <Link href="/account/orders" className="ic-rv-submit is-link">
+          Мои заказы
+        </Link>
+      ) : null}
+    </section>
+  );
+}
+
 function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
@@ -97,6 +136,7 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
       const videoUrls = video ? [await uploadFile(video, "/api/upload-video")] : [];
       const res = await fetch("/api/user-reviews", {
         method: "POST",
+        credentials: "include",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cardId: "",
@@ -274,7 +314,7 @@ export function ReviewsPage({ initial }: { initial: SiteReview[] }) {
           ) : null}
         </header>
 
-        <ReviewForm onPosted={onPosted} />
+        <ReviewGate onPosted={onPosted} />
 
         {reviews.length === 0 ? (
           <p className="ic-rv-empty">Отзывов пока нет — станьте первым.</p>

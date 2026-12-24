@@ -5,6 +5,7 @@ import { clientIp, rateLimit } from "@/app/lib/rateLimit";
 import { tooManyRequests } from "@/app/lib/tooManyRequests";
 import { savePublicUpload } from "@/app/lib/durableJson";
 import {
+  imageBufferCustomerPhotoWebp,
   imageBufferLogoWebp,
   imageBufferPromoBannerWebp,
   imageBufferTo34Webp,
@@ -62,6 +63,7 @@ export async function POST(req: NextRequest) {
       typeof purposeRaw === "string" ? purposeRaw.trim().toLowerCase() : "";
     const useLogoPipeline = purpose === "logo" || purpose === "category";
     const usePromoPipeline = purpose === "promo";
+    const useCustomerPhotoPipeline = purpose === "customer-photo";
 
     if (useLogoPipeline || usePromoPipeline) {
       const denied = rejectUnlessAdmin(req);
@@ -77,7 +79,9 @@ export async function POST(req: NextRequest) {
 
     let processed: Buffer;
     try {
-      processed = usePromoPipeline
+      processed = useCustomerPhotoPipeline
+        ? await imageBufferCustomerPhotoWebp(buffer)
+        : usePromoPipeline
         ? await imageBufferPromoBannerWebp(buffer)
         : useLogoPipeline
           ? await imageBufferLogoWebp(buffer)

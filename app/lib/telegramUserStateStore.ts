@@ -1,6 +1,10 @@
 import { promises as fs } from "fs";
 import path from "path";
 import type { DeliveryCountry } from "@/app/lib/delivery";
+import {
+  sanitizeCustomOrderDraft,
+  type CustomOrderDraft,
+} from "@/app/lib/customOrderDraft";
 
 const STORE_FILE = path.join(process.cwd(), "data", "telegram-user-state.json");
 const REDIS_KEY = (userId: number) => `illucards:user-state:${userId}`;
@@ -28,6 +32,8 @@ export type SyncedUserState = {
   /** Страна доставки с сайта — для цен в боте (BY → BYN, иначе RUB). */
   deliveryCountry: DeliveryCountry | null;
   cartClearedAt?: number;
+  /** Незавершённая карточка на заказ. null — человек очистил черновик. */
+  customOrderDraft?: CustomOrderDraft | null;
   updatedAt: number;
 };
 
@@ -96,6 +102,9 @@ function sanitize(data: Partial<SyncedUserState>): SyncedUserState {
     ...(typeof data.cartClearedAt === "number" && Number.isFinite(data.cartClearedAt)
       ? { cartClearedAt: data.cartClearedAt }
       : {}),
+    ...("customOrderDraft" in data
+      ? { customOrderDraft: sanitizeCustomOrderDraft(data.customOrderDraft) }
+      : {}),
     updatedAt:
       typeof data.updatedAt === "number" && Number.isFinite(data.updatedAt)
         ? data.updatedAt
@@ -141,6 +150,11 @@ export async function saveTelegramUserState(
     }
   } else if (prev?.cartClearedAt != null) {
     merged.cartClearedAt = prev.cartClearedAt;
+  }
+  if ("customOrderDraft" in nextState) {
+    merged.customOrderDraft = nextState.customOrderDraft ?? null;
+  } else if (prev && "customOrderDraft" in prev) {
+    merged.customOrderDraft = prev.customOrderDraft ?? null;
   }
   const state = sanitize(merged);
   if (state.cart.length > 0) {

@@ -217,6 +217,12 @@
   filter: brightness(1.1);
 }
 
+.ic-rv-submit.is-link {
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+}
+
 .ic-rv-submit:disabled {
   opacity: 0.6;
   cursor: wait;

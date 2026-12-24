@@ -10,6 +10,7 @@ import {
   type SyncedCartItem,
   type SyncedUserState,
 } from "@/app/lib/telegramUserStateStore";
+import { sanitizeCustomOrderDraft } from "@/app/lib/customOrderDraft";
 import { COOKIE_TELEGRAM_USER_ID } from "@/app/lib/telegramUserIdentity";
 
 function parseUserId(raw: unknown): number | null {
@@ -78,6 +79,7 @@ export async function POST(request: NextRequest) {
   let cart = prev?.cart ?? [];
   let favorites = prev?.favorites ?? [];
   let deliveryCountry: DeliveryCountry | null = prev?.deliveryCountry ?? null;
+  let customOrderDraft = prev?.customOrderDraft ?? null;
   if ("cart" in o) {
     let incoming = parseCart(o.cart);
     const explicitClearCart = o.clear_cart === true || o.cart_clear === true;
@@ -125,10 +127,15 @@ export async function POST(request: NextRequest) {
       if (p !== null) deliveryCountry = p;
     }
   }
+  if ("custom_order_draft" in o) {
+    customOrderDraft =
+      o.custom_order_draft === null ? null : sanitizeCustomOrderDraft(o.custom_order_draft);
+  }
   const saved = await saveTelegramUserState(userId, {
     cart,
     favorites,
     deliveryCountry,
+    ...("custom_order_draft" in o ? { customOrderDraft } : {}),
   });
   await notifyTelegramWebhookUserState({
     userId,

@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
-import { hasPurchasedCard } from "@/app/lib/purchasedCardIds";
+import {
+  reviewDeniedReason,
+  reviewEligibilityFromRequest,
+} from "@/app/lib/reviewEligibility";
 import {
   appendUserReview,
   isAllowedReviewImageUrl,
@@ -14,6 +17,11 @@ const MAX_REVIEW_VIDEOS = 5;
 
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
+  if (searchParams.get("eligibility") === "1") {
+    const cardId = searchParams.get("cardId")?.trim() ?? "";
+    const reason = reviewDeniedReason(await reviewEligibilityFromRequest(req), cardId);
+    return NextResponse.json({ canReview: reason == null, reason });
+  }
   const cardId = searchParams.get("cardId")?.trim() ?? "";
   let list = await readUserReviews();
   if (cardId) {
@@ -51,15 +59,9 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Укажите имя." }, { status: 400 });
   }
 
-  /* Отзыв о конкретной карточке — только после её покупки; общий отзыв о магазине — без привязки. */
-  if (cardId && !(await hasPurchasedCard(cardId))) {
-    return NextResponse.json(
-      {
-        error:
-          "Отзыв можно оставить только после покупки этой карточки на сайте.",
-      },
-      { status: 403 }
-    );
+  const denied = reviewDeniedReason(await reviewEligibilityFromRequest(req), cardId);
+  if (denied) {
+    return NextResponse.json({ error: denied }, { status: 403 });
   }
   if (text.length < 5 || text.length > 2000) {
     return NextResponse.json(

@@ -3,7 +3,9 @@ import path from "path";
 import type { DeliveryCountry } from "@/app/lib/delivery";
 import {
   sanitizeCustomOrderDraft,
+  sanitizeCustomOrderLineMeta,
   type CustomOrderDraft,
+  type CustomOrderLineMeta,
 } from "@/app/lib/customOrderDraft";
 
 const STORE_FILE = path.join(process.cwd(), "data", "telegram-user-state.json");
@@ -24,6 +26,9 @@ export type SyncedCartItem = {
   category?: string;
   categoryOrder?: number;
   rarity?: string;
+  lineKey?: string;
+  copyQuantity?: number;
+  customOrder?: CustomOrderLineMeta;
 };
 
 export type SyncedUserState = {
@@ -90,6 +95,15 @@ function sanitize(data: Partial<SyncedUserState>): SyncedUserState {
             ? { categoryOrder: Math.floor(Number(x.categoryOrder)) }
             : {}),
           ...(typeof x.rarity === "string" ? { rarity: x.rarity.slice(0, 40) } : {}),
+          ...(typeof x.lineKey === "string" && x.lineKey.trim()
+            ? { lineKey: x.lineKey.trim().slice(0, 80) }
+            : {}),
+          ...(Number.isFinite(Number(x.copyQuantity)) && Number(x.copyQuantity) > 0
+            ? { copyQuantity: Math.min(99, Math.floor(Number(x.copyQuantity))) }
+            : {}),
+          ...(sanitizeCustomOrderLineMeta(x.customOrder)
+            ? { customOrder: sanitizeCustomOrderLineMeta(x.customOrder)! }
+            : {}),
         }))
         .filter((x) => x.id.length > 0)
         .slice(0, 200)

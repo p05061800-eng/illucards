@@ -9,6 +9,7 @@ import {
 } from "@/app/lib/ordersStore";
 import { sanitizeOrderLineImageUrl } from "@/app/lib/sanitizeOrderLineImageUrl";
 import { cartLineGoodsTotal } from "@/app/lib/customOrderPricing";
+import { sanitizeCustomOrderLineMeta } from "@/app/lib/customOrderDraft";
 
 export { ORDERS_DIR } from "@/app/lib/orderPaths";
 export type { OrderLineIn } from "@/app/lib/orderTypes";
@@ -82,6 +83,8 @@ export function normalizeOrderItems(raw: unknown): OrderLineIn[] | null {
     if (typeof o.rarity === "string" && o.rarity.trim()) {
       lineOut.rarity = parseCardRarity(o.rarity);
     }
+    const customOrder = sanitizeCustomOrderLineMeta(o.customOrder ?? o.custom_order);
+    if (customOrder) lineOut.customOrder = customOrder;
     out.push(lineOut);
   }
   return out;

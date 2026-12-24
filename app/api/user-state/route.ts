@@ -10,7 +10,10 @@ import {
   type SyncedCartItem,
   type SyncedUserState,
 } from "@/app/lib/telegramUserStateStore";
-import { sanitizeCustomOrderDraft } from "@/app/lib/customOrderDraft";
+import {
+  sanitizeCustomOrderDraft,
+  sanitizeCustomOrderLineMeta,
+} from "@/app/lib/customOrderDraft";
 import { COOKIE_TELEGRAM_USER_ID } from "@/app/lib/telegramUserIdentity";
 
 function parseUserId(raw: unknown): number | null {
@@ -35,6 +38,15 @@ function parseCart(raw: unknown): SyncedCartItem[] {
         ? { categoryOrder: Math.floor(Number(x.categoryOrder)) }
         : {}),
       ...(typeof x.rarity === "string" ? { rarity: x.rarity } : {}),
+      ...(typeof x.lineKey === "string" && x.lineKey.trim()
+        ? { lineKey: x.lineKey.trim().slice(0, 80) }
+        : {}),
+      ...(Number.isFinite(Number(x.copyQuantity)) && Number(x.copyQuantity) > 0
+        ? { copyQuantity: Math.min(99, Math.floor(Number(x.copyQuantity))) }
+        : {}),
+      ...(sanitizeCustomOrderLineMeta(x.customOrder)
+        ? { customOrder: sanitizeCustomOrderLineMeta(x.customOrder)! }
+        : {}),
     }))
     .filter((x) => x.id.length > 0);
 }

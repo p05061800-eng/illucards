@@ -42,6 +42,10 @@ import {
   isCustomOrderLine,
   newCartLineKey,
 } from "../lib/customOrderPricing";
+import {
+  sanitizeCustomOrderLineMeta,
+  type CustomOrderLineMeta,
+} from "../lib/customOrderDraft";
 import { readTelegramPrimaryUserId } from "../lib/telegramUserIdentity";
 import { useAuth } from "./AuthContext";
 import { useCurrency } from "./CurrencyContext";
@@ -66,6 +70,8 @@ export type CartLine = {
   quantity: number;
   /** Дополнительные копии того же макета (скидка 50%). */
   copyQuantity?: number;
+  /** Данные с /create — уходит в заказ и в бот. */
+  customOrder?: CustomOrderLineMeta;
 };
 
 /** Ключ записи корзины в `localStorage` */
@@ -228,6 +234,7 @@ function normalizeLines(raw: unknown): CartLine[] {
       continue;
     }
 
+    const customOrder = sanitizeCustomOrderLineMeta(o.customOrder ?? o.custom_order);
     const base: CartLine = {
       id,
       title,
@@ -240,6 +247,7 @@ function normalizeLines(raw: unknown): CartLine[] {
       quantity,
       ...(copyQuantity > 0 ? { copyQuantity } : {}),
       ...(storedKey ? { lineKey: storedKey } : {}),
+      ...(customOrder ? { customOrder } : {}),
     };
     if (isCustomOrderLine(base) && quantity > 1) {
       const slots = copySlotsForOriginals(quantity, copyQuantity);
@@ -316,6 +324,7 @@ type CartContextValue = {
     card: StoredCard,
     originals: number,
     copies: number,
+    builder: CustomOrderLineMeta,
   ) => void;
   removeFromCart: (id: string) => void;
   setQuantity: (id: string, quantity: number) => void;
@@ -508,6 +517,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
       ...(x.category ? { category: x.category } : {}),
       ...(x.categoryOrder != null ? { categoryOrder: x.categoryOrder } : {}),
       ...(x.rarity ? { rarity: x.rarity } : {}),
+      ...(x.customOrder ? { customOrder: x.customOrder } : {}),
     }));
     const shouldSyncEmptyCart = cartPayload.length === 0 && seenClear > 0;
     if (cartPayload.length === 0 && deliveryCountry == null && !shouldSyncEmptyCart) {
@@ -644,8 +654,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   );
 
   const addCustomOrderToCart = useCallback(
-    (card: StoredCard, originals: number, copies: number) => {
+    (
+      card: StoredCard,
+      originals: number,
+      copies: number,
+      builder: CustomOrderLineMeta,
+    ) => {
       touchLocalCartModifiedAt();
+      const meta = sanitizeCustomOrderLineMeta(builder);
+      if (!meta) return;
       const orig = Math.max(1, Math.min(99, Math.floor(originals) || 1));
       const copyN = Math.max(0, Math.min(99, Math.floor(copies) || 0));
       const { priceByn, priceRub } = lineFromCard(card);
@@ -663,6 +680,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
           categoryOrder: card.categoryOrder,
           rarity: cartLineRarityForStorage(card),
           quantity: 1,
+          customOrder: meta,
           ...(copiesOnLine > 0 ? { copyQuantity: copiesOnLine } : {}),
         })),
       ]);

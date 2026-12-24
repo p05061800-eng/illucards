@@ -11,23 +11,15 @@ import { playClick } from "./playClick";
  * Добавление в корзину: звук + полёт превью + обновление `cartItems` в контексте.
  */
 export function useAddToCartWithFeedback() {
-  const { addToCart, addCustomOrderToCart } = useCart();
+  const { addToCart } = useCart();
 
   return useCallback(
-    (
-      card: StoredCard,
-      flySource?: HTMLElement | null,
-      qty?: { originals?: number; copies?: number },
-    ) => {
+    (card: StoredCard, flySource?: HTMLElement | null) => {
       if (isCustomOrderCategory(card.category)) return;
       playClick();
       flyToCart(flySource ?? null);
-      if (qty) {
-        addCustomOrderToCart(card, qty.originals ?? 1, qty.copies ?? 0);
-        return;
-      }
       addToCart(card);
     },
-    [addToCart, addCustomOrderToCart]
+    [addToCart],
   );
 }

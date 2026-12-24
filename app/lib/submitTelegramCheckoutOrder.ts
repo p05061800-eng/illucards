@@ -70,6 +70,7 @@ export async function submitTelegramCheckoutOrder(input: {
         ...(l.category?.trim() ? { category: l.category.trim() } : {}),
         ...(l.categoryOrder != null ? { categoryOrder: l.categoryOrder } : {}),
         ...(l.rarity ? { rarity: l.rarity } : {}),
+        ...(l.customOrder ? { customOrder: l.customOrder } : {}),
   }));
 
   const orderPayload: Record<string, unknown> = {

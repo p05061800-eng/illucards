@@ -17,6 +17,16 @@ export type CustomOrderDraft = {
   savedAt: number;
 };
 
+/** Данные карточки на заказ в корзине и в заказе (без savedAt). */
+export type CustomOrderLineMeta = Omit<CustomOrderDraft, "savedAt">;
+
+export function sanitizeCustomOrderLineMeta(raw: unknown): CustomOrderLineMeta | null {
+  const draft = sanitizeCustomOrderDraft(raw);
+  if (!draft) return null;
+  const { savedAt: _savedAt, ...meta } = draft;
+  return meta;
+}
+
 export const CUSTOM_ORDER_STAT_COUNT = 5;
 
 export function emptyCustomOrderStats(): CustomOrderStat[] {

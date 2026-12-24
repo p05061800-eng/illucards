@@ -205,6 +205,7 @@ export function CardBuilder({ collections, orderCard, priceByn, priceRub }: Prop
     }
     const clean = sanitizeCustomOrderDraft({ ...draft, savedAt: Date.now() });
     if (!clean) return;
+    const { savedAt: _savedAt, ...builderMeta } = clean;
     addCustomOrderToCart(
       {
         ...orderCard,
@@ -213,6 +214,7 @@ export function CardBuilder({ collections, orderCard, priceByn, priceRub }: Prop
       },
       1,
       0,
+      builderMeta,
     );
     playClick();
     dirty.current = false;

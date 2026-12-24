@@ -1,6 +1,7 @@
 import type { DeliveryCountry } from "@/app/lib/delivery";
 import type { CardRarity } from "@/app/lib/cardRarityTags";
 import type { OrderPaymentMethod } from "@/app/lib/orderPayment";
+import type { CustomOrderLineMeta } from "@/app/lib/customOrderDraft";
 
 export type OrderLineIn = {
   id: string;
@@ -15,6 +16,8 @@ export type OrderLineIn = {
   frontImage?: string;
   category?: string;
   rarity?: CardRarity;
+  /** Заполнено на сайте (/create) — бот не спрашивает фото и персонажей повторно. */
+  customOrder?: CustomOrderLineMeta;
 };
 
 export type OrderStatus =

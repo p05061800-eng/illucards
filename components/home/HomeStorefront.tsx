@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
 import { cardsCountLabel } from "@/app/lib/cardsWord";
-import type { StoredCard } from "@/app/api/cards/route";
 import { useCart } from "@/app/context/CartContext";
 import { useCurrency } from "@/app/context/CurrencyContext";
 import { playClick } from "@/app/lib/cartUx/playClick";
@@ -15,6 +14,7 @@ import type {
 } from "@/app/lib/loadHomeStorefront";
 import { collectionEnglishName } from "@/app/lib/collectionEnglishName";
 import { CollectionTiles } from "./CollectionTiles";
+import { CustomOrderDeck } from "./CustomOrderDeck";
 import { FlipCoverflow, type CoverflowItem } from "@/components/flip/FlipCoverflow";
 import { collectionAccent } from "@/app/lib/collectionAccent";
 import { NoveltyStrip } from "./NoveltyStrip";
@@ -165,9 +165,9 @@ export function HomeStorefront({ data }: { data: HomeStorefrontData }) {
     () =>
       showcaseCollections.map((c) => ({
           key: c.href,
-          frameA: c.packArt,
-          frameB: c.packCard || null,
-          back: c.packArt,
+          packArt: c.packArt,
+          packFit: c.packFit,
+          packCard: c.packCard || undefined,
           title: collectionEnglishName(c.name),
           subtitle: cardsCountLabel(c.count),
           href: c.href,
@@ -312,13 +312,8 @@ export function HomeStorefront({ data }: { data: HomeStorefrontData }) {
                   Создать свою карточку
                   <ArrowIcon className="hs-btn__icon" />
                 </Link>
-                <div className="hs-excl__fan" aria-hidden>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={customOrder.image} alt="" loading="lazy" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={customOrder.image} alt="" loading="lazy" />
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={customOrder.image} alt="" loading="lazy" />
+                <div className="hs-excl__fan">
+                  <CustomOrderDeck />
                 </div>
               </div>
             </div>
@@ -376,12 +371,9 @@ export function HomeStorefront({ data }: { data: HomeStorefrontData }) {
                   <Link href={customOrder.href} className="hs-btn hs-btn--primary hs-btn--sm">
                     Собрать заказ
                   </Link>
-                  <span className="hs-promo__pair" aria-hidden="true">
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={customOrder.image} alt="" loading="lazy" />
-                    {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img src={customOrder.image} alt="" loading="lazy" />
-                  </span>
+                  <div className="hs-promo__pair">
+                    <CustomOrderDeck />
+                  </div>
                 </article>
               ) : null}
               {bundles.length > 0 ? (

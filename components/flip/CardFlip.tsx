@@ -10,6 +10,7 @@ import { useCardFlipSource } from "./useCardFlipSource";
 type Props = {
   card: StoredCard;
   mode?: FlipMode;
+  rest?: number;
   sweepOnMount?: number | false;
   sweepDurationMs?: number;
   thicknessLayers?: number;

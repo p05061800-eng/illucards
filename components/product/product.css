@@ -162,6 +162,15 @@
   padding: 1.25rem 0 4rem;
 }
 
+/* Клик по фону возвращает назад (useBackgroundBack) */
+main:has(> .ic-product) {
+  cursor: pointer;
+}
+
+.ic-product :is(.ic-panel, .ic-flip-ctrl, .ic-pstage__dots, .ic-pstage__count) {
+  cursor: auto;
+}
+
 .ic-product__grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 460px);

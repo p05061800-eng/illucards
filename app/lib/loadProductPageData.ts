@@ -1,34 +1,11 @@
-import { promises as fs } from "fs";
-import path from "path";
 import { cache } from "react";
 import type { StoredCard } from "@/app/api/cards/route";
-import { parseCardsJson } from "@/app/lib/cardsJson";
 import type { CategoryTile } from "@/app/lib/categoriesJson";
-import { parseCategoriesJson } from "@/app/lib/categoriesJson";
+import { loadCatalogCards } from "@/app/lib/loadCatalogCards";
+import { loadCategoryTiles } from "@/app/lib/loadCategoryTiles";
 import { sortSectionCardsForDefaultCatalog } from "@/app/lib/collectionFilter";
 import { buildCollectionSummaries } from "@/app/lib/collectionSummaries";
 import { resolveTmntCollections } from "@/app/lib/tmntCollections";
-
-const CARDS_PATH = path.join(process.cwd(), "data", "cards.json");
-const CATEGORIES_PATH = path.join(process.cwd(), "data", "categories.json");
-
-async function readFileCards(): Promise<StoredCard[]> {
-  try {
-    const raw = await fs.readFile(CARDS_PATH, "utf-8");
-    return parseCardsJson(raw);
-  } catch {
-    return [];
-  }
-}
-
-async function readFileCategories(): Promise<CategoryTile[]> {
-  try {
-    const raw = await fs.readFile(CATEGORIES_PATH, "utf-8");
-    return parseCategoriesJson(JSON.parse(raw));
-  } catch {
-    return [];
-  }
-}
 
 export type ProductCollectionLink = {
   name: string;
@@ -87,13 +64,12 @@ function bundleFromList(
   };
 }
 
-/** Только git-файл: без Redis, чтобы клик не ждал Upstash. Карточки из админки открывает клиент. */
+/** Каталог из админки (Redis), иначе git-файл. */
 export const loadProductPageData = cache(
   async (id: string): Promise<ProductPageData | null> => {
-    const fileCards = await readFileCards();
-    const fileHit = fileCards.find((c) => c.id === id);
-    if (!fileHit) return null;
-    const tiles = await readFileCategories();
-    return bundleFromList(fileHit, fileCards, tiles);
+    const [cards, tiles] = await Promise.all([loadCatalogCards(), loadCategoryTiles()]);
+    const hit = cards.find((c) => c.id === id);
+    if (!hit) return null;
+    return bundleFromList(hit, cards, tiles);
   },
 );

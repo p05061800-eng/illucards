@@ -14,8 +14,8 @@ import {
   CUSTOM_ORDER_PRICE_BYN,
   CUSTOM_ORDER_PRICE_RUB,
 } from "@/app/lib/customOrderPricing";
-import { loadGitCatalogCards } from "@/app/lib/loadCatalogCards";
-import { loadGitCategoryTiles } from "@/app/lib/loadCategoryTiles";
+import { loadCatalogCards } from "@/app/lib/loadCatalogCards";
+import { loadCategoryTiles } from "@/app/lib/loadCategoryTiles";
 import {
   buildNoveltiesCarouselCards,
   sortNoveltiesForHeroCarousel,
@@ -51,7 +51,6 @@ export type HomeStorefrontData = {
   bundles: HomeBundle[];
   customOrder: {
     href: string;
-    image: string;
     byn: number;
     rub: number;
   } | null;
@@ -68,8 +67,8 @@ function hasImage(card: StoredCard): boolean {
 
 export async function loadHomeStorefront(): Promise<HomeStorefrontData> {
   const [cards, tiles, reviewsRaw] = await Promise.all([
-    loadGitCatalogCards(),
-    loadGitCategoryTiles(),
+    loadCatalogCards(),
+    loadCategoryTiles(),
     readUserReviews().catch(() => []),
   ]);
 
@@ -134,7 +133,6 @@ export async function loadHomeStorefront(): Promise<HomeStorefrontData> {
     customOrder: customCard
       ? {
           href: "/create",
-          image: customCard.frontImage,
           byn: CUSTOM_ORDER_PRICE_BYN,
           rub: CUSTOM_ORDER_PRICE_RUB,
         }

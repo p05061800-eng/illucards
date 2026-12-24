@@ -7,9 +7,9 @@ import {
   cardUsesPosterContainFit,
   resolveCardArtBoxAspectCss,
 } from "@/app/lib/cardAspectRatio";
+import { cardBackImage } from "@/app/lib/cardBacks";
 import { categoryFocusContainStyle, categoryFocusCoverStyle } from "@/app/lib/imageFocus";
 import { useIntrinsicImageAspect } from "@/app/lib/useIntrinsicImageAspect";
-import { useCardBack } from "./CardBacksContext";
 
 export type CardFlipSource = {
   frameA: string;
@@ -22,11 +22,11 @@ export type CardFlipSource = {
   frameBStyle: CSSProperties;
 };
 
-/** Кадры A/B — лицо и оборот варио из базы, задник — обложка коллекции. */
+/** Кадры A/B — лицо и оборот варио из базы, задник — из `cardBacks`. */
 export function useCardFlipSource(card: StoredCard): CardFlipSource {
   const frameA = card.frontImage?.trim() ?? "";
   const rawB = card.backImage?.trim() ?? "";
-  const back = useCardBack(card.category);
+  const back = cardBackImage(card);
   const { aspectRatioCss } = useIntrinsicImageAspect(
     cardHasKnownArtBoxAspect(card) ? undefined : frameA || undefined,
   );

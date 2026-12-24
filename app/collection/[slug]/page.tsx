@@ -10,8 +10,8 @@ import {
   findCategoryNameBySlug,
   uniqueCollectionNames,
 } from "@/app/lib/collectionAnchor";
-import { loadGitCatalogCards } from "@/app/lib/loadCatalogCards";
-import { loadGitCategoryTiles } from "@/app/lib/loadCategoryTiles";
+import { loadCatalogCards, loadGitCatalogCards } from "@/app/lib/loadCatalogCards";
+import { loadCategoryTiles, loadGitCategoryTiles } from "@/app/lib/loadCategoryTiles";
 import { cardsWord } from "@/app/lib/cardsWord";
 import { isCustomOrderCategory } from "@/app/lib/customOrderHeroCarousel";
 
@@ -20,8 +20,8 @@ export const dynamicParams = true;
 
 async function resolveCollection(slug: string) {
   const [cardsRaw, tiles] = await Promise.all([
-    loadGitCatalogCards(),
-    loadGitCategoryTiles(),
+    loadCatalogCards(),
+    loadCategoryTiles(),
   ]);
   const names = uniqueCollectionNames(
     tiles,

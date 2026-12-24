@@ -62,7 +62,7 @@ type Props = {
   fit?: "cover" | "contain";
   frameAStyle?: CSSProperties;
   frameBStyle?: CSSProperties;
-  /** Слои толщины между лицом и задником; по умолчанию — только в free. */
+  /** Слои толщины между лицом и задником; по умолчанию — 9 в free и 4 в сетке. */
   thicknessLayers?: number;
   priority?: boolean;
   /** Отметка для анимации «полёта в корзину». */
@@ -393,7 +393,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
     };
   }, [mode, rest, sweepOnMount, sweepDurationMs]);
 
-  const layers = thicknessLayers ?? (mode === "free" ? 9 : 0);
+  const layers = thicknessLayers ?? (mode === "free" ? 9 : mode === "grid" ? 4 : 0);
   const imgLoading = priority ? "eager" : "lazy";
   const hasB = Boolean(frameB && frameB !== frameA);
 

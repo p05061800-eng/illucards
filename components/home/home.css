@@ -795,7 +795,6 @@
   gap: 1.5rem;
   min-height: 190px;
   padding: 1.5rem clamp(1.25rem, 3vw, 2.25rem);
-  overflow: hidden;
   border-radius: 20px;
   background:
     radial-gradient(60% 140% at 85% 50%, rgba(168, 85, 247, 0.4), transparent 70%),
@@ -856,46 +855,137 @@
 
 .hs-excl__fan {
   position: relative;
+  z-index: 1;
   justify-self: center;
-  width: clamp(110px, 11vw, 150px);
-  aspect-ratio: 791 / 1087;
+  /* Ширина центральной карточки; соседние выглядывают за неё */
+  width: clamp(120px, 12vw, 160px);
+  margin-inline: clamp(40px, 5vw, 70px);
 }
 
-.hs-excl__fan img {
-  position: absolute;
-  inset: 0;
+/* ---------- Примеры карточек на заказ: листаются, как в коллекции ---------- */
+
+.hs-deck {
+  position: relative;
   width: 100%;
-  height: 100%;
-  object-fit: cover;
+  padding-bottom: 16px;
+  touch-action: pan-y;
+}
+
+.hs-deck__center {
+  position: relative;
+  z-index: 2;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.hs-deck__center:focus-visible {
+  outline: 2px solid rgba(240, 171, 252, 0.9);
+  outline-offset: 4px;
   border-radius: 12px;
-  border: 2px solid rgba(240, 171, 252, 0.7);
-  box-shadow:
-    0 0 22px rgba(192, 38, 211, 0.6),
-    0 20px 40px rgba(0, 0, 0, 0.6);
-  transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
-.hs-excl__fan img:nth-child(1) {
-  transform: translateX(-62%) rotate(-14deg) scale(0.86);
-  filter: brightness(0.55);
+.hs-deck__peek {
+  position: absolute;
+  z-index: 1;
+  top: 9%;
+  width: 70%;
+  padding: 0;
+  border: 0;
+  background: none;
+  opacity: 0.42;
+  filter: brightness(0.7) saturate(0.8);
+  cursor: pointer;
+  transition: opacity 0.25s ease, filter 0.25s ease;
 }
 
-.hs-excl__fan img:nth-child(2) {
-  transform: translateX(62%) rotate(14deg) scale(0.86);
-  filter: brightness(0.55);
+.hs-deck__peek img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  pointer-events: none;
 }
 
-.hs-excl__fan img:nth-child(3) {
-  transform: translateY(-6%);
-  animation: hs-float 6s ease-in-out infinite;
+.hs-deck__peek.is-prev {
+  right: 64%;
+  transform: perspective(700px) rotateY(20deg);
 }
 
-.hs-excl:hover .hs-excl__fan img:nth-child(1) {
-  transform: translateX(-74%) rotate(-18deg) scale(0.86);
+.hs-deck__peek.is-next {
+  left: 64%;
+  transform: perspective(700px) rotateY(-20deg);
 }
 
-.hs-excl:hover .hs-excl__fan img:nth-child(2) {
-  transform: translateX(74%) rotate(18deg) scale(0.86);
+.hs-deck__peek:hover,
+.hs-deck__peek:focus-visible {
+  opacity: 0.7;
+  filter: none;
+  outline: none;
+}
+
+.hs-deck__nav {
+  position: absolute;
+  z-index: 3;
+  top: 46%;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  translate: 0 -50%;
+  border-radius: 50%;
+  border: 1px solid rgba(192, 132, 252, 0.5);
+  background: rgba(16, 10, 28, 0.85);
+  color: #fff;
+  cursor: pointer;
+}
+
+.hs-deck__nav:hover,
+.hs-deck__nav:focus-visible {
+  border-color: rgba(236, 72, 153, 0.85);
+  outline: none;
+}
+
+.hs-deck__nav .hs-icon {
+  width: 14px;
+  height: 14px;
+}
+
+.hs-deck__nav.is-prev {
+  right: calc(100% + 6px);
+}
+
+.hs-deck__nav.is-prev .hs-icon {
+  transform: rotate(180deg);
+}
+
+.hs-deck__nav.is-next {
+  left: calc(100% + 6px);
+}
+
+.hs-deck__dots {
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  display: flex;
+  gap: 5px;
+  translate: -50% 0;
+}
+
+.hs-deck__dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.hs-deck__dots i.is-on {
+  background: #f0abfc;
 }
 
 /* ---------- Новинки ---------- */
@@ -1236,33 +1326,36 @@
 .hs-promo__pair {
   position: relative;
   align-self: center;
-  width: min(55%, 200px);
-  margin-top: auto;
-  aspect-ratio: 0.72;
-  transform: translateY(12%);
+  width: min(46%, 170px);
+  margin-block: auto;
 }
 
-.hs-promo__pair img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 12px;
-  border: 1px solid rgba(240, 171, 252, 0.5);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+/* Соседние карточки и стрелки остаются внутри блока акции */
+.hs-promo--art {
+  overflow: visible;
 }
 
-.hs-promo__pair img:first-child {
-  transform: translateX(-22%) rotate(-9deg) scale(0.92);
-  filter: brightness(0.6);
+.hs-promo--art .hs-deck__peek {
+  width: 46%;
+  opacity: 0.5;
 }
 
-.hs-promo__pair img:last-child {
-  transform: translateX(14%) rotate(5deg);
-  box-shadow:
-    0 0 26px rgba(192, 38, 211, 0.5),
-    0 20px 40px rgba(0, 0, 0, 0.6);
+.hs-promo--art .hs-deck__peek.is-prev {
+  right: 78%;
+}
+
+.hs-promo--art .hs-deck__peek.is-next {
+  left: 78%;
+}
+
+.hs-promo--art .hs-deck__nav.is-prev {
+  right: auto;
+  left: -34%;
+}
+
+.hs-promo--art .hs-deck__nav.is-next {
+  left: auto;
+  right: -34%;
 }
 
 .hs-bundles {
@@ -1390,7 +1483,7 @@
 
   .hs-excl__fan {
     grid-area: fan;
-    margin-inline: 2.5rem;
+    margin-inline: 2.2rem;
   }
 }
 
@@ -1565,11 +1658,11 @@
   }
 
   .hs-excl {
-    grid-template-columns: minmax(0, 1fr) 42%;
+    grid-template-columns: minmax(0, 1fr);
     grid-template-areas:
-      "copy copy"
-      "btn fan";
-    column-gap: 0.75rem;
+      "copy"
+      "fan"
+      "btn";
     row-gap: 0.4rem;
     padding: 1.15rem;
   }
@@ -1582,15 +1675,27 @@
     font-size: 0.76rem;
   }
 
-  .hs-excl__btn {
+  .hs-excl .hs-excl__btn {
     justify-self: stretch;
     min-height: 44px;
+    margin-top: 0.5rem;
+    padding: 0.6rem 0.75rem;
     font-size: 0.8rem;
+    line-height: 1.25;
+    white-space: normal;
   }
 
   .hs-excl__fan {
-    width: 18vw;
-    margin: 0.6rem 0 0.2rem;
+    width: 42%;
+    margin: 0.8rem 0 0.2rem;
+  }
+
+  .hs-excl .hs-deck__nav.is-prev {
+    right: calc(100% + 14px);
+  }
+
+  .hs-excl .hs-deck__nav.is-next {
+    left: calc(100% + 14px);
   }
 
   .hs-novelty {
@@ -1610,7 +1715,7 @@
   }
 
   .hs-promo__pair {
-    width: 48%;
+    width: 42%;
   }
 }
 
@@ -1620,8 +1725,7 @@
   .hs-hero__grid,
   .hs-fan__frame,
   .hs-fan__shine,
-  .hs-fan__ambient,
-  .hs-excl__fan img {
+  .hs-fan__ambient {
     animation: none !important;
   }
 

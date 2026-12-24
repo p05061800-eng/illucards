@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { loadGitCatalogCards } from "@/app/lib/loadCatalogCards";
+import { loadCatalogCards } from "@/app/lib/loadCatalogCards";
 import { readUserReviews } from "@/app/lib/userReviews";
 import { ReviewsPage, type SiteReview } from "@/components/reviews/ReviewsPage";
 
@@ -17,7 +17,7 @@ const MIN_TEXT = 5;
 export default async function ReviewsRoute() {
   const [raw, cards] = await Promise.all([
     readUserReviews().catch(() => []),
-    loadGitCatalogCards().catch(() => []),
+    loadCatalogCards().catch(() => []),
   ]);
   const byId = new Map(cards.map((c) => [c.id, c]));
   const reviews: SiteReview[] = raw

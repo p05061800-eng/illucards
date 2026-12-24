@@ -80,7 +80,7 @@ export function CardItem({ card, hideRating = false }: Props) {
           18+
         </span>
       ) : null}
-      <CardFlip card={card} mode="grid" cartFlySource className="ic-card__flip" />
+      <CardFlip card={card} mode="grid" rest={-1.1} cartFlySource className="ic-card__flip" />
     </CatalogCardRarityFrame>
   );
 

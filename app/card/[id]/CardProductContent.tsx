@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Heart } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import type { StoredCard } from "../../api/cards/route";
 import type { ProductCollectionLink } from "@/app/lib/loadProductPageData";
 import { CardDescriptionText } from "../../components/CardDescriptionText";
@@ -44,6 +44,7 @@ import { CardProductGallery } from "./CardProductGallery";
 import { CustomOrderBuyPanel } from "./CustomOrderBuyPanel";
 import { isCustomOrderCategory } from "@/app/lib/customOrderHeroCarousel";
 import { formatRarityLabelsRu } from "../../lib/cardRarityTags";
+import { useBackgroundBack } from "@/components/product/useBackgroundBack";
 import { ChevronIcon } from "@/components/site/icons";
 
 const MAX_QTY = 99;
@@ -199,6 +200,8 @@ export default function CardProductContent({
   const addToCartWithFeedback = useAddToCartWithFeedback();
   const inStock = card.inStock !== false;
   const isCustom = isCustomOrderCategory(card.category);
+  const pageRef = useRef<HTMLDivElement>(null);
+  useBackgroundBack(pageRef, card.category ? collectionPath(card.category) : "/collection");
 
   useEffect(() => {
     rememberCatalogReturnCardId(card.id);
@@ -255,7 +258,7 @@ export default function CardProductContent({
     <>
       <FavoritePopup show={favoritePopup} onClose={() => setFavoritePopup(false)} />
 
-      <div className="ic-product">
+      <div ref={pageRef} className="ic-product">
         <div className="ic-product__grid">
           <div className="ic-product__left">
             <CardProductGallery card={card} browseCards={browseCards} />

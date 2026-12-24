@@ -972,39 +972,12 @@
   pointer-events: none;
 }
 
-/* Слот с флип-карточкой: мягкий свет вокруг появляется вместе с карточкой. */
-.hs-pack__card--slot {
-  display: block;
-  overflow: visible;
-  border-radius: 6px;
-  box-shadow: none;
-  filter: drop-shadow(0 0 14px rgba(217, 70, 239, 0.4)) drop-shadow(0 0 32px rgba(139, 92, 246, 0.22));
-  transition:
-    transform 0.45s var(--pack-open-ease) 0.08s,
-    opacity 0.45s ease 0.05s;
-}
-
-.hs-pack__flip {
-  width: 100%;
-  height: 100%;
-  border-radius: inherit;
-}
-
-.hs-pack.is-open .hs-pack__card--slot,
-:is(a, button):hover > .hs-pack .hs-pack__card--slot {
-  pointer-events: auto;
-}
-
-.hs-pack.is-open .hs-pack__top,
-:is(a, button):hover > .hs-pack .hs-pack__top,
-:is(a, button):focus-visible > .hs-pack .hs-pack__top {
+.hs-pack.is-open .hs-pack__top {
   transform: translate(-6%, -70%) rotate(-14deg);
   opacity: 0;
 }
 
-.hs-pack.is-open .hs-pack__card,
-:is(a, button):hover > .hs-pack .hs-pack__card,
-:is(a, button):focus-visible > .hs-pack .hs-pack__card {
+.hs-pack.is-open .hs-pack__card {
   opacity: 1;
   transform: translateY(-42%);
 }
@@ -1012,17 +985,6 @@
 .hs-pack.is-open::before,
 :is(a, button):hover > .hs-pack::before {
   background-position: 140% 0;
-}
-
-@media (hover: none) {
-  :is(a, button):hover > .hs-pack:not(.is-open) .hs-pack__top {
-    transform: none;
-    opacity: 1;
-  }
-  :is(a, button):hover > .hs-pack:not(.is-open) .hs-pack__card {
-    opacity: 0;
-    transform: none;
-  }
 }
 
 @media (max-width: 860px) {
@@ -1037,6 +999,61 @@
   .hs-pack::before {
     transition: none;
   }
+}
+
+/* Вход в коллекцию через бустер (boosterDive.ts) */
+.hs-dive {
+  position: fixed;
+  inset: 0;
+  z-index: 800;
+  overflow: hidden;
+  touch-action: none;
+}
+
+.hs-dive__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(60% 45% at 50% 40%, color-mix(in srgb, var(--dive) 28%, transparent), transparent 75%),
+    #050409;
+}
+
+.hs-dive__stage {
+  position: absolute;
+  transform-origin: 50% 12.83%;
+}
+
+.hs-dive .hs-pack {
+  filter: none;
+}
+
+.hs-dive .hs-pack::before {
+  display: none;
+}
+
+.hs-dive .hs-pack__body {
+  transform-origin: 50% 0;
+}
+
+/* Горловина: центр на линии отрыва, нижнюю половину закрывает передняя стенка */
+.hs-dive__mouth {
+  position: absolute;
+  z-index: 1;
+  left: 5%;
+  top: calc(12.83% - 5%);
+  width: 90%;
+  height: 10%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--dive) 45%, #fff) 0%,
+    color-mix(in srgb, var(--dive) 85%, #050409) 12%,
+    color-mix(in srgb, var(--dive) 42%, #050409) 32%,
+    color-mix(in srgb, var(--dive) 16%, #050409) 60%,
+    #07050c 88%,
+    color-mix(in srgb, var(--dive) 40%, #07050c) 100%
+  );
+  box-shadow: 0 0 26px 4px color-mix(in srgb, var(--dive) 70%, transparent);
 }
 
 .hs-booster__info {

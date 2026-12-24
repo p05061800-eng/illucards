@@ -5,6 +5,7 @@ import type { StoredCard } from "@/app/api/cards/route";
 import { CardFlip } from "./CardFlip";
 import type { FlipCardHandle, FlipSide } from "./FlipCard";
 import { FlipLightbox } from "./FlipLightbox";
+import { FLIP_REST_LARGE } from "./flipMotion";
 
 /** Карточка на странице товара: при открытии покачивается, кнопки задника и полного экрана. */
 export function ProductFlipStage({ card }: { card: StoredCard }) {
@@ -21,6 +22,7 @@ export function ProductFlipStage({ card }: { card: StoredCard }) {
         ref={flipRef}
         card={card}
         mode="grid"
+        rest={FLIP_REST_LARGE}
         thicknessLayers={7}
         priority
         cartFlySource

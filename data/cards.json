@@ -8363,8 +8363,8 @@
     "description": "",
     "category": "Карточка на заказ",
     "subcategory": "",
-    "frontImage": "/uploads/1791939754787-e9146cff.webp",
-    "backImage": "/uploads/1791939761545-ff89772c.webp",
+    "frontImage": "/uploads/1798095268205-72a32da8.webp",
+    "backImage": "/uploads/1798095268206-8a53f919.webp",
     "price": 70,
     "rarity": "novelty",
     "stats": {
@@ -8397,8 +8397,8 @@
     "priceRub": 2000,
     "categoryOrder": 1,
     "varioSmoothing": 0.18,
-    "frontImageWidth": 600,
-    "frontImageHeight": 900
+    "frontImageWidth": 717,
+    "frontImageHeight": 1024
   },
   {
     "id": "70fd1851-ea8d-4cec-945d-e43e9711b703",

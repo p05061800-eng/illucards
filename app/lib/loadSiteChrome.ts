@@ -7,8 +7,7 @@ import {
   effectiveCardPriceByn,
   effectiveCardPriceRub,
 } from "@/app/lib/formatPrice";
-import { loadGitCatalogCards } from "@/app/lib/loadCatalogCards";
-import { loadGitCategoryTiles } from "@/app/lib/loadCategoryTiles";
+import { loadCatalogCards } from "@/app/lib/loadCatalogCards";
 import {
   DEFAULT_SOCIAL_LINKS_CONFIG,
   parseSocialLinksConfig,
@@ -33,8 +32,6 @@ export type SiteChromeData = {
   socials: SiteSocial[];
   search: SiteSearchItem[];
   customOrderHref: string | null;
-  /** Обложка серии по названию коллекции в нижнем регистре — задник 3D-карточек. */
-  cardBacks: Record<string, string>;
 };
 
 async function readSocials(): Promise<SiteSocial[]> {
@@ -53,16 +50,10 @@ async function readSocials(): Promise<SiteSocial[]> {
 
 /** Шапка и подвал всех страниц: соцсети, индекс поиска, ссылка на карточку на заказ. */
 export const loadSiteChrome = cache(async (): Promise<SiteChromeData> => {
-  const [cards, socials, tiles] = await Promise.all([
-    loadGitCatalogCards(),
+  const [cards, socials] = await Promise.all([
+    loadCatalogCards(),
     readSocials(),
-    loadGitCategoryTiles(),
   ]);
-  const cardBacks: Record<string, string> = {};
-  for (const tile of tiles) {
-    const pack = tile.packImage?.trim();
-    if (pack && tile.name.trim()) cardBacks[tile.name.trim().toLowerCase()] = pack;
-  }
   const withImage = cards.filter((c) => c.frontImage?.trim());
   const customCard = withImage.find((c) => isCustomOrderCategory(c.category));
   const search = withImage
@@ -80,6 +71,5 @@ export const loadSiteChrome = cache(async (): Promise<SiteChromeData> => {
     socials,
     search,
     customOrderHref: customCard ? "/create" : null,
-    cardBacks,
   };
 });

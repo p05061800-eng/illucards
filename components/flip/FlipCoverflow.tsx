@@ -11,23 +11,25 @@ import {
   type KeyboardEvent as ReactKeyboardEvent,
 } from "react";
 import { ChevronIcon } from "@/components/site/icons";
-import { FlipCard, type FlipCardHandle } from "./FlipCard";
+import { BoosterPack } from "@/components/site/BoosterPack";
 import { prefersReducedMotion } from "./flipMotion";
 import "./flip-coverflow.css";
 
 export type CoverflowItem = {
   key: string;
-  frameA: string;
-  frameB?: string | null;
-  back?: string | null;
+  /** Обложка бустера. */
+  packArt: string;
+  packFit: "cover" | "contain";
+  /** Карточка, которая выезжает из открытого бустера. */
+  packCard?: string;
   title: string;
   subtitle?: string;
   href: string;
   accent: string;
 };
 
-/** Наклон карточек витрины в покое: чуть повёрнуты к кадру A. */
-const CF_REST = -0.6;
+/** Пауза перед открытием первого бустера, чтобы было видно, как он открывается. */
+const FIRST_OPEN_MS = 350;
 /** Лента повторена трижды: уходя в крайнюю копию, незаметно переносимся в среднюю. */
 const COPIES = 3;
 
@@ -40,9 +42,8 @@ type Props = {
 };
 
 /**
- * Бесконечная витрина на нативной прокрутке со scroll-snap. Расстояние каждой
- * карточки до центра задаёт её сдвиг, разворот, масштаб и угол (смена кадров A/B).
- * Центральную карточку можно крутить пальцем или мышью.
+ * Бесконечная витрина на нативной прокрутке со scroll-snap. Расстояние каждого
+ * бустера до центра задаёт его сдвиг, разворот и масштаб. Центральный бустер открывается.
  */
 export function FlipCoverflow({
   items,
@@ -62,7 +63,6 @@ export function FlipCoverflow({
   const trackRef = useRef<HTMLDivElement>(null);
   const slideRefs = useRef<(HTMLLIElement | null)[]>([]);
   const itemRefs = useRef<(HTMLDivElement | null)[]>([]);
-  const flipRefs = useRef<(FlipCardHandle | null)[]>([]);
   const centerRef = useRef(-1);
   const goRef = useRef<(i: number, smooth?: boolean) => void>(() => {});
   const movedRef = useRef(false);
@@ -70,29 +70,11 @@ export function FlipCoverflow({
     const start = Math.min(n - 1, Math.max(0, startIndex ?? Math.floor(n / 2)));
     return (loop ? n : 0) + start;
   });
-  /* Рамка карточки — по пропорциям настоящей карточки (кадр B), чтобы при флипе она не обрезалась. */
-  const [aspects, setAspects] = useState<Record<string, string>>({});
+  const [ready, setReady] = useState(false);
   useEffect(() => {
-    let alive = true;
-    const imgs = items
-      .map((it) => it.frameB)
-      .filter((src): src is string => Boolean(src))
-      .map((src) => {
-        const img = new Image();
-        img.decoding = "async";
-        img.onload = () => {
-          if (!alive || !img.naturalWidth || !img.naturalHeight) return;
-          const ar = `${img.naturalWidth} / ${img.naturalHeight}`;
-          setAspects((prev) => (prev[src] === ar ? prev : { ...prev, [src]: ar }));
-        };
-        img.src = src;
-        return img;
-      });
-    return () => {
-      alive = false;
-      imgs.forEach((img) => (img.onload = null));
-    };
-  }, [items]);
+    const t = window.setTimeout(() => setReady(true), FIRST_OPEN_MS);
+    return () => window.clearTimeout(t);
+  }, []);
 
   const onCenterChangeRef = useRef(onCenterChange);
   useEffect(() => {
@@ -158,14 +140,10 @@ export function FlipCoverflow({
         const item = itemRefs.current[i];
         if (item) {
           item.style.transform = `translate3d(${shift.toFixed(1)}px,0,0) rotateY(${turn.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
-          // Полупрозрачность ломает скрытие задника на Android — дальние просто прячем
           item.style.visibility = a > 2.6 ? "hidden" : "";
         }
         const slide = slideRefs.current[i];
         if (slide) slide.style.zIndex = String(10 - Math.round(a));
-        if (a < 1.5 && a > 0.02) {
-          flipRefs.current[i]?.pose(Math.max(-1, Math.min(1, CF_REST - d * 1.6)));
-        }
       }
       if (best !== centerRef.current) setCenterIndex(best);
     };
@@ -212,11 +190,10 @@ export function FlipCoverflow({
       queue();
     };
 
-    // Мышью — тянуть ленту, как пальцем; центральную карточку мышь вращает
+    // Мышью — тянуть ленту, как пальцем
     const onDown = (e: PointerEvent) => {
       movedRef.current = false;
       if (e.pointerType !== "mouse" || e.button > 0) return;
-      if ((e.target as Element | null)?.closest(".is-center .ic-flip")) return;
       e.preventDefault();
       drag = { x: e.clientX, left: track.scrollLeft };
     };
@@ -323,24 +300,16 @@ export function FlipCoverflow({
                   className="ic-cf__item"
                 >
                   <span className="ic-cf__glow" aria-hidden />
-                  <FlipCard
-                    ref={(h) => {
-                      flipRefs.current[i] = h;
-                    }}
-                    mode={isCenter ? "grid" : "static"}
-                    rest={CF_REST}
-                    sweepOnMount={isCenter ? 350 : false}
-                    sweepDurationMs={1500}
-                    thicknessLayers={isCenter ? 5 : 0}
-                    alt={it.title}
-                    frameA={it.frameA}
-                    frameB={it.frameB}
-                    back={it.back}
-                    backLabel={it.title}
-                    aspectRatio={(it.frameB && aspects[it.frameB]) || "3 / 4"}
-                    priority={Math.abs(i - center) <= 1}
-                    className="ic-cf__card"
-                  />
+                  <div className="ic-cf__pack">
+                    {/* Копии одной коллекции открыты вместе: перенос ленты в середину незаметен */}
+                    <BoosterPack
+                      art={it.packArt}
+                      fit={it.packFit}
+                      card={it.packCard}
+                      open={ready && i % n === dot && Boolean(it.packCard)}
+                      eager={Math.abs(i - center) <= 1}
+                    />
+                  </div>
                   <span className="ic-cf__floor" aria-hidden />
                 </div>
               </li>

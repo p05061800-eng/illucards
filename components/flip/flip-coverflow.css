@@ -58,24 +58,15 @@
   transform-origin: 50% 60%;
 }
 
-.ic-cf__card .ic-flip__face--front {
-  box-shadow:
-    0 26px 50px -20px rgba(0, 0, 0, 0.8),
-    0 0 0 1px color-mix(in srgb, var(--c) 45%, transparent);
+/* Бустер чуть уже слота: по высоте он как прежняя карточка, сверху есть место для выезда */
+.ic-cf__pack {
+  position: relative;
+  width: 92%;
+  margin-inline: auto;
 }
 
-.ic-cf__slide.is-center .ic-cf__card .ic-flip__face--front {
-  box-shadow:
-    0 0 0 1.5px color-mix(in srgb, var(--c) 85%, white),
-    0 0 26px color-mix(in srgb, var(--c) 65%, transparent),
-    0 30px 60px -20px rgba(0, 0, 0, 0.85);
-}
-
-/* Перелив — только у центральной: у соседей его всё равно почти не видно */
-.ic-cf__slide:not(.is-center) .ic-flip__holo,
-.ic-cf__slide:not(.is-center) .ic-flip__sheen,
-.ic-cf__slide:not(.is-center) .ic-flip__lines {
-  display: none;
+.ic-cf__pack .hs-pack.is-open .hs-pack__card {
+  transform: translateY(-34%);
 }
 
 /* Цветное пятно за карточкой и тень на полу */
@@ -152,11 +143,6 @@
 
 .ic-cf__nav.is-next {
   right: 0.25rem;
-}
-
-/* Центральную карточку крутят — курсор «схватить» только на ней */
-.ic-cf__slide.is-center .ic-cf__card {
-  cursor: grab;
 }
 
 .ic-cf__cap {

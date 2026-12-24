@@ -86,20 +86,6 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: result.error }, { status: result.status });
   }
 
-  if (result.reused) {
-    return NextResponse.json({
-      order_id: result.orderId,
-      total: result.totalByn,
-      ...(result.buyerSeq != null ? { buyer_seq: result.buyerSeq } : {}),
-      telegram_recorded: true,
-      telegram_sent: true,
-      telegram_bot_start: telegramOrderStartPayload(
-        result.orderId,
-        result.buyerSeq,
-      ),
-    });
-  }
-
   const syncInput = {
     orderId: result.orderId,
     userId,

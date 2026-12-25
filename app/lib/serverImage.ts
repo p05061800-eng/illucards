@@ -10,7 +10,8 @@ export const UPLOAD_IMAGE_WIDTH = 600;
 export const UPLOAD_IMAGE_HEIGHT = 900;
 
 export async function imageBufferTo34Webp(buffer: Buffer): Promise<Buffer> {
-  return sharp(buffer)
+  return sharp(buffer, { failOn: "none", animated: false })
+    .rotate()
     .resize(UPLOAD_IMAGE_WIDTH, UPLOAD_IMAGE_HEIGHT, {
       fit: "cover",
       position: "attention",
@@ -24,7 +25,7 @@ export async function imageBufferToTmntPosterWebp(
   buffer: Buffer,
 ): Promise<Buffer> {
   const { width: w, height: h } = TMNT_REFERENCE_POSTER_DIMENSIONS;
-  return sharp(buffer)
+  return sharp(buffer, { failOn: "none", animated: false })
     .rotate()
     .resize(w, h, {
       fit: "cover",
@@ -39,7 +40,7 @@ export async function imageBufferToBerserkPosterWebp(
   buffer: Buffer,
 ): Promise<Buffer> {
   const { width: w, height: h } = BERSERK_REFERENCE_POSTER_DIMENSIONS;
-  return sharp(buffer)
+  return sharp(buffer, { failOn: "none", animated: false })
     .rotate()
     .resize(w, h, {
       fit: "contain",
@@ -55,7 +56,7 @@ export async function imageBufferToTransformersPrimePosterWebp(
 ): Promise<Buffer> {
   const { width: w, height: h } =
     TRANSFORMERS_PRIME_REFERENCE_POSTER_DIMENSIONS;
-  return sharp(buffer)
+  return sharp(buffer, { failOn: "none", animated: false })
     .rotate()
     .resize(w, h, {
       fit: "contain",
@@ -69,7 +70,7 @@ const LOGO_MAX_SIDE = 1600;
 
 /** Логотипы категорий / меню: без кадрирования, вписать в квадрат по длинной стороне (как «contain»). */
 export async function imageBufferLogoWebp(buffer: Buffer): Promise<Buffer> {
-  return sharp(buffer)
+  return sharp(buffer, { failOn: "none", animated: false })
     .rotate()
     .resize(LOGO_MAX_SIDE, LOGO_MAX_SIDE, {
       fit: "inside",
@@ -83,7 +84,7 @@ const CUSTOMER_PHOTO_MAX_SIDE = 2400;
 
 /** Фото клиента для карточки на заказ: любые пропорции, без кадрирования. */
 export async function imageBufferCustomerPhotoWebp(buffer: Buffer): Promise<Buffer> {
-  return sharp(buffer)
+  return sharp(buffer, { failOn: "none", animated: false })
     .rotate()
     .resize(CUSTOMER_PHOTO_MAX_SIDE, CUSTOMER_PHOTO_MAX_SIDE, {
       fit: "inside",
@@ -100,7 +101,7 @@ const PROMO_BANNER_MAX_H = 2400;
 export async function imageBufferPromoBannerWebp(
   buffer: Buffer
 ): Promise<Buffer> {
-  return sharp(buffer)
+  return sharp(buffer, { failOn: "none", animated: false })
     .rotate()
     .resize(PROMO_BANNER_MAX_W, PROMO_BANNER_MAX_H, {
       fit: "inside",

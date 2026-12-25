@@ -28,7 +28,6 @@ function NoveltyCard({ card, hidden }: { card: StoredCard; hidden?: boolean }) {
           card={card}
           mode="static"
           rest={-1.1}
-          thicknessLayers={3}
           className="hs-novelty__flip"
         />
       </Link>

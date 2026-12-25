@@ -67,7 +67,6 @@ export function ProductStage({ card, browseCards }: Props) {
           card={c}
           mode="static"
           rest={side === "prev" ? -0.8 : 0.8}
-          thicknessLayers={3}
           className="ic-pstage__peek-flip"
         />
       </Link>

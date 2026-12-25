@@ -15,6 +15,7 @@ import { rejectUnlessAdmin } from "@/app/lib/adminSession";
 import path from "path";
 import { maxCategoryOrderInCategory } from "@/app/lib/adminCategoryOrder";
 import {
+  imageBufferLogoWebp,
   imageBufferTo34Webp,
   imageBufferToBerserkPosterWebp,
   imageBufferToTransformersPrimePosterWebp,
@@ -345,13 +346,20 @@ type CardImageSavePipeline =
   | "card34"
   | "tmntPoster"
   | "berserkPoster"
-  | "transformersPrimePoster";
+  | "transformersPrimePoster"
+  | "categoryBg";
 
 function imagePipelineForCategory(category: string): CardImageSavePipeline {
   if (category === "TMNT") return "tmntPoster";
   if (isBerserkCategory(category)) return "berserkPoster";
   if (isTransformersPrimeCategory(category)) return "transformersPrimePoster";
   return "card34";
+}
+
+/** Фон категории хранит кадр целиком, кроме постерных коллекций. */
+function categoryBgPipelineForCategory(category: string): CardImageSavePipeline {
+  const poster = imagePipelineForCategory(category);
+  return poster === "card34" ? "categoryBg" : poster;
 }
 
 function applyCategoryPosterDimensions(
@@ -394,7 +402,9 @@ async function saveImageFile(
         ? await imageBufferToBerserkPosterWebp(buffer)
         : pipeline === "transformersPrimePoster"
           ? await imageBufferToTransformersPrimePosterWebp(buffer)
-          : await imageBufferTo34Webp(buffer);
+          : pipeline === "categoryBg"
+            ? await imageBufferLogoWebp(buffer)
+            : await imageBufferTo34Webp(buffer);
   const filename = `${randomUUID()}.webp`;
   return savePublicUpload(filename, processed, "image/webp");
 }
@@ -534,7 +544,7 @@ export async function POST(req: NextRequest) {
     } else if (categoryBgUpload instanceof File && categoryBgUpload.size > 0) {
       categoryBgPath = await saveImageFile(
         categoryBgUpload,
-        imagePipelineForCategory(category),
+        categoryBgPipelineForCategory(category),
       );
     }
   } catch (e) {
@@ -879,7 +889,7 @@ export async function PATCH(req: NextRequest) {
     try {
       updated.categoryBg = await saveImageFile(
         categoryBgUpload,
-        imagePipelineForCategory(category),
+        categoryBgPipelineForCategory(category),
       );
     } catch (e) {
       return NextResponse.json(

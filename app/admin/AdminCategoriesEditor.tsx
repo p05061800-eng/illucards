@@ -10,6 +10,7 @@ import {
 } from "@/app/lib/imageFocus";
 import { useCategoryFramesRefresh } from "@/app/context/CategoryFramesContext";
 import { adminFetch, readAdminError } from "@/app/lib/adminFetch";
+import { ADMIN_IMAGE_ACCEPT, prepareAdminImage } from "@/app/lib/prepareAdminImage";
 import {
   defaultTmntSubcollectionsForEditor,
   ensureTmntSubcollectionsOnTile,
@@ -86,7 +87,7 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
       setUploadingKey(`${index}-${field}`);
       try {
         const formData = new FormData();
-        formData.append("file", file);
+        formData.append("file", await prepareAdminImage(file));
         formData.append("purpose", "logo");
 
         const res = await adminFetch("/api/upload", {
@@ -94,7 +95,7 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
           body: formData,
         });
 
-        const data = (await res.json()) as { url?: string; error?: string };
+        const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
         if (!res.ok || !data.url) {
           window.alert(data.error ?? "Ошибка загрузки");
           return;
@@ -124,6 +125,8 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
           }
           return next;
         });
+      } catch (err) {
+        window.alert(err instanceof Error ? err.message : "Ошибка загрузки");
       } finally {
         setUploadingKey(null);
       }
@@ -278,7 +281,7 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
               {uploadingKey === `${i}-banner` ? "Загрузка…" : "Файл изображения"}
               <input
                 type="file"
-                accept="image/*"
+                accept={ADMIN_IMAGE_ACCEPT}
                 disabled={busy}
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -323,7 +326,7 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
               {uploadingKey === `${i}-plate` ? "Загрузка…" : "Файл (квадрат)"}
               <input
                 type="file"
-                accept="image/*"
+                accept={ADMIN_IMAGE_ACCEPT}
                 disabled={busy}
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -373,7 +376,7 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
               {uploadingKey === `${i}-pack` ? "Загрузка…" : "Файл (вертикальный)"}
               <input
                 type="file"
-                accept="image/*"
+                accept={ADMIN_IMAGE_ACCEPT}
                 disabled={busy}
                 onChange={(e) => {
                   const file = e.target.files?.[0];
@@ -417,7 +420,7 @@ export function AdminCategoriesEditor({ variant = "page" }: Props) {
                 {uploadingKey === `${i}-${b.field}` ? "Загрузка…" : b.hint}
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={ADMIN_IMAGE_ACCEPT}
                   disabled={busy}
                   onChange={(e) => {
                     const file = e.target.files?.[0];

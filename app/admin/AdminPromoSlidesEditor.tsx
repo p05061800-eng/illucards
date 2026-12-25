@@ -10,6 +10,7 @@ import {
   type PromoSlide,
 } from "@/app/lib/promoSlidesJson";
 import { adminFetch, readAdminError } from "@/app/lib/adminFetch";
+import { prepareAdminImage } from "@/app/lib/prepareAdminImage";
 import { AdminCustomOrderCardsEditor } from "./AdminCustomOrderCardsEditor";
 import {
   ImageField,
@@ -51,8 +52,9 @@ export function AdminPromoSlidesEditor() {
     setUploadingKey(key);
     setUploadError(null);
     try {
+      const prepared = await prepareAdminImage(file);
       const fd = new FormData();
-      fd.append("file", file, file.name || "promo.jpg");
+      fd.append("file", prepared, prepared.name || "promo.jpg");
       fd.append("purpose", "promo");
       const res = await adminFetch("/api/upload", { method: "POST", body: fd });
       const data = (await res.json().catch(() => null)) as

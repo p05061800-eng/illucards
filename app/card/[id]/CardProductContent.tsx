@@ -84,7 +84,6 @@ function MiniRailCard({ card: c }: { card: StoredCard }) {
             card={c}
             mode="static"
             rest={-1.1}
-            thicknessLayers={3}
             className="ic-mini-flip"
           />
         ) : null}

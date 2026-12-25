@@ -29,6 +29,7 @@ import {
 } from "../lib/imageFocus";
 import { useIntrinsicImageAspect } from "../lib/useIntrinsicImageAspect";
 import { adminFetch } from "../lib/adminFetch";
+import { ADMIN_IMAGE_ACCEPT, prepareAdminImage } from "../lib/prepareAdminImage";
 import { isFrontHoverVideoUrl } from "../lib/frontHoverMotionUrl";
 import { CUSTOM_ORDER_CATEGORY_NAME } from "../lib/categoriesJson";
 
@@ -53,18 +54,25 @@ function uploadPipelineCategory(category: string): string | undefined {
 
 async function uploadImageFile(
   file: File,
-  opts?: { cardCategory?: string },
+  opts?: { cardCategory?: string; purpose?: "category" },
 ): Promise<string> {
+  const prepared = await prepareAdminImage(file);
   const fd = new FormData();
-  fd.append("file", file);
-  if (opts?.cardCategory) {
+  fd.append("file", prepared);
+  if (opts?.purpose) {
+    fd.append("purpose", opts.purpose);
+  } else if (opts?.cardCategory) {
     fd.append("cardCategory", opts.cardCategory);
   }
   const res = await adminFetch("/api/upload", { method: "POST", body: fd });
-  const data = (await res.json()) as { url?: string; error?: string };
+  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!res.ok || !data.url) {
     throw new Error(
-      typeof data.error === "string" ? data.error : "Ошибка загрузки"
+      typeof data.error === "string"
+        ? data.error
+        : res.status === 413
+          ? "Файл слишком большой для загрузки. Попробуйте другое фото."
+          : "Ошибка загрузки"
     );
   }
   return data.url;
@@ -408,12 +416,18 @@ export function AdminCardForm({
     const file = e.target.files?.[0];
     e.target.value = "";
     if (!file) return;
+    setStatus("loading");
+    setMessage("Загрузка фона категории…");
     try {
-      const url = await uploadImageFile(file, {
-        cardCategory: uploadPipelineCategory(category),
-      });
+      const pipeline = uploadPipelineCategory(category);
+      const url = await uploadImageFile(
+        file,
+        pipeline ? { cardCategory: pipeline } : { purpose: "category" },
+      );
       setCategoryBgUrl(url);
       setCategoryBgFocus(DEFAULT_IMAGE_FOCUS);
+      setStatus("idle");
+      setMessage("");
     } catch (err) {
       setStatus("error");
       setMessage(err instanceof Error ? err.message : "Ошибка загрузки");
@@ -692,7 +706,7 @@ export function AdminCardForm({
           name="categoryBgFile"
           ref={categoryBgRef}
           type="file"
-          accept="image/*"
+          accept={ADMIN_IMAGE_ACCEPT}
           onChange={onCategoryBgChange}
           className="block w-full text-xs text-zinc-300 file:mr-2 file:rounded-md file:border-0 file:bg-purple-600 file:px-2.5 file:py-1.5 file:text-xs file:font-medium file:text-white hover:file:bg-purple-500"
         />
@@ -972,7 +986,7 @@ export function AdminCardForm({
           id="frontImage"
           name="frontImage"
           type="file"
-          accept="image/*"
+          accept={ADMIN_IMAGE_ACCEPT}
           onChange={onFrontChange}
           className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(217,70,239,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
         />
@@ -1086,7 +1100,7 @@ export function AdminCardForm({
           id="middleImage"
           name="middleImage"
           type="file"
-          accept="image/*"
+          accept={ADMIN_IMAGE_ACCEPT}
           onChange={onMiddleChange}
           className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(217,70,239,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
         />
@@ -1144,7 +1158,7 @@ export function AdminCardForm({
           id="backImage"
           name="backImage"
           type="file"
-          accept="image/*"
+          accept={ADMIN_IMAGE_ACCEPT}
           onChange={onBackChange}
           className="block w-full cursor-pointer text-xs text-zinc-400 file:mr-2 file:cursor-pointer file:rounded-md file:border-0 file:bg-gradient-to-r file:from-purple-600 file:to-violet-600 file:px-2.5 file:py-1.5 file:text-xs file:font-semibold file:text-white file:shadow-[0_0_12px_rgba(217,70,239,0.28)] hover:file:from-purple-500 hover:file:to-violet-500"
         />

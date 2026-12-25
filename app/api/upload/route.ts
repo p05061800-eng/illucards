@@ -47,17 +47,6 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const mime = "type" in file && typeof file.type === "string" ? file.type : "";
-    if (mime === "image/gif") {
-      return NextResponse.json(
-        {
-          error:
-            "GIF не поддерживаются. Загрузите PNG/JPEG/WebP или короткое видео (MP4) для анимации при наведении.",
-        },
-        { status: 400 },
-      );
-    }
-
     const purposeRaw = data.get("purpose");
     const purpose =
       typeof purposeRaw === "string" ? purposeRaw.trim().toLowerCase() : "";
@@ -107,7 +96,10 @@ export async function POST(req: NextRequest) {
         }
       } else {
         return NextResponse.json(
-          { error: "Не удалось обработать изображение." },
+          {
+            error:
+              "Не удалось обработать изображение. Подойдут JPG, PNG, WebP, GIF, HEIC, TIFF и AVIF.",
+          },
           { status: 400 },
         );
       }

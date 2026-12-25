@@ -258,7 +258,7 @@ export function HomeStorefront({ data }: { data: HomeStorefrontData }) {
                 <CubeIcon className="hs-feat__icon" />
                 <span>
                   <b>3D</b>
-                  Объёмный эффект
+                  Наклон и поворот
                 </span>
               </li>
               <li className="hs-feat">

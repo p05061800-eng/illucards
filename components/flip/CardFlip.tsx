@@ -13,7 +13,6 @@ type Props = {
   rest?: number;
   sweepOnMount?: number | false;
   sweepDurationMs?: number;
-  thicknessLayers?: number;
   priority?: boolean;
   cartFlySource?: boolean;
   className?: string;

@@ -5,8 +5,6 @@ import { createPortal } from "react-dom";
 import type { StoredCard } from "@/app/api/cards/route";
 import { CardFlip } from "./CardFlip";
 import type { FlipCardHandle, FlipSide } from "./FlipCard";
-import { FLIP_REST_LARGE } from "./flipMotion";
-
 /** Полноэкранный просмотр: палец крутит карточку в обе стороны. */
 export function FlipLightbox({ card, onClose }: { card: StoredCard; onClose: () => void }) {
   const flipRef = useRef<FlipCardHandle>(null);
@@ -41,7 +39,6 @@ export function FlipLightbox({ card, onClose }: { card: StoredCard; onClose: () 
           ref={flipRef}
           card={card}
           mode="free"
-          rest={FLIP_REST_LARGE}
           priority
           sweepOnMount={250}
           sweepDurationMs={1400}

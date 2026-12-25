@@ -11,7 +11,7 @@ import { ChevronIcon } from "@/components/site/icons";
 const CARDS = CUSTOM_ORDER_SHOWCASE;
 const N = CARDS.length;
 /** Как у карточек в каталоге. */
-const REST = -1.1;
+const REST = -0.3;
 /** Покачивание: пауза на кадре A, плавный переход к B и обратно. Значение — наклон, как у FlipCard. */
 const SHOW_CYCLE_MS = 5200;
 function showPose(t: number): number {
@@ -106,7 +106,6 @@ export function CustomOrderDeck() {
           card={c}
           mode="static"
           rest={d < 0 ? -0.8 : 0.8}
-          thicknessLayers={3}
           className="hs-deck__peek-flip"
         />
       </button>
@@ -138,7 +137,6 @@ export function CustomOrderDeck() {
           card={card}
           mode="grid"
           rest={REST}
-          thicknessLayers={4}
         />
       </button>
       <button

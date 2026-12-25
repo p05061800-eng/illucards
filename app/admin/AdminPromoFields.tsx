@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useState } from "react";
+import { ADMIN_IMAGE_ACCEPT } from "@/app/lib/prepareAdminImage";
 
 export const promoAdminInputClass =
   "w-full rounded-lg border border-white/10 bg-black/40 px-3 py-2 text-base text-zinc-100 placeholder:text-zinc-600 focus:border-violet-500/50 focus:outline-none focus:ring-1 focus:ring-violet-500/40";
@@ -105,7 +106,7 @@ export function ImageField({
       <input
         id={inputId}
         type="file"
-        accept="image/*"
+        accept={ADMIN_IMAGE_ACCEPT}
         disabled={uploading}
         onChange={(e) => {
           const f = e.target.files?.[0] ?? null;

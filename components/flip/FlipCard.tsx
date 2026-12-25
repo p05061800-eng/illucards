@@ -65,8 +65,6 @@ type Props = {
   frameAStyle?: CSSProperties;
   frameBStyle?: CSSProperties;
   frameMStyle?: CSSProperties;
-  /** Слои толщины между лицом и задником; по умолчанию — 9 в free и 4 в сетке. */
-  thicknessLayers?: number;
   priority?: boolean;
   /** Отметка для анимации «полёта в корзину». */
   cartFlySource?: boolean;
@@ -107,7 +105,6 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
     frameAStyle,
     frameBStyle,
     frameMStyle,
-    thicknessLayers,
     priority = false,
     cartFlySource = false,
     className = "",
@@ -122,6 +119,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
   const apiRef = useRef<Omit<FlipCardHandle, "element"> | null>(null);
   const onSideChangeRef = useRef(onSideChange);
   const tripleRef = useRef(false);
+  const stereoRef = useRef(false);
   useEffect(() => {
     onSideChangeRef.current = onSideChange;
   }, [onSideChange]);
@@ -180,11 +178,13 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
       st.setProperty("--hpx", `${(50 + s * 60).toFixed(1)}%`);
       st.setProperty("--hpy", `${(50 - v * 60).toFixed(1)}%`);
       st.setProperty("--sheen", `${(s * 160).toFixed(1)}%`);
-      /* Торец держим видимым даже при малой толщине: знак совпадает с наклоном. */
-      const span = Math.max(2.6, el!.clientWidth * 0.018);
-      const mag = Math.min(1, Math.abs(s) * 3.2);
-      const edgeX = (s < 0 ? 1 : -1) * Math.max(0.72, mag) * span;
-      st.setProperty("--ic-flip-edge-x", `${edgeX.toFixed(2)}px`);
+      /* Стерео: картинка едет против наклона, второй кадр — в другую сторону. */
+      const stereoOn = stereoRef.current && nextSide === "front" && !reduced;
+      const sx = stereoOn ? Math.max(-1, Math.min(1, s * 2.4)) : 0;
+      const sy = stereoOn ? Math.max(-1, Math.min(1, v * 2.4)) : 0;
+      st.setProperty("--sx", sx.toFixed(3));
+      st.setProperty("--sy", sy.toFixed(3));
+      st.setProperty("--stereo", Math.min(1, Math.abs(sx) * 0.85 + Math.abs(sy) * 0.35).toFixed(3));
     }
 
     function settle() {
@@ -408,31 +408,22 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
     };
   }, [mode, rest, sweepOnMount, sweepDurationMs]);
 
-  const layers = thicknessLayers ?? (mode === "free" ? 9 : mode === "grid" ? 4 : 0);
   const imgLoading = priority ? "eager" : "lazy";
   const hasB = Boolean(frameB && frameB !== frameA);
   const hasM = Boolean(hasB && frameM && frameM !== frameA && frameM !== frameB);
   tripleRef.current = hasM;
+  stereoRef.current = !hasB;
 
   return (
     <div
       ref={rootRef}
       className={`ic-flip ${className}`.trim()}
       data-mode={mode}
-      data-thick={layers > 0 ? "" : undefined}
+      data-stereo={!hasB ? "" : undefined}
       data-cart-fly-source={cartFlySource ? "" : undefined}
       style={{ ...(aspectRatio ? { aspectRatio } : null), ...style }}
     >
       <div ref={tiltRef} className="ic-flip__tilt">
-        {Array.from({ length: layers }, (_, k) => (
-          <i
-            key={k}
-            className="ic-flip__layer"
-            style={{ "--k": (k / Math.max(1, layers - 1) - 0.5).toFixed(3) } as CSSProperties}
-            aria-hidden
-          />
-        ))}
-        {layers > 0 ? <span className="ic-flip__edge" aria-hidden /> : null}
         <div className="ic-flip__face ic-flip__face--front">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -445,6 +436,19 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
             decoding="async"
             draggable={false}
           />
+          {!hasB ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className={`ic-flip__img ic-flip__img--stereo is-${fit}`}
+              src={frameA}
+              alt=""
+              style={frameAStyle}
+              loading={imgLoading}
+              decoding="async"
+              draggable={false}
+              aria-hidden
+            />
+          ) : null}
           {hasM ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

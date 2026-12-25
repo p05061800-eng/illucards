@@ -7,6 +7,7 @@ import type { MenuJsonSection } from "@/app/lib/menuJson";
 import { DEFAULT_CARD_ASPECT_RATIO_CSS } from "@/app/lib/cardAspectRatio";
 import { DEFAULT_IMAGE_FOCUS } from "@/app/lib/imageFocus";
 import { adminFetch, readAdminError } from "@/app/lib/adminFetch";
+import { ADMIN_IMAGE_ACCEPT, prepareAdminImage } from "@/app/lib/prepareAdminImage";
 
 export default function AdminMenu() {
   const [menu, setMenu] = useState<MenuJsonSection[]>([]);
@@ -43,8 +44,9 @@ export default function AdminMenu() {
   };
 
   const upload = useCallback(async (file: File, i: number, j: number) => {
+    try {
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", await prepareAdminImage(file));
     formData.append("purpose", "logo");
 
     const res = await adminFetch("/api/upload", {
@@ -52,7 +54,7 @@ export default function AdminMenu() {
       body: formData,
     });
 
-    const data = (await res.json()) as { url?: string; error?: string };
+    const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
     if (!res.ok || !data.url) {
       window.alert(data.error ?? "Ошибка загрузки");
       return;
@@ -65,6 +67,9 @@ export default function AdminMenu() {
       next[i].items[j].imageFocus = DEFAULT_IMAGE_FOCUS;
       return next;
     });
+    } catch (err) {
+      window.alert(err instanceof Error ? err.message : "Ошибка загрузки");
+    }
   }, []);
 
   const removeSection = (i: number) => {
@@ -169,7 +174,7 @@ export default function AdminMenu() {
                 Фото
                 <input
                   type="file"
-                  accept="image/*"
+                  accept={ADMIN_IMAGE_ACCEPT}
                   className="max-w-[200px] text-zinc-300"
                   onChange={(e) => {
                     const file = e.target.files?.[0];

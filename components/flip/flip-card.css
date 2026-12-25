@@ -32,6 +32,7 @@
    Дальняя перспектива: ближняя прячет боковую грань за лицом. */
 .ic-flip[data-thick] {
   --ic-flip-thick: 1.8cqi;
+  --ic-flip-edge-x: 2.6px;
   perspective: 2600px;
 }
 
@@ -83,7 +84,24 @@
   position: absolute;
   inset: 0;
   border-radius: var(--ic-flip-radius);
-  box-shadow: 0 26px 50px -20px rgba(0, 0, 0, 0.75);
+  box-shadow:
+    0 22px 34px -16px rgba(0, 0, 0, 0.88),
+    0 10px 16px -10px rgba(0, 0, 0, 0.58);
+}
+
+/* Светлый торец: даже на мелкой карточке видна толщина пластика */
+.ic-flip__edge {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: var(--ic-flip-radius);
+  pointer-events: none;
+  transform: translateZ(calc(var(--ic-flip-thick) * -0.15));
+  box-shadow:
+    var(--ic-flip-edge-x) 0 0 #f7f8fc,
+    calc(var(--ic-flip-edge-x) * 1.55) 1px 0 #c5cad8,
+    calc(var(--ic-flip-edge-x) * 2.05) 2px 0 #7e8496,
+    0 16px 22px -14px rgba(0, 0, 0, 0.7);
 }
 
 /* Фаска: свет на верхней левой кромке, тень на нижней правой */
@@ -94,9 +112,9 @@
   z-index: 4;
   border-radius: inherit;
   box-shadow:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.16),
-    inset 1.5px 1.5px 1px rgba(255, 255, 255, 0.4),
-    inset -1.5px -2px 2px rgba(0, 0, 0, 0.5);
+    inset 0 0 0 1px rgba(255, 255, 255, 0.2),
+    inset 2px 2px 1px rgba(255, 255, 255, 0.48),
+    inset -2px -2.5px 3px rgba(0, 0, 0, 0.58);
   pointer-events: none;
 }
 
@@ -116,6 +134,14 @@
 
 .ic-flip__img.is-contain {
   object-fit: contain;
+}
+
+.ic-flip__img--a {
+  opacity: var(--mix-a, 1);
+}
+
+.ic-flip__img--m {
+  opacity: var(--mix-m, 0);
 }
 
 .ic-flip__img--b {
@@ -275,6 +301,11 @@
 /* Сетка каталога */
 .ic-card .ic-card__flip {
   --ic-flip-radius: 16px 16px 10px 10px;
+}
+
+.ic-mini-flip {
+  width: 100%;
+  --ic-flip-radius: 8px 8px 4px 4px;
 }
 
 /* Страница товара */

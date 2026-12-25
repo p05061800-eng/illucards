@@ -35,12 +35,14 @@ export const CardFlip = forwardRef<FlipCardHandle, Props>(function CardFlip(
         alt={card.title}
         frameA={src.frameA}
         frameB={src.frameB}
+        frameM={src.frameM}
         back={src.back}
         backLabel={src.backLabel}
         aspectRatio={src.aspectRatio}
         fit={src.fit}
         frameAStyle={src.frameAStyle}
         frameBStyle={src.frameBStyle}
+        frameMStyle={src.frameMStyle}
         {...rest}
       />
     </AdultContentBlurGate>

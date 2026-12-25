@@ -6,6 +6,7 @@ import type { StoredCard } from "@/app/api/cards/route";
 import { useCurrency } from "@/app/context/CurrencyContext";
 import { useFavorites } from "@/app/context/FavoritesContext";
 import { formatStoredCardPrice } from "@/app/lib/formatPrice";
+import { CardFlip } from "@/components/flip/CardFlip";
 import { HeartIcon } from "@/components/site/icons";
 
 const SPEED = 0.06;
@@ -23,8 +24,13 @@ function NoveltyCard({ card, hidden }: { card: StoredCard; hidden?: boolean }) {
         tabIndex={hidden ? -1 : undefined}
         aria-hidden="true"
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={card.frontImage} alt="" loading="eager" draggable={false} />
+        <CardFlip
+          card={card}
+          mode="static"
+          rest={-1.1}
+          thicknessLayers={3}
+          className="hs-novelty__flip"
+        />
       </Link>
       <button
         type="button"

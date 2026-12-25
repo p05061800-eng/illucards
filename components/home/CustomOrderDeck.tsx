@@ -102,8 +102,13 @@ export function CustomOrderDeck() {
         aria-label={d < 0 ? `Предыдущая: ${c.title}` : `Следующая: ${c.title}`}
         onClick={() => step(d)}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={c.frontImage} alt="" loading="lazy" draggable={false} />
+        <CardFlip
+          card={c}
+          mode="static"
+          rest={d < 0 ? -0.8 : 0.8}
+          thicknessLayers={3}
+          className="hs-deck__peek-flip"
+        />
       </button>
     );
   };

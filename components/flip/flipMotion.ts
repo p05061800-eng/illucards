@@ -29,6 +29,37 @@ export function varioMix(angleYDeg: number): number {
   return smoothstep(-0.15, 0.15, Math.sin(rad(angleYDeg)));
 }
 
+/** Поворот лица к зрителю: 0° — анфас, знак как у rotateY. */
+export function frontYaw(angleYDeg: number): number {
+  const wrapped = ((angleYDeg % 360) + 360) % 360;
+  return wrapped > 180 ? wrapped - 360 : wrapped;
+}
+
+/**
+ * Кадры варио по наклону.
+ * Два кадра: A всегда под B. Три кадра: лицо → середина → оборот,
+ * в покое видно лицо, к правому краю — оборот.
+ */
+export function varioLayers(
+  angleYDeg: number,
+  triple: boolean,
+): { a: number; m: number; b: number } {
+  if (!triple) return { a: 1, m: 0, b: varioMix(angleYDeg) };
+  const yaw = frontYaw(angleYDeg);
+  /* Тот же ход, что у курсора по карточке: слева лицо, по центру середина, справа оборот. */
+  const start = -12;
+  const end = 12;
+  const t = Math.min(1, Math.max(0, (yaw - start) / (end - start)));
+  let a = Math.max(0, Math.min(1, 1 - 2 * t));
+  let m = Math.max(0, 1 - 2 * Math.abs(t - 0.5));
+  let b = Math.max(0, Math.min(1, 2 * t - 1));
+  const sum = a + m + b || 1;
+  a /= sum;
+  m /= sum;
+  b /= sum;
+  return { a, m, b };
+}
+
 export function facingFront(angleXDeg: number, angleYDeg: number): boolean {
   return Math.cos(rad(angleXDeg)) * Math.cos(rad(angleYDeg)) >= 0;
 }

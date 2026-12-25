@@ -20,7 +20,7 @@ import {
   facingFront,
   prefersReducedMotion,
   rad,
-  varioMix,
+  varioLayers,
 } from "./flipMotion";
 import "./flip-card.css";
 
@@ -49,6 +49,8 @@ type Props = {
   frameA: string;
   /** Второй кадр варио. Без него — обычная 3D-карточка. */
   frameB?: string | null;
+  /** Средний кадр тройного варио. Нужны оба кадра A и B. */
+  frameM?: string | null;
   /** Задник. Без него — фирменная рубашка. */
   back?: string | null;
   backLabel?: string;
@@ -62,6 +64,7 @@ type Props = {
   fit?: "cover" | "contain";
   frameAStyle?: CSSProperties;
   frameBStyle?: CSSProperties;
+  frameMStyle?: CSSProperties;
   /** Слои толщины между лицом и задником; по умолчанию — 9 в free и 4 в сетке. */
   thicknessLayers?: number;
   priority?: boolean;
@@ -91,6 +94,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
   {
     frameA,
     frameB,
+    frameM,
     back,
     backLabel,
     alt,
@@ -102,6 +106,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
     fit = "cover",
     frameAStyle,
     frameBStyle,
+    frameMStyle,
     thicknessLayers,
     priority = false,
     cartFlySource = false,
@@ -116,6 +121,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
   const tiltRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<Omit<FlipCardHandle, "element"> | null>(null);
   const onSideChangeRef = useRef(onSideChange);
+  const tripleRef = useRef(false);
   useEffect(() => {
     onSideChangeRef.current = onSideChange;
   }, [onSideChange]);
@@ -166,11 +172,19 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
         onSideChangeRef.current?.(side);
       }
       const st = el!.style;
-      st.setProperty("--mix", varioMix(ay).toFixed(3));
+      const layers = varioLayers(ay, tripleRef.current);
+      st.setProperty("--mix-a", layers.a.toFixed(3));
+      st.setProperty("--mix-m", layers.m.toFixed(3));
+      st.setProperty("--mix", layers.b.toFixed(3));
       st.setProperty("--holo", Math.min(0.75, (Math.abs(s) + Math.abs(v)) * 1.1 + 0.06).toFixed(3));
       st.setProperty("--hpx", `${(50 + s * 60).toFixed(1)}%`);
       st.setProperty("--hpy", `${(50 - v * 60).toFixed(1)}%`);
       st.setProperty("--sheen", `${(s * 160).toFixed(1)}%`);
+      /* Торец держим видимым даже при малой толщине: знак совпадает с наклоном. */
+      const span = Math.max(2.6, el!.clientWidth * 0.018);
+      const mag = Math.min(1, Math.abs(s) * 3.2);
+      const edgeX = (s < 0 ? 1 : -1) * Math.max(0.72, mag) * span;
+      st.setProperty("--ic-flip-edge-x", `${edgeX.toFixed(2)}px`);
     }
 
     function settle() {
@@ -248,7 +262,8 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
       const t0 = performance.now();
       const step = (t: number) => {
         const p = Math.min(1, (t - t0) / duration);
-        pose(rest + Math.sin(p * Math.PI * 2) * 0.9 * (1 - p * 0.3));
+        const swing = tripleRef.current ? 2.6 : 0.9;
+        pose(rest + Math.sin(p * Math.PI * 2) * swing * (1 - p * 0.3));
         if (p < 1) {
           anim = requestAnimationFrame(step);
         } else {
@@ -396,6 +411,8 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
   const layers = thicknessLayers ?? (mode === "free" ? 9 : mode === "grid" ? 4 : 0);
   const imgLoading = priority ? "eager" : "lazy";
   const hasB = Boolean(frameB && frameB !== frameA);
+  const hasM = Boolean(hasB && frameM && frameM !== frameA && frameM !== frameB);
+  tripleRef.current = hasM;
 
   return (
     <div
@@ -415,6 +432,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
             aria-hidden
           />
         ))}
+        {layers > 0 ? <span className="ic-flip__edge" aria-hidden /> : null}
         <div className="ic-flip__face ic-flip__face--front">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
@@ -427,6 +445,19 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
             decoding="async"
             draggable={false}
           />
+          {hasM ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              className={`ic-flip__img ic-flip__img--m is-${fit}`}
+              src={frameM!}
+              alt=""
+              style={frameMStyle}
+              loading={imgLoading}
+              decoding="async"
+              draggable={false}
+              aria-hidden
+            />
+          ) : null}
           {hasB ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

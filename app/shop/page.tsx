@@ -6,7 +6,7 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Каталог — IlluCards",
-  description: "Все коллекции и карточки IlluCards",
+  description: "Все коллекции карточек IlluCards",
 };
 
 export default function ShopPage() {

@@ -479,6 +479,9 @@ export function toStorefrontCard(card: StoredCard): StoredCard {
   if (card.cardArtFramePreset) out.cardArtFramePreset = card.cardArtFramePreset;
   if (card.frontImageFocus) out.frontImageFocus = card.frontImageFocus;
   if (card.backImageFocus) out.backImageFocus = card.backImageFocus;
+  /* Средняя сторона нужна тройному флипу в сетке: лицо → середина → оборот. */
+  if (card.middleImage) out.middleImage = card.middleImage;
+  if (card.middleImageFocus) out.middleImageFocus = card.middleImageFocus;
   return out;
 }
 

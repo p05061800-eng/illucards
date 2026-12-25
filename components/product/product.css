@@ -33,7 +33,7 @@
   top: calc(0.75rem + var(--pw) * 0.12);
   width: calc(var(--pw) * 0.72);
   border-radius: 12px;
-  overflow: hidden;
+  overflow: visible;
   opacity: 0.38;
   filter: saturate(0.8) brightness(0.75);
   transition: opacity 0.25s ease, filter 0.25s ease;
@@ -47,8 +47,8 @@
   pointer-events: none;
 }
 
-.ic-pstage__peek img.is-blur {
-  filter: blur(14px);
+.ic-pstage__peek-flip {
+  width: 100%;
 }
 
 .ic-pstage__peek.is-prev {

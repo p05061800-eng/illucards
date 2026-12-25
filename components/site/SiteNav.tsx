@@ -57,6 +57,7 @@ export function SiteNav({ socials, search, customOrderHref }: Props) {
   const favCount = favoritesHydrated ? favorites.length : 0;
   const loggedIn = Boolean(authHydrated && primaryTelegramUserId != null);
   const catalogPath = isCatalogCategoryPlatesPath(pathname);
+  const catalogIndex = pathname === "/shop" || pathname === "/collection";
 
   useEffect(() => {
     setMenuOpen(false);
@@ -243,14 +244,16 @@ export function SiteNav({ socials, search, customOrderHref }: Props) {
                     </Link>
                   ))
                 )}
-                <button type="button" className="hs-search__all" onClick={submitSearch}>
-                  Все результаты в каталоге
-                </button>
+                {pathname.startsWith("/collection/") ? (
+                  <button type="button" className="hs-search__all" onClick={submitSearch}>
+                    Показать в коллекции
+                  </button>
+                ) : null}
               </div>
             ) : null}
           </div>
 
-          {catalogPath ? (
+          {catalogPath && !catalogIndex ? (
             <button
               type="button"
               className={filtersOpen ? "hs-icon-btn hs-icon-btn--filter is-on" : "hs-icon-btn hs-icon-btn--filter"}

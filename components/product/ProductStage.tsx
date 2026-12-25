@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect } from "react";
 import type { StoredCard } from "@/app/api/cards/route";
-import { cardRequiresAgeConfirmation } from "@/app/lib/cardRequiresAgeConfirmation";
 import { stashProductCard } from "@/app/lib/productCardPreview";
+import { CardFlip } from "@/components/flip/CardFlip";
 import { ProductFlipStage } from "@/components/flip/ProductFlipStage";
 import { ChevronIcon } from "@/components/site/icons";
 import "./product.css";
@@ -53,7 +53,6 @@ export function ProductStage({ card, browseCards }: Props) {
     if (!c || c.id === card.id) return null;
     const src = c.frontImage?.trim();
     if (!src) return null;
-    const blur = cardRequiresAgeConfirmation(c);
     return (
       <Link
         href={`/card/${c.id}`}
@@ -64,8 +63,13 @@ export function ProductStage({ card, browseCards }: Props) {
         tabIndex={-1}
         draggable={false}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={src} alt="" draggable={false} className={blur ? "is-blur" : undefined} />
+        <CardFlip
+          card={c}
+          mode="static"
+          rest={side === "prev" ? -0.8 : 0.8}
+          thicknessLayers={3}
+          className="ic-pstage__peek-flip"
+        />
       </Link>
     );
   };

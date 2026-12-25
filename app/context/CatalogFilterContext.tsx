@@ -90,7 +90,7 @@ export function CatalogFilterProvider({ children }: { children: ReactNode }) {
   }, [pathname, setSearch]);
 
   const scrollToCollection = useCallback(() => {
-    if (pathname === "/collection" || pathname.startsWith("/collection/")) {
+    if (pathname.startsWith("/collection/")) {
       requestAnimationFrame(() => {
         document
           .getElementById("collection")
@@ -98,8 +98,10 @@ export function CatalogFilterProvider({ children }: { children: ReactNode }) {
       });
       return;
     }
-    if (pathname === "/shop") {
-      router.push("/collection");
+    if (pathname === "/shop" || pathname === "/collection") {
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
       return;
     }
     router.push("/collection");

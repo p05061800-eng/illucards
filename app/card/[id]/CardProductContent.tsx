@@ -25,21 +25,15 @@ import {
   tmntCollectionName,
   type TmntCollectionDef,
 } from "../../lib/tmntCollections";
-import {
-  cardArtFaceFitStyle,
-  cardArtFaceObjectFitClass,
-} from "../../lib/imageFocus";
 import { useCategoryPlateHighlight } from "@/app/context/CategoryFramesContext";
 import { CardPriceDualRow } from "../../components/CardPriceDualRow";
-import {
-  AdultContentBlurGate,
-  isAdultAgeGateTarget,
-} from "../../components/AdultContentBlurGate";
+import { isAdultAgeGateTarget } from "../../components/AdultContentBlurGate";
 import { cardRequiresAgeConfirmation } from "../../lib/cardRequiresAgeConfirmation";
 import { stashProductCard } from "../../lib/productCardPreview";
 import { useCardLinkTouchNav } from "../../lib/useCardLinkTouchNav";
 import { CatalogCardRarityFrame } from "../../components/CatalogCardRarityFrame";
 import { useAdultContentGateOptional } from "../../context/AdultContentContext";
+import { CardFlip } from "@/components/flip/CardFlip";
 import { CardProductGallery } from "./CardProductGallery";
 import { CustomOrderBuyPanel } from "./CustomOrderBuyPanel";
 import { isCustomOrderCategory } from "@/app/lib/customOrderHeroCarousel";
@@ -86,18 +80,13 @@ function MiniRailCard({ card: c }: { card: StoredCard }) {
           </span>
         ) : null}
         {img ? (
-          <AdultContentBlurGate isAdult={needs18} cardId={c.id}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={sizedImageSrc(img, IMAGE_W.compact)}
-              alt=""
-              className={`block h-auto w-full max-w-full ${cardArtFaceObjectFitClass(c.cardArtFramePreset)}`}
-              style={cardArtFaceFitStyle(
-                c.cardArtFramePreset,
-                c.frontImageFocus,
-              )}
-            />
-          </AdultContentBlurGate>
+          <CardFlip
+            card={c}
+            mode="static"
+            rest={-1.1}
+            thicknessLayers={3}
+            className="ic-mini-flip"
+          />
         ) : null}
       </CatalogCardRarityFrame>
       <div className="flex min-h-[3.5rem] flex-col gap-1.5 p-2">

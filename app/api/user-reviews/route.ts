@@ -116,14 +116,20 @@ export async function POST(req: Request) {
     }
   }
 
-  const entry = await appendUserReview({
-    cardId,
-    author,
-    rating,
-    text,
-    images,
-    videos,
-  });
-
-  return NextResponse.json({ ok: true, review: entry });
+  try {
+    const entry = await appendUserReview({
+      cardId,
+      author,
+      rating,
+      text,
+      images,
+      videos,
+    });
+    return NextResponse.json({ ok: true, review: entry });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Не удалось сохранить отзыв." },
+      { status: 500 },
+    );
+  }
 }

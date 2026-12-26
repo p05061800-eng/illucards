@@ -6,6 +6,7 @@ import { PrivacyConsentCheckbox } from "@/app/components/PrivacyConsentCheckbox"
 import {
   isReviewImageFile,
   isReviewVideoFile,
+  reviewUploadErrorMessage,
   uploadReviewPhoto,
   uploadReviewVideo,
 } from "@/app/lib/reviewMediaUpload";
@@ -145,7 +146,7 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
           videos: videoUrls,
         }),
       });
-      const data = (await res.json()) as {
+      const data = (await res.json().catch(() => ({}))) as {
         error?: string;
         review?: { id: string; author: string; rating: number; text: string; date: string; images: string[]; videos?: string[] };
       };
@@ -171,7 +172,7 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
       setPrivacyOk(false);
       setOk(true);
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка отправки");
+      setError(reviewUploadErrorMessage(e));
     } finally {
       setBusy(false);
     }

@@ -7,6 +7,7 @@ import { PrivacyConsentCheckbox } from "@/app/components/PrivacyConsentCheckbox"
 import {
   isReviewImageFile,
   isReviewVideoFile,
+  reviewUploadErrorMessage,
   uploadReviewPhoto,
   uploadReviewVideo,
 } from "@/app/lib/reviewMediaUpload";
@@ -121,7 +122,7 @@ export function UserReviewForm({
           videos: videoUrls,
         }),
       });
-      const data = (await res.json()) as { ok?: boolean; error?: string };
+      const data = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
       if (!res.ok) {
         throw new Error(data.error ?? "Не удалось отправить отзыв");
       }
@@ -134,7 +135,7 @@ export function UserReviewForm({
       setPrivacyOk(false);
       onSubmitted?.();
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Ошибка отправки");
+      setError(reviewUploadErrorMessage(e));
     } finally {
       setBusy(false);
     }

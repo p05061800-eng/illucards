@@ -1,4 +1,4 @@
-import { getOrder, listOrdersForUser } from "@/app/lib/ordersStore";
+import { listOrdersForReviewEligibility } from "@/app/lib/ordersStore";
 import { COOKIE_TELEGRAM_USER_ID } from "@/app/lib/telegramUserIdentity";
 
 export type ReviewEligibility = {
@@ -19,16 +19,11 @@ export async function reviewEligibilityForUser(userId: number | null): Promise<R
   if (userId == null) {
     return { signedIn: false, hasDelivered: false, deliveredCardIds: new Set() };
   }
-  const orders = await listOrdersForUser(userId);
+  const orders = await listOrdersForReviewEligibility(userId);
   const delivered = orders.filter((o) => o.status === "delivered");
   const deliveredCardIds = new Set<string>();
-  for (const summary of delivered) {
-    const record = await getOrder(summary.id);
-    const items = record?.items ?? summary.lines ?? [];
-    for (const item of items) {
-      const id = item.id?.trim();
-      if (id) deliveredCardIds.add(id);
-    }
+  for (const order of delivered) {
+    for (const id of order.cardIds) deliveredCardIds.add(id);
   }
   return { signedIn: true, hasDelivered: delivered.length > 0, deliveredCardIds };
 }

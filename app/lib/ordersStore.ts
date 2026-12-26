@@ -1054,6 +1054,58 @@ async function catalogImageByCardId(): Promise<
 }
 
 /**
+ * Заказы покупателя для проверки, можно ли оставить отзыв.
+ * Без нумерации заказов и без обложек каталога: форме отзыва нужны только статус и карточки.
+ */
+export async function listOrdersForReviewEligibility(
+  userId: number,
+): Promise<Array<{ status: OrderStatus; cardIds: string[] }>> {
+  if (!Number.isFinite(userId) || userId <= 0) return [];
+  const uid = Math.floor(userId);
+  const ids = new Set<string>();
+  const indexed = await readUserOrderIdsFromRedis(uid);
+  if (indexed && indexed.length > 0) {
+    for (const id of indexed) ids.add(id);
+  } else {
+    for (const id of await redisScanOrderIdsForUser(uid)) ids.add(id);
+  }
+
+  try {
+    const files = await fs.readdir(ORDERS_DIR);
+    for (const file of files) {
+      if (!file.toLowerCase().endsWith(".json")) continue;
+      ids.add(file.replace(/\.json$/i, ""));
+    }
+  } catch {
+    /* локальных файлов может не быть */
+  }
+
+  try {
+    const raw = JSON.parse(await fs.readFile(BOT_ORDERS_PATH, "utf-8")) as unknown;
+    if (raw && typeof raw === "object" && !Array.isArray(raw)) {
+      for (const [id, value] of Object.entries(raw as Record<string, unknown>)) {
+        const record = fileToOrderRecord(value);
+        if (record?.user_id === uid) ids.add(id);
+      }
+    }
+  } catch {
+    /* файла заказов бота может не быть */
+  }
+
+  const out: Array<{ status: OrderStatus; cardIds: string[] }> = [];
+  for (const id of ids) {
+    if (!id || id.length > 200 || /[/\\]/.test(id) || id.includes("..")) continue;
+    const record = await getOrder(id);
+    if (!record || record.user_id !== uid) continue;
+    const cardIds = (record.items ?? [])
+      .map((item) => item.id?.trim() ?? "")
+      .filter(Boolean);
+    out.push({ status: record.status, cardIds });
+  }
+  return out;
+}
+
+/**
  * Заказы с диска, у которых user_id совпадает (новые — по mtime).
  */
 export async function listOrdersForUser(

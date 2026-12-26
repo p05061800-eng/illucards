@@ -21,6 +21,47 @@ export function isReviewImageFile(file: File): boolean {
   return /\.(jpe?g|png|webp|gif|heic|heif|avif|tiff?)$/i.test(file.name);
 }
 
+function fileExt(file: File, fallback: string): string {
+  const fromName = file.name.trim().toLowerCase().split(".").pop() ?? "";
+  if (/^[a-z0-9]{2,5}$/.test(fromName)) return fromName;
+  return fallback;
+}
+
+function videoContentType(file: File): string {
+  const ext = fileExt(file, "mp4");
+  if (ext === "mov") return "video/quicktime";
+  if (ext === "webm") return "video/webm";
+  if (ext === "m4v") return "video/x-m4v";
+  return "video/mp4";
+}
+
+/**
+ * Safari не отправляет файл с кириллицей в имени и иногда шлёт пустое тело
+ * для файла с диска. Копия в памяти с латинским именем обходит оба сбоя.
+ */
+async function memoryUploadFile(file: File, name: string, type: string): Promise<File> {
+  const bytes = await file.arrayBuffer();
+  return new File([bytes], name, { type: type || file.type || "application/octet-stream" });
+}
+
+export function reviewUploadErrorMessage(error: unknown): string {
+  const message = error instanceof Error ? error.message : "";
+  if (/did not match the expected pattern/i.test(message)) {
+    return "Не удалось отправить файл. Попробуйте ещё раз.";
+  }
+  return message.trim() || "Не удалось отправить отзыв.";
+}
+
+async function readJsonResponse(res: Response): Promise<{ url?: string; error?: string }> {
+  const text = await res.text();
+  if (!text.trim()) return {};
+  try {
+    return JSON.parse(text) as { url?: string; error?: string };
+  } catch {
+    return {};
+  }
+}
+
 /** Сжимает фото для отправки, исходный размер файла при этом не важен. */
 export async function prepareReviewPhoto(file: File): Promise<File> {
   if (!isReviewImageFile(file)) {
@@ -37,18 +78,17 @@ export async function prepareReviewPhoto(file: File): Promise<File> {
     const ctx = canvas.getContext("2d");
     if (!ctx) {
       bitmap.close();
-      return file;
+      return memoryUploadFile(file, "photo.jpg", "image/jpeg");
     }
     ctx.drawImage(bitmap, 0, 0, width, height);
     bitmap.close();
     const blob = await new Promise<Blob | null>((resolve) => {
       canvas.toBlob(resolve, "image/jpeg", 0.86);
     });
-    if (!blob || blob.size < 1) return file;
-    const base = file.name.replace(/\.[^.]+$/, "") || "photo";
-    return new File([blob], `${base}.jpg`, { type: "image/jpeg" });
+    if (!blob || blob.size < 1) return memoryUploadFile(file, "photo.jpg", file.type || "image/jpeg");
+    return new File([blob], "photo.jpg", { type: "image/jpeg" });
   } catch {
-    return file;
+    return memoryUploadFile(file, `photo.${fileExt(file, "jpg")}`, file.type || "image/jpeg");
   }
 }
 
@@ -63,12 +103,14 @@ async function uploadViaBlob(file: File, kind: "image" | "video"): Promise<strin
             ? "webm"
             : "mp4"
         : "jpg";
-    const blob = await upload(`reviews/${kind}.${ext}`, file, {
+    const contentType = kind === "video" ? videoContentType(file) : file.type || "image/jpeg";
+    const ready = await memoryUploadFile(file, `${kind}.${ext}`, contentType);
+    const blob = await upload(`reviews/${kind}.${ext}`, ready, {
       access: "public",
       handleUploadUrl: "/api/review-upload",
       clientPayload: JSON.stringify({ kind }),
-      contentType: file.type || (kind === "video" ? "video/mp4" : "image/jpeg"),
-      multipart: file.size > 4 * 1024 * 1024,
+      contentType,
+      multipart: ready.size > 4 * 1024 * 1024,
     });
     return blob.url || null;
   } catch {
@@ -85,8 +127,15 @@ async function uploadViaRoute(
   fd.set("file", file);
   if (purpose) fd.set("purpose", purpose);
   const res = await fetch(endpoint, { method: "POST", body: fd, credentials: "include" });
-  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
-  if (!res.ok || !data.url) throw new Error(data.error ?? "Не удалось загрузить файл");
+  const data = await readJsonResponse(res);
+  if (!res.ok || !data.url) {
+    throw new Error(
+      data.error ??
+        (res.status === 413
+          ? "Файл слишком большой. Попробуйте видео покороче."
+          : "Не удалось загрузить файл"),
+    );
+  }
   return data.url;
 }
 
@@ -97,11 +146,7 @@ export async function uploadReviewPhoto(file: File): Promise<string> {
   } catch (routeError) {
     const blobUrl = await uploadViaBlob(prepared, "image");
     if (blobUrl) return blobUrl;
-    if (prepared !== file) {
-      const originalBlob = await uploadViaBlob(file, "image");
-      if (originalBlob) return originalBlob;
-    }
-    throw routeError instanceof Error ? routeError : new Error("Не удалось загрузить фото");
+    throw new Error(reviewUploadErrorMessage(routeError));
   }
 }
 
@@ -109,7 +154,10 @@ export async function uploadReviewVideo(file: File): Promise<string> {
   if (!isReviewVideoFile(file)) {
     throw new Error("Можно прикрепить видео MP4.");
   }
-  const blobUrl = await uploadViaBlob(file, "video");
+  const contentType = videoContentType(file);
+  const ext = contentType === "video/quicktime" ? "mov" : contentType === "video/webm" ? "webm" : "mp4";
+  const ready = await memoryUploadFile(file, `video.${ext}`, contentType);
+  const blobUrl = await uploadViaBlob(ready, "video");
   if (blobUrl) return blobUrl;
-  return uploadViaRoute(file, "/api/upload-video");
+  return uploadViaRoute(ready, "/api/upload-video");
 }

@@ -1,9 +1,11 @@
 import { randomUUID } from "crypto";
 import { promises as fs } from "fs";
 import path from "path";
+import { redisGetText, redisRestCredentials, redisSetTextResult } from "@/app/lib/redisRest";
 import { isSafeImageUrl, isSafeVercelBlobUrl } from "@/app/lib/serverImage";
 
 const FILE = path.join(process.cwd(), "data", "user-reviews.json");
+const REDIS_KEY = "illucards:user-reviews";
 
 export type UserReviewEntry = {
   id: string;
@@ -48,9 +50,8 @@ function isValidEntry(x: unknown): x is UserReviewEntry {
   return true;
 }
 
-export async function readUserReviews(): Promise<UserReviewEntry[]> {
+function parseReviews(raw: string): UserReviewEntry[] {
   try {
-    const raw = await fs.readFile(FILE, "utf-8");
     const p = JSON.parse(raw) as unknown;
     if (!Array.isArray(p)) return [];
     return p.filter(isValidEntry);
@@ -59,9 +60,35 @@ export async function readUserReviews(): Promise<UserReviewEntry[]> {
   }
 }
 
+async function readFileReviews(): Promise<UserReviewEntry[]> {
+  try {
+    return parseReviews(await fs.readFile(FILE, "utf-8"));
+  } catch {
+    return [];
+  }
+}
+
+export async function readUserReviews(): Promise<UserReviewEntry[]> {
+  const fromRedis = await redisGetText(REDIS_KEY);
+  if (fromRedis) return parseReviews(fromRedis);
+  return readFileReviews();
+}
+
 export async function writeUserReviews(entries: UserReviewEntry[]): Promise<void> {
-  await fs.mkdir(path.dirname(FILE), { recursive: true });
-  await fs.writeFile(FILE, JSON.stringify(entries, null, 2), "utf-8");
+  const text = JSON.stringify(entries, null, 2);
+  const cred = redisRestCredentials();
+  if (cred) {
+    const redis = await redisSetTextResult(REDIS_KEY, text);
+    if (!redis.ok) {
+      throw new Error(redis.error || "Не удалось сохранить отзыв.");
+    }
+  }
+  try {
+    await fs.mkdir(path.dirname(FILE), { recursive: true });
+    await fs.writeFile(FILE, text, "utf-8");
+  } catch (error) {
+    if (!cred) throw error;
+  }
 }
 
 export function isAllowedReviewImageUrl(s: string): boolean {

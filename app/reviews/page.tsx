@@ -15,10 +15,10 @@ export const metadata: Metadata = {
 const MIN_TEXT = 5;
 
 export default async function ReviewsRoute() {
-  const [raw, cards] = await Promise.all([
-    readUserReviews().catch(() => []),
-    loadCatalogCards().catch(() => []),
-  ]);
+  const raw = await readUserReviews().catch(() => []);
+  const cards = raw.some((r) => r.cardId)
+    ? await loadCatalogCards().catch(() => [])
+    : [];
   const byId = new Map(cards.map((c) => [c.id, c]));
   const reviews: SiteReview[] = raw
     .filter((r) => r.text.trim().length >= MIN_TEXT)

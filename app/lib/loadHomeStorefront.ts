@@ -17,8 +17,7 @@ import {
 import { loadCatalogCards } from "@/app/lib/loadCatalogCards";
 import { loadCategoryTiles } from "@/app/lib/loadCategoryTiles";
 import {
-  buildNoveltiesCarouselCards,
-  sortNoveltiesForHeroCarousel,
+  buildHomeNoveltyCards,
 } from "@/app/lib/noveltiesHeroCarousel";
 import { readUserReviews } from "@/app/lib/userReviews";
 
@@ -56,7 +55,6 @@ export type HomeStorefrontData = {
   } | null;
 };
 
-const NOVELTIES_LIMIT = 18;
 const REVIEWS_LIMIT = 6;
 /** Тестовые записи вида «кпекн» не выводим на главной. */
 const REVIEW_MIN_TEXT = 20;
@@ -94,13 +92,9 @@ export async function loadHomeStorefront(): Promise<HomeStorefrontData> {
     }
   }
 
-  const tagged = buildNoveltiesCarouselCards(shopCards);
-  const novelties = (
-    tagged.length > 0 ? tagged : sortNoveltiesForHeroCarousel(shopCards, shopCards)
-  )
-    .filter((c) => !cardHasRarityTag(c, "adult"))
-    .slice(0, NOVELTIES_LIMIT)
-    .map(toStorefrontCard);
+  const novelties = buildHomeNoveltyCards(
+    shopCards.filter((c) => !cardHasRarityTag(c, "adult")),
+  ).map(toStorefrontCard);
 
   const cardById = new Map(cards.map((c) => [c.id, c]));
   const reviews: HomeReview[] = [...reviewsRaw]

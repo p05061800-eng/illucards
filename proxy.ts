@@ -105,7 +105,8 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     "/",
-    "/api/:path*",
+    // Загрузки отзывов идут мимо proxy: иначе тело больше 10 МБ обрезается.
+    "/api/((?!upload$|upload-video$|review-upload$).*)",
     "/login",
     "/admin",
     "/admin/:path*",

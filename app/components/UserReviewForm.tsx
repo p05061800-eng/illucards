@@ -4,43 +4,22 @@ import { Star } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { PrivacyConsentCheckbox } from "@/app/components/PrivacyConsentCheckbox";
+import {
+  isReviewImageFile,
+  isReviewVideoFile,
+  uploadReviewPhoto,
+  uploadReviewVideo,
+} from "@/app/lib/reviewMediaUpload";
 
 const MAX_IMAGES = 8;
 const MAX_VIDEOS = 5;
 
-async function uploadImage(file: File): Promise<string> {
-  const fd = new FormData();
-  fd.set("file", file);
-  const res = await fetch("/api/upload", { method: "POST", body: fd });
-  const data = (await res.json()) as { url?: string; error?: string };
-  if (!res.ok) throw new Error(data.error ?? "Не удалось загрузить фото");
-  if (!data.url) throw new Error("Нет URL");
-  return data.url;
-}
-
-async function uploadReviewVideo(
-  file: File,
-  cardCategory: string
-): Promise<string> {
-  const fd = new FormData();
-  fd.set("file", file);
-  if (cardCategory.trim()) fd.set("cardCategory", cardCategory.trim());
-  const res = await fetch("/api/upload-video", { method: "POST", body: fd });
-  const data = (await res.json()) as { url?: string; error?: string };
-  if (!res.ok) throw new Error(data.error ?? "Не удалось загрузить видео");
-  if (!data.url) throw new Error("Нет URL");
-  return data.url;
-}
-
 export function UserReviewForm({
   cardId,
-  cardCategory = "",
   onSubmitted,
   embedded = false,
 }: {
   cardId: string;
-  /** Для TMNT-транскода на сервере при загрузке видео. */
-  cardCategory?: string;
   onSubmitted?: () => void;
   /** Без внешней рамки и заголовка — внутри общего блока отзывов */
   embedded?: boolean;
@@ -76,7 +55,7 @@ export function UserReviewForm({
   }, [cardId]);
 
   const onPickImages = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
+    const files = Array.from(e.target.files ?? []).filter(isReviewImageFile);
     setImageFiles((prev) => {
       const next = [...prev, ...files].slice(0, MAX_IMAGES);
       return next;
@@ -85,7 +64,7 @@ export function UserReviewForm({
   }, []);
 
   const onPickVideos = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []);
+    const files = Array.from(e.target.files ?? []).filter(isReviewVideoFile);
     setVideoFiles((prev) => {
       const next = [...prev, ...files].slice(0, MAX_VIDEOS);
       return next;
@@ -117,11 +96,11 @@ export function UserReviewForm({
     try {
       const imageUrls: string[] = [];
       for (const f of imageFiles) {
-        imageUrls.push(await uploadImage(f));
+        imageUrls.push(await uploadReviewPhoto(f));
       }
       const videoUrls: string[] = [];
       for (const f of videoFiles) {
-        videoUrls.push(await uploadReviewVideo(f, cardCategory));
+        videoUrls.push(await uploadReviewVideo(f));
       }
       const res = await fetch("/api/user-reviews", {
         method: "POST",
@@ -160,7 +139,6 @@ export function UserReviewForm({
     imageFiles,
     videoFiles,
     cardId,
-    cardCategory,
     onSubmitted,
     privacyOk,
   ]);
@@ -209,8 +187,7 @@ export function UserReviewForm({
         <>
           <h3 className="mb-3 text-base font-semibold text-white">Оставить отзыв</h3>
           <p className="mb-4 text-sm text-zinc-500">
-            Фото и видео по желанию: до {MAX_IMAGES} фото и до {MAX_VIDEOS} роликов
-            (MP4, WebM, MOV).
+            Фото и видео по желанию: до {MAX_IMAGES} фото любого размера и до {MAX_VIDEOS} видео MP4.
           </p>
         </>
       )}
@@ -286,7 +263,7 @@ export function UserReviewForm({
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-300 transition hover:border-white/20">
           <input
             type="file"
-            accept="video/mp4,video/webm,video/quicktime,.mp4,.webm,.mov"
+            accept="video/mp4,.mp4"
             multiple
             disabled={busy || videoFiles.length >= MAX_VIDEOS}
             className="sr-only"

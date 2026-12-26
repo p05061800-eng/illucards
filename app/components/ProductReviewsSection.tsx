@@ -277,7 +277,6 @@ type Props = {
 
 export function ProductReviewsSection({
   cardId,
-  cardCategory = "",
   mergedAvg,
   mergedTotalCount,
   adminReviews,
@@ -456,7 +455,6 @@ export function ProductReviewsSection({
         </p>
         <UserReviewForm
           cardId={cardId}
-          cardCategory={cardCategory}
           embedded
           onSubmitted={onUserReviewsRefresh}
         />

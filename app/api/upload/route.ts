@@ -40,12 +40,6 @@ export async function POST(req: NextRequest) {
     if (!isUploadBlob(file) || file.size < 1) {
       return NextResponse.json({ error: "no file" }, { status: 400 });
     }
-    if (file.size > MAX_IMAGE_BYTES) {
-      return NextResponse.json(
-        { error: "Файл слишком большой (макс. 16 МБ)." },
-        { status: 400 },
-      );
-    }
 
     const purposeRaw = data.get("purpose");
     const purpose =
@@ -53,6 +47,14 @@ export async function POST(req: NextRequest) {
     const useLogoPipeline = purpose === "logo" || purpose === "category";
     const usePromoPipeline = purpose === "promo";
     const useCustomerPhotoPipeline = purpose === "customer-photo";
+    const useReviewPhotoPipeline = purpose === "review";
+
+    if (!useReviewPhotoPipeline && file.size > MAX_IMAGE_BYTES) {
+      return NextResponse.json(
+        { error: "Файл слишком большой (макс. 16 МБ)." },
+        { status: 400 },
+      );
+    }
 
     if (useLogoPipeline || usePromoPipeline) {
       const denied = rejectUnlessAdmin(req);
@@ -68,7 +70,7 @@ export async function POST(req: NextRequest) {
 
     let processed: Buffer;
     try {
-      processed = useCustomerPhotoPipeline
+      processed = useCustomerPhotoPipeline || useReviewPhotoPipeline
         ? await imageBufferCustomerPhotoWebp(buffer)
         : usePromoPipeline
         ? await imageBufferPromoBannerWebp(buffer)

@@ -10,6 +10,11 @@ import {
 /** Если свежих меток нет, в герое остаются недавние новинки, не «на заказ». */
 const HERO_FALLBACK_MAX_AGE_MS = 1000 * 60 * 60 * 24 * 90;
 
+/** Новые карточки крутятся в «Новинках» 10 дней. */
+export const HOME_NOVELTY_WINDOW_MS = 1000 * 60 * 60 * 24 * 10;
+/** После 10 дней в ленте остаются только столько последних добавленных карточек. */
+export const HOME_NOVELTY_KEEP = 15;
+
 export type NoveltiesCarouselOrder = {
   /** Явный порядок id в карусели; если пусто — все из пула по умолчанию. */
   cardIds?: string[];
@@ -21,6 +26,34 @@ function noveltySortKey(card: StoredCard): number {
     inferNoveltySinceMsFromUploadPath(card.frontImage) ??
     0
   );
+}
+
+function sortByAddedDesc(cards: StoredCard[], orderSource: StoredCard[]): StoredCard[] {
+  const idx = new Map(orderSource.map((c, i) => [c.id, i]));
+  return [...cards].sort((a, b) => {
+    const tb = noveltySortKey(b);
+    const ta = noveltySortKey(a);
+    if (tb !== ta) return tb - ta;
+    return (idx.get(b.id) ?? 0) - (idx.get(a.id) ?? 0);
+  });
+}
+
+/**
+ * Лента «Новинки» на главной:
+ * карточка, добавленная за последние 10 дней, всегда в ленте;
+ * если таких меньше 15, лента добирается до 15 последних добавленных.
+ */
+export function buildHomeNoveltyCards(
+  cards: StoredCard[],
+  now = Date.now(),
+): StoredCard[] {
+  const ranked = sortByAddedDesc(cards, cards);
+  const fresh = ranked.filter((card) => {
+    const since = noveltySortKey(card);
+    return since > 0 && now - since <= HOME_NOVELTY_WINDOW_MS;
+  });
+  if (fresh.length >= HOME_NOVELTY_KEEP) return fresh;
+  return ranked.slice(0, HOME_NOVELTY_KEEP);
 }
 
 export function isHeroNoveltyCard(card: StoredCard): boolean {

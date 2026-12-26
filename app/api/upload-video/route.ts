@@ -15,7 +15,8 @@ const MIME_TO_EXT = new Map<string, string>([
   ["video/3gpp2", ".mp4"],
 ]);
 
-const MAX_BYTES = 120 * 1024 * 1024;
+/** Запасной путь, если прямая загрузка в хранилище недоступна. */
+const MAX_BYTES = 1024 * 1024 * 1024;
 
 function normalizeMime(type: string): string {
   return type.split(";")[0]?.trim().toLowerCase() ?? "";
@@ -49,7 +50,7 @@ export async function POST(req: Request) {
 
   if (file.size > MAX_BYTES) {
     return NextResponse.json(
-      { error: "Файл слишком большой (макс. 120 МБ)." },
+      { error: "Не удалось загрузить видео. Попробуйте файл MP4." },
       { status: 400 }
     );
   }

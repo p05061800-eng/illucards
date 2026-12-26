@@ -3,6 +3,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { PrivacyConsentCheckbox } from "@/app/components/PrivacyConsentCheckbox";
+import {
+  isReviewImageFile,
+  isReviewVideoFile,
+  uploadReviewPhoto,
+  uploadReviewVideo,
+} from "@/app/lib/reviewMediaUpload";
 import "./reviews.css";
 
 export type SiteReview = {
@@ -19,7 +25,6 @@ export type SiteReview = {
 };
 
 const MAX_IMAGES = 4;
-const MAX_VIDEO_BYTES = 30 * 1024 * 1024;
 
 function Stars({ value, size = "sm" }: { value: number; size?: "sm" | "lg" }) {
   const full = Math.round(value);
@@ -47,15 +52,6 @@ function reviewsWord(n: number): string {
   if (k === 1) return "отзыв";
   if (k >= 2 && k <= 4) return "отзыва";
   return "отзывов";
-}
-
-async function uploadFile(file: File, endpoint: "/api/upload" | "/api/upload-video"): Promise<string> {
-  const fd = new FormData();
-  fd.set("file", file);
-  const res = await fetch(endpoint, { method: "POST", body: fd });
-  const data = (await res.json()) as { url?: string; error?: string };
-  if (!res.ok || !data.url) throw new Error(data.error ?? "Не удалось загрузить файл");
-  return data.url;
 }
 
 function ReviewGate({ onPosted }: { onPosted: (r: SiteReview) => void }) {
@@ -113,12 +109,9 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
   const onPick = useCallback((e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? []);
     e.target.value = "";
-    const vids = files.filter((f) => f.type.startsWith("video/"));
-    const imgs = files.filter((f) => f.type.startsWith("image/"));
-    if (vids[0]) {
-      if (vids[0].size > MAX_VIDEO_BYTES) setError("Видео больше 30 МБ.");
-      else setVideo(vids[0]);
-    }
+    const vids = files.filter(isReviewVideoFile);
+    const imgs = files.filter(isReviewImageFile);
+    if (vids[0]) setVideo(vids[0]);
     if (imgs.length) setImages((prev) => [...prev, ...imgs].slice(0, MAX_IMAGES));
   }, []);
 
@@ -132,8 +125,8 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
     setBusy(true);
     try {
       const imageUrls: string[] = [];
-      for (const f of images) imageUrls.push(await uploadFile(f, "/api/upload"));
-      const videoUrls = video ? [await uploadFile(video, "/api/upload-video")] : [];
+      for (const f of images) imageUrls.push(await uploadReviewPhoto(f));
+      const videoUrls = video ? [await uploadReviewVideo(video)] : [];
       const res = await fetch("/api/user-reviews", {
         method: "POST",
         credentials: "include",
@@ -245,7 +238,7 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
         <input
           ref={fileRef}
           type="file"
-          accept="image/*,video/mp4,video/webm,video/quicktime"
+          accept="image/*,video/mp4,.mp4"
           multiple
           hidden
           onChange={onPick}
@@ -270,7 +263,7 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
             ) : null}
           </ul>
         ) : null}
-        <p className="ic-rv-hint">До {MAX_IMAGES} фото и одно видео до 30 МБ.</p>
+        <p className="ic-rv-hint">Можно прикрепить до {MAX_IMAGES} фото любого размера и видео MP4.</p>
       </div>
 
       <PrivacyConsentCheckbox id="site-review-privacy" checked={privacyOk} onChange={setPrivacyOk} disabled={busy} />

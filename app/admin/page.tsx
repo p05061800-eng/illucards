@@ -43,7 +43,7 @@ export default async function AdminPage() {
                 </span>
               </h1>
               <p className="mt-2 text-zinc-400">
-                Каталог, категории, популярные коллекции, заказы и заявки.
+                Каталог, категории, популярные коллекции, заказы и отзывы.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">

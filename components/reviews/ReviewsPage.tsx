@@ -326,73 +326,79 @@ export function ReviewsPage({ initial }: { initial: SiteReview[] }) {
           ) : null}
         </header>
 
-        <ReviewGate onPosted={onPosted} />
+        <div className="ic-rv-cols">
+          <div className="ic-rv-side">
+            <ReviewGate onPosted={onPosted} />
+          </div>
 
-        {reviews.length === 0 ? (
-          <p className="ic-rv-empty">Отзывов пока нет — станьте первым.</p>
-        ) : (
-          <ul className="ic-rv-list">
-            {reviews.map((r) => (
-              <li key={r.id} className="ic-rv-panel ic-rv-item">
-                <div className="ic-rv-item__head">
-                  <b className="ic-rv-item__name">{displayAuthor(r.author)}</b>
-                  <Stars value={r.rating} />
-                  <time className="ic-rv-item__date" dateTime={r.date}>
-                    {formatDate(r.date)}
-                  </time>
-                  {r.mine ? (
-                    <button
-                      type="button"
-                      className="ic-rv-item__delete"
-                      onClick={() => {
-                        if (!window.confirm("Удалить ваш отзыв?")) return;
-                        void fetch(`/api/user-reviews?id=${encodeURIComponent(r.id)}`, {
-                          method: "DELETE",
-                          credentials: "include",
-                        })
-                          .then(async (res) => {
-                            const data = (await res.json().catch(() => ({}))) as { error?: string };
-                            if (!res.ok) throw new Error(data.error ?? "Не удалось удалить отзыв.");
-                            onDeleted(r.id);
-                          })
-                          .catch((e: unknown) => {
-                            window.alert(e instanceof Error ? e.message : "Не удалось удалить отзыв.");
-                          });
-                      }}
-                    >
-                      Удалить
-                    </button>
-                  ) : null}
-                </div>
-                {r.cardTitle && r.cardHref ? (
-                  <Link href={r.cardHref} className="ic-rv-item__card">
-                    {r.cardTitle}
-                  </Link>
-                ) : null}
-                {r.text ? <p className="ic-rv-item__text">{r.text}</p> : null}
-                {r.images.length || r.videos.length ? (
-                  <div className="ic-rv-media">
-                    {r.images.map((src) => (
-                      <a key={src} href={src} target="_blank" rel="noreferrer" className="ic-rv-media__img">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img src={src} alt="" loading="lazy" />
-                      </a>
-                    ))}
-                    {r.videos.map((src) => (
-                      <video key={src} src={src} controls playsInline preload="metadata" className="ic-rv-media__video" />
-                    ))}
-                  </div>
-                ) : null}
-                {r.reply ? (
-                  <div className="ic-rv-reply">
-                    <span className="ic-rv-reply__who">Ответ IlluCards</span>
-                    <p>{r.reply}</p>
-                  </div>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
+          <section className="ic-rv-feed" aria-label="Все отзывы">
+            {reviews.length === 0 ? (
+              <p className="ic-rv-empty">Отзывов пока нет — станьте первым.</p>
+            ) : (
+              <ul className="ic-rv-list">
+                {reviews.map((r) => (
+                  <li key={r.id} className="ic-rv-panel ic-rv-item">
+                    <div className="ic-rv-item__head">
+                      <b className="ic-rv-item__name">{displayAuthor(r.author)}</b>
+                      <Stars value={r.rating} />
+                      <time className="ic-rv-item__date" dateTime={r.date}>
+                        {formatDate(r.date)}
+                      </time>
+                      {r.mine ? (
+                        <button
+                          type="button"
+                          className="ic-rv-item__delete"
+                          onClick={() => {
+                            if (!window.confirm("Удалить ваш отзыв?")) return;
+                            void fetch(`/api/user-reviews?id=${encodeURIComponent(r.id)}`, {
+                              method: "DELETE",
+                              credentials: "include",
+                            })
+                              .then(async (res) => {
+                                const data = (await res.json().catch(() => ({}))) as { error?: string };
+                                if (!res.ok) throw new Error(data.error ?? "Не удалось удалить отзыв.");
+                                onDeleted(r.id);
+                              })
+                              .catch((e: unknown) => {
+                                window.alert(e instanceof Error ? e.message : "Не удалось удалить отзыв.");
+                              });
+                          }}
+                        >
+                          Удалить отзыв
+                        </button>
+                      ) : null}
+                    </div>
+                    {r.cardTitle && r.cardHref ? (
+                      <Link href={r.cardHref} className="ic-rv-item__card">
+                        {r.cardTitle}
+                      </Link>
+                    ) : null}
+                    {r.text ? <p className="ic-rv-item__text">{r.text}</p> : null}
+                    {r.images.length || r.videos.length ? (
+                      <div className="ic-rv-media">
+                        {r.images.map((src) => (
+                          <a key={src} href={src} target="_blank" rel="noreferrer" className="ic-rv-media__img">
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={src} alt="" loading="lazy" />
+                          </a>
+                        ))}
+                        {r.videos.map((src) => (
+                          <video key={src} src={src} controls playsInline preload="metadata" className="ic-rv-media__video" />
+                        ))}
+                      </div>
+                    ) : null}
+                    {r.reply ? (
+                      <div className="ic-rv-reply">
+                        <span className="ic-rv-reply__who">Ответ IlluCards</span>
+                        <p>{r.reply}</p>
+                      </div>
+                    ) : null}
+                  </li>
+                ))}
+              </ul>
+            )}
+          </section>
+        </div>
       </div>
     </main>
   );

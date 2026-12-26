@@ -158,3 +158,14 @@ export async function deleteUserReview(id: string, userId: number): Promise<"del
   await writeUserReviews(all.filter((row) => row.id !== reviewId));
   return "deleted";
 }
+
+/** Удаление любого отзыва из админки. */
+export async function deleteUserReviewById(id: string): Promise<boolean> {
+  const reviewId = id.trim();
+  if (!reviewId) return false;
+  const all = await readUserReviews();
+  const next = all.filter((row) => row.id !== reviewId);
+  if (next.length === all.length) return false;
+  await writeUserReviews(next);
+  return true;
+}

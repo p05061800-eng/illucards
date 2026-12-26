@@ -8,6 +8,7 @@ import { AdminCardsTable } from "./AdminCardsTable";
 import { AdminCategoriesEditor } from "./AdminCategoriesEditor";
 import { AdminCollectionTilesEditor } from "./AdminCollectionTilesEditor";
 import { AdminOrdersPanel } from "./AdminOrdersPanel";
+import { AdminReviewsPanel } from "./AdminReviewsPanel";
 import type { AdminOrderRow } from "@/app/lib/ordersStore";
 import { adminFetch } from "../lib/adminFetch";
 
@@ -20,17 +21,6 @@ const TABS = [
 ] as const;
 
 type TabId = (typeof TABS)[number]["id"];
-
-function SectionPlaceholder({ title }: { title: string }) {
-  return (
-    <div className="rounded-2xl border border-white/10 bg-black/40 px-6 py-16 text-center backdrop-blur-sm">
-      <p className="font-medium text-zinc-400">{title}</p>
-      <p className="mt-2 text-sm text-zinc-600">
-        Раздел скоро будет доступен.
-      </p>
-    </div>
-  );
-}
 
 type AdminTabsProps = {
   initialCards: StoredCard[];
@@ -150,7 +140,7 @@ export function AdminTabs({ initialCards, initialOrders }: AdminTabsProps) {
         </div>
       ) : null}
       {active === "orders" ? <AdminOrdersPanel initialOrders={initialOrders} /> : null}
-      {active === "reviews" ? <SectionPlaceholder title="Отзывы" /> : null}
+      {active === "reviews" ? <AdminReviewsPanel /> : null}
     </>
   );
 }

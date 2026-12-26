@@ -6,7 +6,7 @@ import { CardFlip } from "./CardFlip";
 import type { FlipCardHandle, FlipSide } from "./FlipCard";
 import { FlipLightbox } from "./FlipLightbox";
 
-/** Карточка на странице товара: при открытии покачивается, кнопки задника и полного экрана. */
+/** Карточка на странице товара: сначала сама показывает эффект, потом её крутит человек. */
 export function ProductFlipStage({ card }: { card: StoredCard }) {
   const flipRef = useRef<FlipCardHandle>(null);
   const [side, setSide] = useState<FlipSide>("front");
@@ -23,7 +23,8 @@ export function ProductFlipStage({ card }: { card: StoredCard }) {
         mode="grid"
         priority
         cartFlySource
-        sweepOnMount={500}
+        sweepOnMount={280}
+        sweepDurationMs={2400}
         onSideChange={setSide}
         className="ic-flip-stage__card"
       />

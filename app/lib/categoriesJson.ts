@@ -27,6 +27,8 @@ export type CategoryTile = {
   plateImageFocus?: ImageFocus;
   /** Наклейка на бустере (вертикальный постер); если пусто — плашка. */
   packImage?: string;
+  /** Картинка плитки «Популярные коллекции» на главной; если пусто — наклейка бустера. */
+  tileImage?: string;
   /** Названия подколлекций TMNT (только для категории TMNT). */
   tmntSubcollections?: TmntSubcollectionTile[];
   /**
@@ -71,6 +73,9 @@ export function parseCategoriesJson(raw: unknown): CategoryTile[] {
     }
     if (typeof o.packImage === "string" && o.packImage.trim()) {
       tile.packImage = publicCdnUploadUrl(o.packImage.trim());
+    }
+    if (typeof o.tileImage === "string" && o.tileImage.trim()) {
+      tile.tileImage = publicCdnUploadUrl(o.tileImage.trim());
     }
     if (typeof o.mobileImage === "string" && o.mobileImage.trim()) {
       tile.mobileImage = publicCdnUploadUrl(o.mobileImage.trim());
@@ -145,6 +150,7 @@ export function mergeCategoryTiles(
       image: pickImage(tile.image, prev.image),
       plateImage: pickImage(tile.plateImage, prev.plateImage) || undefined,
       packImage: pickImage(tile.packImage, prev.packImage) || undefined,
+      tileImage: pickImage(tile.tileImage, prev.tileImage) || undefined,
       mobileImage: pickImage(tile.mobileImage, prev.mobileImage) || undefined,
       backdropImage: pickImage(tile.backdropImage, prev.backdropImage) || undefined,
       imageFocus: tile.imageFocus ?? prev.imageFocus,

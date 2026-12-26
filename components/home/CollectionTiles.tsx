@@ -7,7 +7,7 @@ import { cardsCountLabel } from "@/app/lib/cardsWord";
 import type { HomeCollection } from "@/app/lib/loadHomeStorefront";
 import { ChevronIcon } from "@/components/site/icons";
 
-/** Плитки коллекций с постером коллекции; на телефоне листаются пальцем, на сайте — стрелками. */
+/** Плитки коллекций с картинкой из админки; на телефоне листаются пальцем, на сайте — стрелками. */
 export function CollectionTiles({ collections }: { collections: HomeCollection[] }) {
   const rowRef = useRef<HTMLUListElement>(null);
 
@@ -23,15 +23,15 @@ export function CollectionTiles({ collections }: { collections: HomeCollection[]
         {collections.map((c) => (
           <li key={c.name} className="hs-ctiles__item">
             <Link href={c.href} className="hs-ctile">
-              {c.packFit === "contain" ? (
+              {c.tileFit === "contain" ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={c.packArt} alt="" className="hs-ctile__blur" loading="lazy" aria-hidden />
+                <img src={c.tileArt} alt="" className="hs-ctile__blur" loading="lazy" aria-hidden />
               ) : null}
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
-                src={c.packArt}
+                src={c.tileArt}
                 alt=""
-                className={c.packFit === "contain" ? "hs-ctile__art is-contain" : "hs-ctile__art"}
+                className={c.tileFit === "contain" ? "hs-ctile__art is-contain" : "hs-ctile__art"}
                 loading="lazy"
               />
               <span className="hs-ctile__count">{cardsCountLabel(c.count)}</span>

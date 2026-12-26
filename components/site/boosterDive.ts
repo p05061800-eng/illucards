@@ -108,6 +108,13 @@ async function run(pack: HTMLElement, accent: string, href: string, navigate: ()
       width: `${r.width}px`,
       height: `${r.height}px`,
     });
+    const sourceTop = pack.querySelector<HTMLElement>(".hs-pack__top");
+    const topFrom = sourceTop ? getComputedStyle(sourceTop) : null;
+    const topStart = {
+      transform: topFrom && topFrom.transform !== "none" ? topFrom.transform : "none",
+      opacity: topFrom ? Number(topFrom.opacity) : 1,
+    };
+
     const clone = pack.cloneNode(true) as HTMLElement;
     const mouth = layer("hs-dive__mouth");
     clone.prepend(mouth);
@@ -123,6 +130,9 @@ async function run(pack: HTMLElement, accent: string, href: string, navigate: ()
       await waitForPath(href);
       return;
     }
+    top.style.transition = "none";
+    top.style.transform = topStart.transform;
+    top.style.opacity = String(topStart.opacity);
 
     // Горловина пачки приходит в точку, куда затем летит камера
     const cx = vw / 2;
@@ -142,11 +152,16 @@ async function run(pack: HTMLElement, accent: string, href: string, navigate: ()
     });
     void play(
       top,
-      [
-        { transform: "none", opacity: 1 },
-        { transform: "translate(0, -4%) rotate(-7deg)", opacity: 1, offset: 0.4 },
-        { transform: "translate(-22%, -260%) rotate(-38deg)", opacity: 0 },
-      ],
+      topStart.opacity < 0.2
+        ? [
+            { transform: topStart.transform, opacity: topStart.opacity },
+            { transform: "translate(-22%, -260%) rotate(-38deg)", opacity: 0 },
+          ]
+        : [
+            { transform: topStart.transform, opacity: topStart.opacity },
+            { transform: "translate(0, -4%) rotate(-7deg)", opacity: 1, offset: 0.4 },
+            { transform: "translate(-22%, -260%) rotate(-38deg)", opacity: 0 },
+          ],
       { duration: LIFT_MS, delay: 160, easing: "ease-in", fill },
     );
     void play(

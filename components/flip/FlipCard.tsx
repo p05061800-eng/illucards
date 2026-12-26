@@ -29,7 +29,7 @@ export type FlipSide = "front" | "back";
 export type FlipCardHandle = {
   /** true — на задник, false — на лицо, без аргумента — на 180° дальше. */
   turn: (toBack?: boolean) => void;
-  /** Покачать карточку, чтобы показать оба кадра. */
+  /** Покачать карточку, чтобы самой показать эффект. */
   sweep: (durationMs?: number) => void;
   /** Поставить наклон сразу, без анимации (витрина двигает карточки при прокрутке). */
   pose: (x: number, y?: number) => void;
@@ -57,7 +57,7 @@ type Props = {
   alt: string;
   mode?: FlipMode;
   rest?: number;
-  /** Задержка (мс) перед однократным покачиванием после монтирования. */
+  /** Задержка (мс) перед однократным показом эффекта после монтирования. */
   sweepOnMount?: number | false;
   sweepDurationMs?: number;
   aspectRatio?: string;
@@ -260,10 +260,15 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
       stopAnim();
       el!.classList.add("is-live");
       const t0 = performance.now();
+      const stereo = stereoRef.current;
+      const triple = tripleRef.current;
+      const swingX = stereo ? 1.9 : triple ? 2.7 : 2.2;
+      const swingY = stereo ? 0.85 : 0.28;
       const step = (t: number) => {
         const p = Math.min(1, (t - t0) / duration);
-        const swing = tripleRef.current ? 2.6 : 0.9;
-        pose(rest + Math.sin(p * Math.PI * 2) * swing * (1 - p * 0.3));
+        const wave = Math.sin(p * Math.PI * 2);
+        const fade = 1 - p * 0.18;
+        pose(rest + wave * swingX * fade, wave * swingY * fade);
         if (p < 1) {
           anim = requestAnimationFrame(step);
         } else {

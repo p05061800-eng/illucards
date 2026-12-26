@@ -13,10 +13,11 @@ type Props = {
   countLabel: string;
   packArt: string;
   packFit: "cover" | "contain";
+  packCard?: string;
 };
 
-/** Бустер в каталоге коллекций: по нажатию верх отрывается, и через пачку попадаем в коллекцию. */
-export function BoosterTile({ href, name, countLabel, packArt, packFit }: Props) {
+/** Бустер в каталоге коллекций: на компьютере открывается при наведении и выпускает карточку, в коллекцию — по нажатию. */
+export function BoosterTile({ href, name, countLabel, packArt, packFit, packCard }: Props) {
   const router = useRouter();
   const ref = useRef<HTMLAnchorElement>(null);
 
@@ -39,7 +40,7 @@ export function BoosterTile({ href, name, countLabel, packArt, packFit }: Props)
         router.prefetch(href);
       }}
     >
-      <BoosterPack art={packArt} fit={packFit} />
+      <BoosterPack art={packArt} fit={packFit} card={packCard} />
       <span className="hs-booster__info">
         <b>{name}</b>
         <span>{countLabel}</span>

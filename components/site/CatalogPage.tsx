@@ -9,7 +9,7 @@ import { PencilIcon } from "./icons";
 
 type Props = { title: string };
 
-/** Каталог коллекций: бустеры. Карточки серии открываются внутри выбранной коллекции. */
+/** Каталог коллекций: бустеры. На компьютере при наведении выезжает карточка серии. */
 export async function CatalogPage({ title }: Props) {
   const [cards, tiles, chrome] = await Promise.all([
     loadCatalogCards(),
@@ -36,6 +36,7 @@ export async function CatalogPage({ title }: Props) {
                 countLabel={cardsCountLabel(c.count)}
                 packArt={c.packArt}
                 packFit={c.packFit}
+                packCard={c.packCard || undefined}
               />
             </li>
           ))}

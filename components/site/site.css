@@ -987,6 +987,41 @@
   background-position: 140% 0;
 }
 
+/* Карточка из каталожного бустера: свои пропорции, без рамки и без обрезки. */
+.hs-booster .hs-pack__card {
+  left: 11%;
+  width: 78%;
+  aspect-ratio: 2 / 3;
+  height: auto;
+  object-fit: contain;
+  object-position: center;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+}
+
+/* На компьютере бустер открывается при наведении и выпускает карточку; в коллекцию ведёт только нажатие. */
+@media (hover: hover) and (pointer: fine) {
+  .hs-booster:hover > .hs-pack .hs-pack__top,
+  .hs-booster:focus-visible > .hs-pack .hs-pack__top {
+    transform: translate(-6%, -70%) rotate(-14deg);
+    opacity: 0;
+  }
+
+  .hs-booster:hover > .hs-pack .hs-pack__card,
+  .hs-booster:focus-visible > .hs-pack .hs-pack__card {
+    opacity: 1;
+    transform: translateY(-40%);
+  }
+}
+
+@media (max-width: 860px) and (hover: hover) and (pointer: fine) {
+  .hs-booster:hover > .hs-pack .hs-pack__card,
+  .hs-booster:focus-visible > .hs-pack .hs-pack__card {
+    transform: translateY(-30%);
+  }
+}
+
 @media (max-width: 860px) {
   .hs-pack.is-open .hs-pack__card {
     transform: translateY(-30%);
@@ -1027,7 +1062,8 @@
   filter: none;
 }
 
-.hs-dive .hs-pack::before {
+.hs-dive .hs-pack::before,
+.hs-dive .hs-pack__card {
   display: none;
 }
 
@@ -1085,11 +1121,21 @@
   margin: 0 0 3.5rem;
   padding: 2.5rem 0 0;
   list-style: none;
+  overflow: visible;
+}
+
+/* Место ровно под карточку, которая выезжает из бустера при наведении. */
+@media (hover: hover) and (pointer: fine) {
+  .hs-collections {
+    row-gap: 4.5rem;
+    padding-top: 4.75rem;
+  }
 }
 
 .hs-booster {
   position: relative;
   display: block;
+  overflow: visible;
   transition: transform 0.25s ease;
   -webkit-tap-highlight-color: transparent;
 }
@@ -1479,6 +1525,13 @@
   .hs-collection-head__cover {
     width: 56px;
     height: 56px;
+  }
+}
+
+@media (max-width: 860px) and (hover: hover) and (pointer: fine) {
+  .hs-collections {
+    row-gap: 2.6rem;
+    padding-top: 2.8rem;
   }
 }
 

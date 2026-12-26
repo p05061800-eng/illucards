@@ -286,7 +286,7 @@ export function HomeStorefront({ data }: { data: HomeStorefrontData }) {
                 title="Популярные коллекции"
                 link={{ href: "/collection", label: "Все коллекции" }}
               />
-              <CollectionTiles collections={collections} />
+              <CollectionTiles collections={collections.filter((c) => c.tileArt)} />
             </div>
           </section>
         ) : null}

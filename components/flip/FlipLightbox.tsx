@@ -40,8 +40,8 @@ export function FlipLightbox({ card, onClose }: { card: StoredCard; onClose: () 
           card={card}
           mode="free"
           priority
-          sweepOnMount={250}
-          sweepDurationMs={1400}
+          sweepOnMount={220}
+          sweepDurationMs={2200}
           onSideChange={setSide}
           className="ic-flip-lb__card"
         />

@@ -12,6 +12,9 @@ export type CollectionSummary = {
   packArt: string;
   /** Постер заполняет пакет целиком; плашка вписывается на размытом фоне. */
   packFit: "cover" | "contain";
+  /** Плитка «Популярные коллекции»; если своей картинки нет — наклейка бустера. */
+  tileArt: string;
+  tileFit: "cover" | "contain";
   /** Карточка, которая выезжает из открытого бустера (без 18+). */
   packCard: string;
   /** Горизонтальный баннер коллекции — приглушённый фон (как на странице коллекции). */
@@ -42,15 +45,25 @@ export function buildCollectionSummaries(
     if (!name || isCustomOrderCategory(name)) continue;
     const list = cardsByName.get(name) ?? [];
     const pack = tile.packImage?.trim() ?? "";
-    if (list.length === 0 && !pack) continue;
-    const cover = tile.plateImage?.trim() || tile.image?.trim() || pack || list[0].frontImage;
+    const tileImg = tile.tileImage?.trim() ?? "";
+    if (list.length === 0 && !pack && !tileImg) continue;
+    const cover =
+      tile.plateImage?.trim() ||
+      tile.image?.trim() ||
+      pack ||
+      tileImg ||
+      list[0]?.frontImage ||
+      "";
     const safe = list.find((c) => !cardHasRarityTag(c, "adult"));
+    const packArt = pack || cover;
     summaries.push({
       name,
       href: collectionPath(name),
       cover,
-      packArt: pack || cover,
+      packArt,
       packFit: pack ? "cover" : "contain",
+      tileArt: tileImg || packArt,
+      tileFit: tileImg || pack ? "cover" : "contain",
       packCard: safe?.frontImage ?? "",
       banner: tile.backdropImage?.trim() || tile.image?.trim() || "",
       mobileBanner: tile.mobileImage?.trim() ?? "",

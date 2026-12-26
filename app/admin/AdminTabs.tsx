@@ -6,6 +6,7 @@ import type { StoredCard } from "../api/cards/route";
 import { AdminCardForm } from "./AdminCardForm";
 import { AdminCardsTable } from "./AdminCardsTable";
 import { AdminCategoriesEditor } from "./AdminCategoriesEditor";
+import { AdminCollectionTilesEditor } from "./AdminCollectionTilesEditor";
 import { AdminOrdersPanel } from "./AdminOrdersPanel";
 import type { AdminOrderRow } from "@/app/lib/ordersStore";
 import { adminFetch } from "../lib/adminFetch";
@@ -13,6 +14,7 @@ import { adminFetch } from "../lib/adminFetch";
 const TABS = [
   { id: "cards", label: "Карточки" },
   { id: "categories", label: "Категории" },
+  { id: "collections", label: "Популярные коллекции" },
   { id: "orders", label: "Заказы" },
   { id: "reviews", label: "Отзывы" },
 ] as const;
@@ -137,6 +139,14 @@ export function AdminTabs({ initialCards, initialOrders }: AdminTabsProps) {
       {active === "categories" ? (
         <div className="rounded-2xl border border-white/10 bg-zinc-950/50 p-6 backdrop-blur-sm">
           <AdminCategoriesEditor variant="embedded" />
+        </div>
+      ) : null}
+      {active === "collections" ? (
+        <div className="rounded-2xl border border-white/10 bg-zinc-950/50 p-6 backdrop-blur-sm">
+          <h2 className="mb-4 text-lg font-semibold text-zinc-200">
+            Популярные коллекции
+          </h2>
+          <AdminCollectionTilesEditor />
         </div>
       ) : null}
       {active === "orders" ? <AdminOrdersPanel initialOrders={initialOrders} /> : null}

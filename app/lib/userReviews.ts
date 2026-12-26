@@ -14,6 +14,8 @@ export type UserReviewEntry = {
   /** Ответ магазина под отзывом (заполняется вручную в data/user-reviews.json). */
   reply?: string;
   author: string;
+  /** Telegram user id автора. Нужен, чтобы человек мог удалить свой отзыв. */
+  userId?: number;
   rating: number;
   text: string;
   /** ISO */
@@ -42,6 +44,9 @@ function isValidEntry(x: unknown): x is UserReviewEntry {
   }
   if (o.video != null && typeof o.video !== "string") return false;
   if (o.reply != null && typeof o.reply !== "string") return false;
+  if (o.userId != null && (typeof o.userId !== "number" || !Number.isFinite(o.userId) || o.userId <= 0)) {
+    return false;
+  }
   if (o.videos != null) {
     if (!Array.isArray(o.videos) || !o.videos.every((v) => typeof v === "string")) {
       return false;
@@ -120,6 +125,7 @@ export function isAllowedReviewVideoUrl(s: string): boolean {
 export async function appendUserReview(data: {
   cardId: string;
   author: string;
+  userId: number;
   rating: number;
   text: string;
   images: string[];
@@ -130,6 +136,7 @@ export async function appendUserReview(data: {
     id: randomUUID(),
     cardId: data.cardId.trim(),
     author: data.author.trim() || "Покупатель",
+    userId: Math.floor(data.userId),
     rating: data.rating,
     text: data.text.trim(),
     date: new Date().toISOString(),
@@ -139,4 +146,15 @@ export async function appendUserReview(data: {
   all.push(entry);
   await writeUserReviews(all);
   return entry;
+}
+
+export async function deleteUserReview(id: string, userId: number): Promise<"deleted" | "missing" | "forbidden"> {
+  const reviewId = id.trim();
+  if (!reviewId) return "missing";
+  const all = await readUserReviews();
+  const hit = all.find((row) => row.id === reviewId);
+  if (!hit) return "missing";
+  if (hit.userId !== Math.floor(userId)) return "forbidden";
+  await writeUserReviews(all.filter((row) => row.id !== reviewId));
+  return "deleted";
 }

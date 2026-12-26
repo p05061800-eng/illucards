@@ -1,4 +1,5 @@
 import { listOrdersForReviewEligibility } from "@/app/lib/ordersStore";
+import { findBotUserByUserId } from "@/app/lib/telegramBotUsersStore";
 import { COOKIE_TELEGRAM_USER_ID } from "@/app/lib/telegramUserIdentity";
 
 export type ReviewEligibility = {
@@ -28,14 +29,29 @@ export async function reviewEligibilityForUser(userId: number | null): Promise<R
   return { signedIn: true, hasDelivered: delivered.length > 0, deliveredCardIds };
 }
 
-export function reviewEligibilityFromRequest(req: Request): Promise<ReviewEligibility> {
+export function reviewUserIdFromRequest(req: Request): number | null {
   const cookie = req.headers
     .get("cookie")
     ?.split(";")
     .map((p) => p.trim())
     .find((p) => p.startsWith(`${COOKIE_TELEGRAM_USER_ID}=`));
   const raw = cookie ? decodeURIComponent(cookie.slice(COOKIE_TELEGRAM_USER_ID.length + 1)) : undefined;
-  return reviewEligibilityForUser(reviewUserIdFromCookie(raw));
+  return reviewUserIdFromCookie(raw);
+}
+
+export function reviewEligibilityFromRequest(req: Request): Promise<ReviewEligibility> {
+  return reviewEligibilityForUser(reviewUserIdFromRequest(req));
+}
+
+/** Ник для отзыва: Telegram username, иначе ник из заказа, иначе id покупателя. */
+export async function reviewNicknameForUser(userId: number): Promise<string> {
+  const bot = await findBotUserByUserId(userId);
+  const fromBot = bot?.username?.replace(/^@/, "").trim();
+  if (fromBot) return fromBot;
+  const orders = await listOrdersForReviewEligibility(userId);
+  const fromOrder = orders.map((o) => o.username?.replace(/^@/, "").trim() ?? "").find(Boolean);
+  if (fromOrder) return fromOrder;
+  return `id${userId}`;
 }
 
 /** Текст отказа или null, если отзыв оставить можно. */

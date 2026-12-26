@@ -23,7 +23,14 @@ export type SiteReview = {
   reply: string;
   cardTitle: string;
   cardHref: string;
+  mine?: boolean;
 };
+
+function displayAuthor(author: string): string {
+  const nick = author.trim().replace(/^@/, "");
+  if (/^[A-Za-z0-9_]{5,32}$/.test(nick)) return `@${nick}`;
+  return nick || "Покупатель";
+}
 
 const MAX_IMAGES = 4;
 
@@ -56,24 +63,36 @@ function reviewsWord(n: number): string {
 }
 
 function ReviewGate({ onPosted }: { onPosted: (r: SiteReview) => void }) {
-  const [state, setState] = useState<{ canReview: boolean; reason: string | null } | null>(null);
+  const [state, setState] = useState<{ canReview: boolean; reason: string | null; nickname: string | null } | null>(null);
 
   useEffect(() => {
     let cancel = false;
     void fetch("/api/user-reviews?eligibility=1", { credentials: "include", cache: "no-store" })
       .then((r) => r.json())
-      .then((d: { canReview?: boolean; reason?: string | null }) => {
-        if (!cancel) setState({ canReview: Boolean(d.canReview), reason: d.reason ?? null });
+      .then((d: { canReview?: boolean; reason?: string | null; nickname?: string | null }) => {
+        if (!cancel) {
+          setState({
+            canReview: Boolean(d.canReview),
+            reason: d.reason ?? null,
+            nickname: typeof d.nickname === "string" ? d.nickname : null,
+          });
+        }
       })
       .catch(() => {
-        if (!cancel) setState({ canReview: false, reason: "Не удалось проверить заказы. Обновите страницу." });
+        if (!cancel) {
+          setState({
+            canReview: false,
+            reason: "Не удалось проверить заказы. Обновите страницу.",
+            nickname: null,
+          });
+        }
       });
     return () => {
       cancel = true;
     };
   }, []);
 
-  if (state?.canReview) return <ReviewForm onPosted={onPosted} />;
+  if (state?.canReview) return <ReviewForm nickname={state.nickname} onPosted={onPosted} />;
 
   return (
     <section className="ic-rv-panel ic-rv-form" aria-labelledby="rv-form-title">
@@ -94,10 +113,15 @@ function ReviewGate({ onPosted }: { onPosted: (r: SiteReview) => void }) {
   );
 }
 
-function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
+function ReviewForm({
+  nickname,
+  onPosted,
+}: {
+  nickname: string | null;
+  onPosted: (r: SiteReview) => void;
+}) {
   const [rating, setRating] = useState(0);
   const [hover, setHover] = useState(0);
-  const [author, setAuthor] = useState("");
   const [text, setText] = useState("");
   const [images, setImages] = useState<File[]>([]);
   const [video, setVideo] = useState<File | null>(null);
@@ -125,8 +149,6 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
     setError(null);
     setOk(false);
     if (rating < 1) return setError("Поставьте оценку.");
-    if (!author.trim()) return setError("Укажите имя.");
-    if (text.trim().length < 5) return setError("Напишите отзыв хотя бы из нескольких слов.");
     if (!privacyOk) return setError("Нужно согласие с политикой конфиденциальности.");
     setBusy(true);
     try {
@@ -139,7 +161,6 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cardId: "",
-          author: author.trim(),
           rating,
           text: text.trim(),
           images: imageUrls,
@@ -163,9 +184,9 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
         reply: "",
         cardTitle: "",
         cardHref: "",
+        mine: true,
       });
       setRating(0);
-      setAuthor("");
       setText("");
       setImages([]);
       setVideo(null);
@@ -176,13 +197,16 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
     } finally {
       setBusy(false);
     }
-  }, [author, images, onPosted, privacyOk, rating, text, video]);
+  }, [images, onPosted, privacyOk, rating, text, video]);
 
   return (
     <section id="review-form" className="ic-rv-panel ic-rv-form" aria-labelledby="rv-form-title">
       <h2 id="rv-form-title" className="ic-rv-form__title">
         Оставить отзыв
       </h2>
+      {nickname ? (
+        <p className="ic-rv-hint">Отзыв появится от ника {displayAuthor(nickname)}.</p>
+      ) : null}
 
       <div className="ic-rv-field">
         <span className="ic-rv-label">Оценка *</span>
@@ -207,26 +231,14 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
       </div>
 
       <label className="ic-rv-field">
-        <span className="ic-rv-label">Ваше имя *</span>
-        <input
-          className="ic-rv-input"
-          value={author}
-          maxLength={80}
-          disabled={busy}
-          placeholder="Имя — так оно будет на сайте"
-          onChange={(e) => setAuthor(e.target.value)}
-        />
-      </label>
-
-      <label className="ic-rv-field">
-        <span className="ic-rv-label">Отзыв *</span>
+        <span className="ic-rv-label">Отзыв</span>
         <textarea
           className="ic-rv-input"
           rows={4}
           value={text}
           maxLength={2000}
           disabled={busy}
-          placeholder="Какие карточки заказывали, как доставка, понравилось ли качество"
+          placeholder="По желанию: какие карточки заказывали, как доставка, понравилось ли качество"
           onChange={(e) => setText(e.target.value)}
         />
       </label>
@@ -296,6 +308,7 @@ export function ReviewsPage({ initial }: { initial: SiteReview[] }) {
     [reviews],
   );
   const onPosted = useCallback((r: SiteReview) => setReviews((prev) => [r, ...prev]), []);
+  const onDeleted = useCallback((id: string) => setReviews((prev) => prev.filter((r) => r.id !== id)), []);
 
   return (
     <main className="hs relative min-h-screen overflow-x-clip">
@@ -322,18 +335,41 @@ export function ReviewsPage({ initial }: { initial: SiteReview[] }) {
             {reviews.map((r) => (
               <li key={r.id} className="ic-rv-panel ic-rv-item">
                 <div className="ic-rv-item__head">
-                  <b className="ic-rv-item__name">{r.author}</b>
+                  <b className="ic-rv-item__name">{displayAuthor(r.author)}</b>
                   <Stars value={r.rating} />
                   <time className="ic-rv-item__date" dateTime={r.date}>
                     {formatDate(r.date)}
                   </time>
+                  {r.mine ? (
+                    <button
+                      type="button"
+                      className="ic-rv-item__delete"
+                      onClick={() => {
+                        if (!window.confirm("Удалить ваш отзыв?")) return;
+                        void fetch(`/api/user-reviews?id=${encodeURIComponent(r.id)}`, {
+                          method: "DELETE",
+                          credentials: "include",
+                        })
+                          .then(async (res) => {
+                            const data = (await res.json().catch(() => ({}))) as { error?: string };
+                            if (!res.ok) throw new Error(data.error ?? "Не удалось удалить отзыв.");
+                            onDeleted(r.id);
+                          })
+                          .catch((e: unknown) => {
+                            window.alert(e instanceof Error ? e.message : "Не удалось удалить отзыв.");
+                          });
+                      }}
+                    >
+                      Удалить
+                    </button>
+                  ) : null}
                 </div>
                 {r.cardTitle && r.cardHref ? (
                   <Link href={r.cardHref} className="ic-rv-item__card">
                     {r.cardTitle}
                   </Link>
                 ) : null}
-                <p className="ic-rv-item__text">{r.text}</p>
+                {r.text ? <p className="ic-rv-item__text">{r.text}</p> : null}
                 {r.images.length || r.videos.length ? (
                   <div className="ic-rv-media">
                     {r.images.map((src) => (

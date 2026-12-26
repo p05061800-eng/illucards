@@ -2,12 +2,16 @@ import { NextResponse } from "next/server";
 import {
   reviewDeniedReason,
   reviewEligibilityFromRequest,
+  reviewNicknameForUser,
+  reviewUserIdFromRequest,
 } from "@/app/lib/reviewEligibility";
 import {
   appendUserReview,
+  deleteUserReview,
   isAllowedReviewImageUrl,
   isAllowedReviewVideoUrl,
   readUserReviews,
+  type UserReviewEntry,
 } from "@/app/lib/userReviews";
 import { clientIp, rateLimit } from "@/app/lib/rateLimit";
 import { tooManyRequests } from "@/app/lib/tooManyRequests";
@@ -15,12 +19,22 @@ import { tooManyRequests } from "@/app/lib/tooManyRequests";
 const MAX_REVIEW_IMAGES = 8;
 const MAX_REVIEW_VIDEOS = 5;
 
+function publicReview(entry: UserReviewEntry, viewerId: number | null) {
+  const { userId, ...rest } = entry;
+  return {
+    ...rest,
+    mine: viewerId != null && userId === viewerId,
+  };
+}
+
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url);
+  const viewerId = reviewUserIdFromRequest(req);
   if (searchParams.get("eligibility") === "1") {
     const cardId = searchParams.get("cardId")?.trim() ?? "";
     const reason = reviewDeniedReason(await reviewEligibilityFromRequest(req), cardId);
-    return NextResponse.json({ canReview: reason == null, reason });
+    const nickname = viewerId != null ? await reviewNicknameForUser(viewerId) : null;
+    return NextResponse.json({ canReview: reason == null, reason, nickname });
   }
   const cardId = searchParams.get("cardId")?.trim() ?? "";
   let list = await readUserReviews();
@@ -28,7 +42,7 @@ export async function GET(req: Request) {
     list = list.filter((r) => r.cardId === cardId);
   }
   list = [...list].sort((a, b) => b.date.localeCompare(a.date));
-  return NextResponse.json({ reviews: list });
+  return NextResponse.json({ reviews: list.map((entry) => publicReview(entry, viewerId)) });
 }
 
 export async function POST(req: Request) {
@@ -43,7 +57,6 @@ export async function POST(req: Request) {
   }
   const o = body as {
     cardId?: unknown;
-    author?: unknown;
     rating?: unknown;
     text?: unknown;
     images?: unknown;
@@ -51,22 +64,18 @@ export async function POST(req: Request) {
   };
 
   const cardId = typeof o.cardId === "string" ? o.cardId.trim() : "";
-  const authorRaw = typeof o.author === "string" ? o.author : "";
   const text = typeof o.text === "string" ? o.text.trim() : "";
   const rating = Number(o.rating);
-
-  if (!authorRaw.trim() && !cardId) {
-    return NextResponse.json({ error: "Укажите имя." }, { status: 400 });
-  }
+  const userId = reviewUserIdFromRequest(req);
 
   const denied = reviewDeniedReason(await reviewEligibilityFromRequest(req), cardId);
-  if (denied) {
-    return NextResponse.json({ error: denied }, { status: 403 });
+  if (denied || userId == null) {
+    return NextResponse.json({ error: denied ?? "Войдите в аккаунт." }, { status: 403 });
   }
-  if (text.length < 5 || text.length > 2000) {
+  if (text.length > 2000) {
     return NextResponse.json(
-      { error: "Текст отзыва: от 5 до 2000 символов." },
-      { status: 400 }
+      { error: "Текст отзыва: не больше 2000 символов." },
+      { status: 400 },
     );
   }
   if (
@@ -76,13 +85,10 @@ export async function POST(req: Request) {
     Math.floor(rating) !== rating
   ) {
     return NextResponse.json(
-      { error: "Оценка должна быть целым числом от 1 до 5." },
-      { status: 400 }
+      { error: "Поставьте оценку от 1 до 5." },
+      { status: 400 },
     );
   }
-
-  const author =
-    authorRaw.trim().slice(0, 80) || "Покупатель";
 
   let images: string[] = [];
   if (o.images != null) {
@@ -95,7 +101,7 @@ export async function POST(req: Request) {
     if (images.length > MAX_REVIEW_IMAGES) {
       return NextResponse.json(
         { error: `Не более ${MAX_REVIEW_IMAGES} фотографий.` },
-        { status: 400 }
+        { status: 400 },
       );
     }
   }
@@ -111,7 +117,7 @@ export async function POST(req: Request) {
     if (videos.length > MAX_REVIEW_VIDEOS) {
       return NextResponse.json(
         { error: `Не более ${MAX_REVIEW_VIDEOS} видео.` },
-        { status: 400 }
+        { status: 400 },
       );
     }
   }
@@ -119,16 +125,43 @@ export async function POST(req: Request) {
   try {
     const entry = await appendUserReview({
       cardId,
-      author,
+      author: await reviewNicknameForUser(userId),
+      userId,
       rating,
       text,
       images,
       videos,
     });
-    return NextResponse.json({ ok: true, review: entry });
+    return NextResponse.json({ ok: true, review: publicReview(entry, userId) });
   } catch (error) {
     return NextResponse.json(
       { error: error instanceof Error ? error.message : "Не удалось сохранить отзыв." },
+      { status: 500 },
+    );
+  }
+}
+
+export async function DELETE(req: Request) {
+  const userId = reviewUserIdFromRequest(req);
+  if (userId == null) {
+    return NextResponse.json({ error: "Войдите в аккаунт." }, { status: 403 });
+  }
+  const id = new URL(req.url).searchParams.get("id")?.trim() ?? "";
+  if (!id) {
+    return NextResponse.json({ error: "Не указан отзыв." }, { status: 400 });
+  }
+  try {
+    const result = await deleteUserReview(id, userId);
+    if (result === "missing") {
+      return NextResponse.json({ error: "Отзыв не найден." }, { status: 404 });
+    }
+    if (result === "forbidden") {
+      return NextResponse.json({ error: "Можно удалить только свой отзыв." }, { status: 403 });
+    }
+    return NextResponse.json({ ok: true });
+  } catch (error) {
+    return NextResponse.json(
+      { error: error instanceof Error ? error.message : "Не удалось удалить отзыв." },
       { status: 500 },
     );
   }

@@ -259,6 +259,20 @@
   color: rgba(255, 255, 255, 0.4);
 }
 
+.ic-rv-item__delete {
+  border: 0;
+  padding: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.45);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.ic-rv-item__delete:hover {
+  color: #fda4af;
+}
+
 .ic-rv-item__card {
   justify-self: start;
   padding: 0.15rem 0.55rem;

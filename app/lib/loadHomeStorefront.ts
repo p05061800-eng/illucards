@@ -56,8 +56,6 @@ export type HomeStorefrontData = {
 };
 
 const REVIEWS_LIMIT = 6;
-/** Тестовые записи вида «кпекн» не выводим на главной. */
-const REVIEW_MIN_TEXT = 20;
 
 function hasImage(card: StoredCard): boolean {
   return Boolean(card.frontImage?.trim());
@@ -98,7 +96,7 @@ export async function loadHomeStorefront(): Promise<HomeStorefrontData> {
 
   const cardById = new Map(cards.map((c) => [c.id, c]));
   const reviews: HomeReview[] = [...reviewsRaw]
-    .filter((r) => r.text.trim().length >= REVIEW_MIN_TEXT)
+    .filter((r) => r.rating >= 1 && r.rating <= 5)
     .sort((a, b) => b.date.localeCompare(a.date))
     .slice(0, REVIEWS_LIMIT)
     .map((r) => {

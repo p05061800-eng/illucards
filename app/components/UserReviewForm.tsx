@@ -25,7 +25,6 @@ export function UserReviewForm({
   /** Без внешней рамки и заголовка — внутри общего блока отзывов */
   embedded?: boolean;
 }) {
-  const [author, setAuthor] = useState("");
   const [text, setText] = useState("");
   const [rating, setRating] = useState(5);
   const [hover, setHover] = useState(0);
@@ -91,12 +90,12 @@ export function UserReviewForm({
     setError(null);
     setOk(false);
     const t = text.trim();
-    if (!privacyOk) {
-      setError("Нужно согласие с политикой конфиденциальности.");
+    if (rating < 1) {
+      setError("Поставьте оценку.");
       return;
     }
-    if (t.length < 5) {
-      setError("Напишите отзыв хотя бы из нескольких слов (от 5 символов).");
+    if (!privacyOk) {
+      setError("Нужно согласие с политикой конфиденциальности.");
       return;
     }
     setBusy(true);
@@ -115,7 +114,6 @@ export function UserReviewForm({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           cardId,
-          author: author.trim(),
           text: t,
           rating,
           images: imageUrls,
@@ -126,7 +124,6 @@ export function UserReviewForm({
       if (!res.ok) {
         throw new Error(data.error ?? "Не удалось отправить отзыв");
       }
-      setAuthor("");
       setText("");
       setRating(5);
       setImageFiles([]);
@@ -140,7 +137,6 @@ export function UserReviewForm({
       setBusy(false);
     }
   }, [
-    author,
     text,
     rating,
     imageFiles,
@@ -168,7 +164,7 @@ export function UserReviewForm({
       <div className={shell}>
         <p className="text-sm leading-relaxed text-zinc-400">
           Отзыв можно оставить только после того, как заказ с этой карточкой доставлен.
-          Фото и видео не обязательны — достаточно оценки и текста.
+          Достаточно оценки. Текст, фото и видео можно не заполнять.
         </p>
         <div className="mt-4 flex flex-wrap gap-3">
           <Link
@@ -227,22 +223,7 @@ export function UserReviewForm({
 
       <label className="mb-3 block">
         <span className="mb-1 block text-xs font-medium text-zinc-500">
-          Имя (необязательно)
-        </span>
-        <input
-          type="text"
-          value={author}
-          onChange={(e) => setAuthor(e.target.value)}
-          maxLength={80}
-          disabled={busy}
-          className="w-full rounded-lg border border-white/10 bg-zinc-950/80 px-3 py-2 text-sm text-zinc-100 placeholder:text-zinc-600 focus:border-purple-500/50 focus:outline-none focus:ring-1 focus:ring-purple-500/30"
-          placeholder="Покупатель"
-        />
-      </label>
-
-      <label className="mb-3 block">
-        <span className="mb-1 block text-xs font-medium text-zinc-500">
-          Текст отзыва
+          Текст отзыва, по желанию
         </span>
         <textarea
           value={text}

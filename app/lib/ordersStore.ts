@@ -1059,7 +1059,7 @@ async function catalogImageByCardId(): Promise<
  */
 export async function listOrdersForReviewEligibility(
   userId: number,
-): Promise<Array<{ status: OrderStatus; cardIds: string[] }>> {
+): Promise<Array<{ status: OrderStatus; cardIds: string[]; username: string | null }>> {
   if (!Number.isFinite(userId) || userId <= 0) return [];
   const uid = Math.floor(userId);
   const ids = new Set<string>();
@@ -1092,7 +1092,7 @@ export async function listOrdersForReviewEligibility(
     /* файла заказов бота может не быть */
   }
 
-  const out: Array<{ status: OrderStatus; cardIds: string[] }> = [];
+  const out: Array<{ status: OrderStatus; cardIds: string[]; username: string | null }> = [];
   for (const id of ids) {
     if (!id || id.length > 200 || /[/\\]/.test(id) || id.includes("..")) continue;
     const record = await getOrder(id);
@@ -1100,7 +1100,8 @@ export async function listOrdersForReviewEligibility(
     const cardIds = (record.items ?? [])
       .map((item) => item.id?.trim() ?? "")
       .filter(Boolean);
-    out.push({ status: record.status, cardIds });
+    const username = record.username?.replace(/^@/, "").trim() || null;
+    out.push({ status: record.status, cardIds, username });
   }
   return out;
 }

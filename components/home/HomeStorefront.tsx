@@ -97,7 +97,7 @@ function ReviewCard({ review }: { review: HomeReview }) {
           {dateText}
         </time>
       </header>
-      <p className="hs-review__text">{review.text}</p>
+      {review.text ? <p className="hs-review__text">{review.text}</p> : null}
       {review.images.length > 0 ? (
         <div className="hs-review__images">
           {review.images.slice(0, 4).map((src) => (

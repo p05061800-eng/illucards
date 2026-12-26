@@ -64,12 +64,18 @@ export function UserReviewForm({
   }, []);
 
   const onPickVideos = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
-    const files = Array.from(e.target.files ?? []).filter(isReviewVideoFile);
+    const picked = Array.from(e.target.files ?? []);
+    const files = picked.filter(isReviewVideoFile);
+    e.target.value = "";
+    if (picked.length > 0 && files.length === 0) {
+      setError("Можно прикрепить видео.");
+      return;
+    }
+    setError(null);
     setVideoFiles((prev) => {
       const next = [...prev, ...files].slice(0, MAX_VIDEOS);
       return next;
     });
-    e.target.value = "";
   }, []);
 
   const removeImage = useCallback((i: number) => {
@@ -263,7 +269,7 @@ export function UserReviewForm({
         <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-white/10 bg-zinc-900/60 px-3 py-2 text-sm text-zinc-300 transition hover:border-white/20">
           <input
             type="file"
-            accept="video/mp4,.mp4"
+            accept="video/*,.mp4,.mov,.m4v"
             multiple
             disabled={busy || videoFiles.length >= MAX_VIDEOS}
             className="sr-only"

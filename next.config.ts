@@ -51,7 +51,7 @@ const securityHeaders: { key: string; value: string }[] = [
       "font-src 'self' data:",
       "img-src 'self' blob: data: https://mc.yandex.ru https://mc.yandex.com https://*.public.blob.vercel-storage.com",
       "media-src 'self' blob: https://*.public.blob.vercel-storage.com",
-      "connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.com https://mc.webvisor.org wss://mc.yandex.ru wss://mc.yandex.com",
+      "connect-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.com https://mc.webvisor.org wss://mc.yandex.ru wss://mc.yandex.com https://vercel.com https://*.blob.vercel-storage.com https://*.public.blob.vercel-storage.com",
       "frame-src 'self' https://mc.yandex.ru https://mc.yandex.com https://mc.webvisor.com",
       "child-src blob: https://mc.yandex.ru https://mc.yandex.com",
       "worker-src 'self' blob:",

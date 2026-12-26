@@ -111,6 +111,11 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
     e.target.value = "";
     const vids = files.filter(isReviewVideoFile);
     const imgs = files.filter(isReviewImageFile);
+    if (!vids.length && !imgs.length) {
+      setError("Можно прикрепить фото или видео.");
+      return;
+    }
+    setError(null);
     if (vids[0]) setVideo(vids[0]);
     if (imgs.length) setImages((prev) => [...prev, ...imgs].slice(0, MAX_IMAGES));
   }, []);
@@ -238,7 +243,7 @@ function ReviewForm({ onPosted }: { onPosted: (r: SiteReview) => void }) {
         <input
           ref={fileRef}
           type="file"
-          accept="image/*,video/mp4,.mp4"
+          accept="image/*,video/*,.mp4,.mov,.m4v"
           multiple
           hidden
           onChange={onPick}

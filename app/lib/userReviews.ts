@@ -68,16 +68,22 @@ export function isAllowedReviewImageUrl(s: string): boolean {
   return isSafeImageUrl(s.trim());
 }
 
-/** Только загруженные в каталог отзывов ролики (`/uploads/videos/…`). */
+function isReviewVideoPath(pathname: string): boolean {
+  const name = pathname.split("/").pop()?.toLowerCase() ?? "";
+  return /\.(mp4|m4v|mov|webm)(-[a-z0-9]+)?$/.test(name);
+}
+
+/** Ролики отзывов: локальный путь или публичный Blob, в том числе с суффиксом хранилища. */
 export function isAllowedReviewVideoUrl(s: string): boolean {
   const t = s.trim();
   if (t.includes("..") || t.includes("\\")) return false;
-  const isVideoExt =
-    t.toLowerCase().endsWith(".mp4") ||
-    t.toLowerCase().endsWith(".webm") ||
-    t.toLowerCase().endsWith(".mov") ||
-    t.toLowerCase().endsWith(".m4v");
-  if (isSafeVercelBlobUrl(t) && isVideoExt) return true;
+  if (isSafeVercelBlobUrl(t)) {
+    try {
+      return isReviewVideoPath(new URL(t).pathname);
+    } catch {
+      return false;
+    }
+  }
   return (
     /^\/uploads\/videos\/[a-zA-Z0-9._-]+$/.test(t) ||
     /^\/api\/media\/videos\/[a-zA-Z0-9._-]+$/.test(t)

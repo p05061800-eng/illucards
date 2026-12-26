@@ -2,10 +2,9 @@ const PHOTO_MAX_SIDE = 2400;
 
 function isVideoFile(file: File): boolean {
   const name = file.name.trim().toLowerCase();
+  const type = file.type.trim().toLowerCase();
   return (
-    file.type === "video/mp4" ||
-    file.type === "video/quicktime" ||
-    file.type === "video/webm" ||
+    type.startsWith("video/") ||
     name.endsWith(".mp4") ||
     name.endsWith(".m4v") ||
     name.endsWith(".mov") ||
@@ -86,7 +85,7 @@ async function uploadViaRoute(
   fd.set("file", file);
   if (purpose) fd.set("purpose", purpose);
   const res = await fetch(endpoint, { method: "POST", body: fd, credentials: "include" });
-  const data = (await res.json()) as { url?: string; error?: string };
+  const data = (await res.json().catch(() => ({}))) as { url?: string; error?: string };
   if (!res.ok || !data.url) throw new Error(data.error ?? "Не удалось загрузить файл");
   return data.url;
 }

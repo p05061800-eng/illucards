@@ -14,7 +14,14 @@ const IMAGE_TYPES = [
   "image/tiff",
 ];
 
-const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm", "video/x-m4v"];
+const VIDEO_TYPES = [
+  "video/mp4",
+  "video/quicktime",
+  "video/webm",
+  "video/x-m4v",
+  "video/3gpp",
+  "video/3gpp2",
+];
 
 function kindFromPayload(raw: string | null): "image" | "video" | null {
   if (!raw) return null;

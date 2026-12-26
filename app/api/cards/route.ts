@@ -1,9 +1,8 @@
 import { randomUUID } from "crypto";
 import { promises as fs } from "fs";
-import { parseCardsJson, parseOptionalCardHref } from "@/app/lib/cardsJson";
+import { parseOptionalCardHref } from "@/app/lib/cardsJson";
 import {
   DURABLE_JSON_KEYS,
-  loadDurableJsonText,
   saveDurableJsonText,
   savePublicUpload,
 } from "@/app/lib/durableJson";
@@ -428,8 +427,9 @@ async function resolveUploadedImage(
 
 async function readCards(): Promise<StoredCard[]> {
   try {
-    const raw = await loadDurableJsonText(DURABLE_JSON_KEYS.cards, DATA_PATH);
-    return raw ? parseCardsJson(raw) : [];
+    // Тот же каталог, что видит админка: Redis плюс карточки из git, которых нет в Redis.
+    const { loadCatalogCards } = await import("@/app/lib/loadCatalogCards");
+    return await loadCatalogCards();
   } catch {
     return [];
   }

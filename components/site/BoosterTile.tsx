@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { collectionAccent } from "@/app/lib/collectionAccent";
 import { BoosterPack } from "./BoosterPack";
-import { diveIntoBooster } from "./boosterDive";
+import { diveIntoBooster, markBoosterDiveReady } from "./boosterDive";
 
 type Props = {
   href: string;
@@ -21,13 +21,22 @@ export function BoosterTile({ href, name, countLabel, packArt, packFit, packCard
   const router = useRouter();
   const ref = useRef<HTMLAnchorElement>(null);
 
+  useEffect(() => {
+    ref.current?.setAttribute("data-dive-ready", "1");
+    markBoosterDiveReady();
+    return () => {
+      ref.current?.removeAttribute("data-dive-ready");
+    };
+  }, []);
+
   return (
     <Link
       ref={ref}
       href={href}
       className="hs-booster"
       draggable={false}
-      onNavigate={(e) => {
+      onClick={(e) => {
+        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         const pack = ref.current?.querySelector<HTMLElement>(".hs-pack");
         if (!pack) return;
         const diving = diveIntoBooster(pack, {

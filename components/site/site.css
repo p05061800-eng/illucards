@@ -995,7 +995,7 @@
   height: auto;
   object-fit: contain;
   object-position: center;
-  border-radius: 0;
+  border-radius: 5.5% / 3.8%;
   box-shadow: none;
   background: transparent;
 }
@@ -1533,6 +1533,68 @@
     row-gap: 2.6rem;
     padding-top: 2.8rem;
   }
+}
+
+.hs-pager {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem 0.7rem;
+  margin-top: 2rem;
+  scroll-margin-bottom: calc(5.5rem + env(safe-area-inset-bottom, 0px));
+}
+
+.hs-pager__pages {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.hs-pager__btn,
+.hs-pager__page {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid var(--hs-line);
+  border-radius: 999px;
+  background: var(--hs-surface);
+  color: var(--hs-text);
+  font-size: 0.82rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.hs-pager__page {
+  padding-inline: 0.7rem;
+}
+
+.hs-pager__btn:hover,
+.hs-pager__page:hover {
+  border-color: var(--hs-red);
+  background: rgba(var(--hs-accent-rgb), 0.12);
+}
+
+.hs-pager__page.is-current {
+  border-color: rgba(var(--hs-accent-rgb), 0.55);
+  background: rgba(var(--hs-accent-rgb), 0.18);
+}
+
+.hs-pager__btn.is-disabled {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.hs-pager__meta {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--hs-muted);
+  font-size: 0.82rem;
+  text-align: center;
 }
 
 /* ---------- Кнопки ---------- */

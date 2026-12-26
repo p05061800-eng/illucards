@@ -22,6 +22,7 @@ import {
   rad,
   varioLayers,
 } from "./flipMotion";
+import { DepthFace } from "./DepthFace";
 import "./flip-card.css";
 
 export type FlipSide = "front" | "back";
@@ -65,6 +66,8 @@ type Props = {
   frameAStyle?: CSSProperties;
   frameBStyle?: CSSProperties;
   frameMStyle?: CSSProperties;
+  /** Карта глубины обычной 3D-карточки: фон и персонаж едут по-разному. */
+  depthMap?: string | null;
   priority?: boolean;
   /** Отметка для анимации «полёта в корзину». */
   cartFlySource?: boolean;
@@ -105,6 +108,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
     frameAStyle,
     frameBStyle,
     frameMStyle,
+    depthMap,
     priority = false,
     cartFlySource = false,
     className = "",
@@ -120,6 +124,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
   const onSideChangeRef = useRef(onSideChange);
   const tripleRef = useRef(false);
   const stereoRef = useRef(false);
+  const depthRef = useRef(false);
   useEffect(() => {
     onSideChangeRef.current = onSideChange;
   }, [onSideChange]);
@@ -178,10 +183,11 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
       st.setProperty("--hpx", `${(50 + s * 60).toFixed(1)}%`);
       st.setProperty("--hpy", `${(50 - v * 60).toFixed(1)}%`);
       st.setProperty("--sheen", `${(s * 160).toFixed(1)}%`);
-      /* Стерео: картинка едет против наклона, второй кадр — в другую сторону. */
-      const stereoOn = stereoRef.current && nextSide === "front" && !reduced;
-      const sx = stereoOn ? Math.max(-1, Math.min(1, s * 2.4)) : 0;
-      const sy = stereoOn ? Math.max(-1, Math.min(1, v * 2.4)) : 0;
+      /* Стерео и глубина: наклон задаёт, насколько сильно едет картинка. */
+      const motionOn =
+        (stereoRef.current || depthRef.current) && nextSide === "front" && !reduced;
+      const sx = motionOn ? Math.max(-1, Math.min(1, s * 2.4)) : 0;
+      const sy = motionOn ? Math.max(-1, Math.min(1, v * 2.4)) : 0;
       st.setProperty("--sx", sx.toFixed(3));
       st.setProperty("--sy", sy.toFixed(3));
       st.setProperty("--stereo", Math.min(1, Math.abs(sx) * 0.85 + Math.abs(sy) * 0.35).toFixed(3));
@@ -260,7 +266,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
       stopAnim();
       el!.classList.add("is-live");
       const t0 = performance.now();
-      const stereo = stereoRef.current;
+      const stereo = stereoRef.current || depthRef.current;
       const triple = tripleRef.current;
       const swingX = stereo ? 1.9 : triple ? 2.7 : 2.2;
       const swingY = stereo ? 0.85 : 0.28;
@@ -417,6 +423,8 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
   const hasB = Boolean(frameB && frameB !== frameA);
   const hasM = Boolean(hasB && frameM && frameM !== frameA && frameM !== frameB);
   tripleRef.current = hasM;
+  const depthOn = Boolean(depthMap) && !hasB;
+  depthRef.current = depthOn;
   stereoRef.current = !hasB;
 
   return (
@@ -425,6 +433,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
       className={`ic-flip ${className}`.trim()}
       data-mode={mode}
       data-stereo={!hasB ? "" : undefined}
+      data-depth={depthOn ? "" : undefined}
       data-cart-fly-source={cartFlySource ? "" : undefined}
       style={{ ...(aspectRatio ? { aspectRatio } : null), ...style }}
     >
@@ -441,6 +450,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
             decoding="async"
             draggable={false}
           />
+          {depthOn ? <DepthFace src={frameA} depthSrc={depthMap!} /> : null}
           {!hasB ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img

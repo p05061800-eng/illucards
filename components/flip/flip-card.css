@@ -105,6 +105,22 @@
     );
 }
 
+/* 3D-карточка: картинка рисуется по карте глубины. Пока холст не готов, остаётся стерео. */
+.ic-flip__depth-host,
+.ic-flip__depth {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.ic-flip[data-depth-ready] .ic-flip__img--a,
+.ic-flip[data-depth-ready] .ic-flip__img--stereo {
+  opacity: 0;
+}
+
 .ic-flip__lines,
 .ic-flip__holo,
 .ic-flip__sheen {
@@ -372,5 +388,15 @@
 
   .ic-flip[data-stereo] .ic-flip__img--stereo {
     display: none;
+  }
+
+  .ic-flip__depth-host,
+  .ic-flip__depth {
+    display: none;
+  }
+
+  .ic-flip[data-depth-ready] .ic-flip__img--a,
+  .ic-flip[data-depth-ready] .ic-flip__img--stereo {
+    opacity: 1;
   }
 }

@@ -4,6 +4,7 @@ import { forwardRef, type ReactNode } from "react";
 import type { StoredCard } from "@/app/api/cards/route";
 import { AdultContentBlurGate } from "@/app/components/AdultContentBlurGate";
 import { cardRequiresAgeConfirmation } from "@/app/lib/cardRequiresAgeConfirmation";
+import { cardDepthMap } from "./cardDepth";
 import { FlipCard, type FlipCardHandle, type FlipMode, type FlipSide } from "./FlipCard";
 import { useCardFlipSource } from "./useCardFlipSource";
 
@@ -42,6 +43,7 @@ export const CardFlip = forwardRef<FlipCardHandle, Props>(function CardFlip(
         frameAStyle={src.frameAStyle}
         frameBStyle={src.frameBStyle}
         frameMStyle={src.frameMStyle}
+        depthMap={src.frameB ? null : cardDepthMap(card.id)}
         {...rest}
       />
     </AdultContentBlurGate>

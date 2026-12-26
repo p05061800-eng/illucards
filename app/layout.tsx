@@ -99,6 +99,12 @@ export default async function RootLayout({
       data-telegram-order-bot={telegramOrderBot}
     >
       <body className="flex flex-col overflow-x-clip bg-[var(--background)] text-[var(--foreground)] antialiased [color-scheme:dark]">
+        {/* Обычный script: телефон уже видит бустеры, пока Next ещё не запустил свой код. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){if(window.__illucardsBoosterBoot)return;window.__illucardsBoosterBoot=1;var waiting=null;document.addEventListener("click",function(e){if(e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;var a=e.target&&e.target.closest?e.target.closest("a.hs-booster"):null;if(!a||a.getAttribute("data-dive-ready")==="1")return;var href=a.getAttribute("href");if(!href)return;e.preventDefault();if(waiting===a)return;waiting=a;var n=0;var t=setInterval(function(){n+=1;if(a.getAttribute("data-dive-ready")==="1"){clearInterval(t);waiting=null;a.click();}else if(n>75){clearInterval(t);waiting=null;location.href=href;}},40);},true);})();`,
+          }}
+        />
         <ClientStorageBuildMigration buildId={appBuildId} />
         <Providers>
           <RefreshToHome />

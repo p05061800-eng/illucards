@@ -12,6 +12,7 @@ import {
 } from "react";
 import { ChevronIcon } from "@/components/site/icons";
 import { BoosterPack } from "@/components/site/BoosterPack";
+import { diveIntoBooster } from "@/components/site/boosterDive";
 import { prefersReducedMotion } from "./flipMotion";
 import "./flip-coverflow.css";
 
@@ -257,7 +258,21 @@ export function FlipCoverflow({
   }, [slides, loop, n]);
 
   const open = useCallback(
-    (i: number) => router.push(slides[i]!.href),
+    (i: number) => {
+      const item = slides[i]!;
+      const pack = slideRefs.current[i]?.querySelector<HTMLElement>(".hs-pack");
+      if (
+        pack &&
+        diveIntoBooster(pack, {
+          accent: item.accent,
+          href: item.href,
+          navigate: () => router.push(item.href),
+        })
+      ) {
+        return;
+      }
+      router.push(item.href);
+    },
     [router, slides],
   );
 

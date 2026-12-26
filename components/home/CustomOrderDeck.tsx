@@ -24,8 +24,8 @@ function showPose(t: number): number {
 }
 
 /**
- * Примеры карточек на заказ: центральную карточку можно крутить, как в каталоге, и она сама
- * показывает варио; соседние выглядывают по бокам, стрелки и свайп по ним листают,
+ * Примеры карточек на заказ: центральную карточку можно крутить, как в каталоге, она сама
+ * показывает варио и затем сменяется следующей; соседние выглядывают по бокам, стрелки и свайп листают,
  * нажатие открывает полный просмотр с вращением и задником.
  */
 export function CustomOrderDeck() {
@@ -38,15 +38,22 @@ export function CustomOrderDeck() {
   const visible = useRef(false);
   /** Пока карточку держат или крутят — как в каталоге, показ не перебивает жест. */
   const manual = useRef(false);
+  const [held, setHeld] = useState(false);
 
   // Пока колода на экране, карточка покачивается и показывает оба кадра варио
   useEffect(() => {
     const el = deckRef.current;
     if (!el || prefersReducedMotion()) return;
-    const io = new IntersectionObserver(([e]) => (visible.current = e.isIntersecting), {
-      threshold: 0.6,
-    });
+    const syncVisible = () => {
+      const r = el.getBoundingClientRect();
+      const seen = Math.min(r.bottom, window.innerHeight) - Math.max(r.top, 0);
+      visible.current = r.height > 0 && seen >= r.height * 0.35;
+    };
+    syncVisible();
+    const io = new IntersectionObserver(syncVisible, { threshold: [0, 0.35, 0.6, 1] });
     io.observe(el);
+    window.addEventListener("scroll", syncVisible, { passive: true });
+    window.addEventListener("resize", syncVisible);
     let raf = 0;
     let start = 0;
     const tick = (now: number) => {
@@ -61,9 +68,28 @@ export function CustomOrderDeck() {
     raf = requestAnimationFrame(tick);
     return () => {
       io.disconnect();
+      window.removeEventListener("scroll", syncVisible);
+      window.removeEventListener("resize", syncVisible);
       cancelAnimationFrame(raf);
     };
-  }, []);
+  }, [idx]);
+
+  // Как бустеры на главной: после показа обоих кадров сама открывается следующая карточка
+  useEffect(() => {
+    if (open || held || prefersReducedMotion()) return;
+    let timer = 0;
+    const arm = () => {
+      timer = window.setTimeout(() => {
+        if (visible.current && !manual.current && !document.hidden) {
+          setIdx((i) => (i + 1) % N);
+        } else {
+          arm();
+        }
+      }, SHOW_CYCLE_MS);
+    };
+    arm();
+    return () => window.clearTimeout(timer);
+  }, [idx, open, held]);
   const card = CARDS[idx];
   const step = (d: number) => setIdx((i) => (i + d + N) % N);
 
@@ -71,11 +97,13 @@ export function CustomOrderDeck() {
     const onCard = e.target instanceof Element && Boolean(e.target.closest(".ic-flip"));
     swipe.current = onCard ? null : { x: e.clientX, y: e.clientY };
     swiped.current = false;
+    setHeld(true);
     if (onCard) manual.current = true;
   };
   const onUp = (e: PointerEvent) => {
     const s = swipe.current;
     swipe.current = null;
+    setHeld(false);
     if (manual.current) {
       // После жеста карточка возвращается как в каталоге, затем снова идёт показ
       window.setTimeout(() => {

@@ -11,6 +11,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from "lucide-react";
+import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   useCallback,
@@ -64,7 +65,65 @@ type Props = {
   viewportCompact?: boolean;
   /** Одна коллекция на своей странице: баннер сверху, карточки снизу. */
   lockedCategory?: string;
+  /** Страница коллекции: по 30 карточек. */
+  catalogPage?: number;
 };
+
+const COLLECTION_PAGE_SIZE = 30;
+
+function collectionPageHref(pathname: string, page: number): string {
+  return page <= 1 ? pathname : `${pathname}?page=${page}`;
+}
+
+function CollectionPager({
+  page,
+  pageCount,
+  total,
+  pathname,
+}: {
+  page: number;
+  pageCount: number;
+  total: number;
+  pathname: string;
+}) {
+  if (pageCount <= 1) return null;
+  const from = (page - 1) * COLLECTION_PAGE_SIZE + 1;
+  const to = Math.min(page * COLLECTION_PAGE_SIZE, total);
+  return (
+    <nav className="hs-pager" aria-label="Страницы коллекции">
+      {page > 1 ? (
+        <Link href={collectionPageHref(pathname, page - 1)} className="hs-pager__btn">
+          Назад
+        </Link>
+      ) : (
+        <span className="hs-pager__btn is-disabled">Назад</span>
+      )}
+      <div className="hs-pager__pages">
+        {Array.from({ length: pageCount }, (_, i) => i + 1).map((n) =>
+          n === page ? (
+            <span key={n} className="hs-pager__page is-current" aria-current="page">
+              {n}
+            </span>
+          ) : (
+            <Link key={n} href={collectionPageHref(pathname, n)} className="hs-pager__page">
+              {n}
+            </Link>
+          ),
+        )}
+      </div>
+      {page < pageCount ? (
+        <Link href={collectionPageHref(pathname, page + 1)} className="hs-pager__btn">
+          Вперёд
+        </Link>
+      ) : (
+        <span className="hs-pager__btn is-disabled">Вперёд</span>
+      )}
+      <p className="hs-pager__meta">
+        {from}–{to} из {total}
+      </p>
+    </nav>
+  );
+}
 
 const filterLabelClass =
   "mb-1.5 block text-[10px] font-semibold uppercase tracking-[0.18em] text-violet-300/75";
@@ -207,6 +266,7 @@ export function HomeCollection({
   categories,
   viewportCompact = false,
   lockedCategory,
+  catalogPage = 1,
 }: Props) {
   const router = useRouter();
   const pathname = usePathname();
@@ -379,8 +439,32 @@ export function HomeCollection({
       typeFilter.novelties ||
       priceSort !== "default");
 
-  /** На странице одной коллекции показываем все карточки сразу. */
+  /** На странице одной коллекции карточки идут страницами по 30. */
   const useCategoryRowPreview = !lockedName && !hasActiveFilters;
+
+  const lockedOrderedCards = useMemo(() => {
+    if (!lockedName) return [];
+    const ordered: StoredCard[] = [];
+    for (const { section } of catalogRows) {
+      const rawSection = filteredSorted.filter((c) =>
+        cardBelongsToCatalogSection(c, section),
+      );
+      ordered.push(...sortSectionCardsForDefaultCatalog(rawSection, cards));
+    }
+    return ordered;
+  }, [lockedName, catalogRows, filteredSorted, cards]);
+
+  const pageCount = lockedName
+    ? Math.max(1, Math.ceil(lockedOrderedCards.length / COLLECTION_PAGE_SIZE))
+    : 1;
+  const page = Math.min(Math.max(1, catalogPage), pageCount);
+  const pageCardIds = useMemo(() => {
+    if (!lockedName) return null;
+    const start = (page - 1) * COLLECTION_PAGE_SIZE;
+    return new Set(
+      lockedOrderedCards.slice(start, start + COLLECTION_PAGE_SIZE).map((c) => c.id),
+    );
+  }, [lockedName, lockedOrderedCards, page]);
 
   const pendingCatalogScrollIdRef = useRef<string | null>(null);
 
@@ -425,6 +509,22 @@ export function HomeCollection({
       stripCatalogHash();
       pendingCatalogScrollIdRef.current = null;
       return;
+    }
+
+    if (lockedName && pageCardIds && !pageCardIds.has(targetId)) {
+      const idx = lockedOrderedCards.findIndex((c) => c.id === targetId);
+      if (idx >= 0) {
+        const needed = Math.floor(idx / COLLECTION_PAGE_SIZE) + 1;
+        if (needed !== page) {
+          pendingCatalogScrollIdRef.current = targetId;
+          const params = new URLSearchParams(window.location.search);
+          if (needed <= 1) params.delete("page");
+          else params.set("page", String(needed));
+          const query = params.toString();
+          router.replace(query ? `${pathname}?${query}` : pathname, { scroll: false });
+          return;
+        }
+      }
     }
 
     if (!filteredSorted.some((c) => c.id === targetId)) {
@@ -483,6 +583,11 @@ export function HomeCollection({
     expandedCategoryRows,
     setCategoryExpanded,
     sections,
+    lockedName,
+    pageCardIds,
+    lockedOrderedCards,
+    page,
+    router,
   ]);
 
   useEffect(() => {
@@ -736,20 +841,25 @@ export function HomeCollection({
                   : rawSection;
               return { section, sectionCards, showTmntParentBanner };
             })
-            .filter(
-              ({ sectionCards }) =>
-                sectionCards.length > 0 || !hasActiveFilters
-            )
+            .filter(({ sectionCards }) => {
+              if (pageCardIds) {
+                return sectionCards.some((c) => pageCardIds.has(c.id));
+              }
+              return sectionCards.length > 0 || !hasActiveFilters;
+            })
             .map(({ section, sectionCards, showTmntParentBanner }) => {
             const sectionId = catalogSectionDomId(section);
             const expanded = expandedCategoryRows[section.sectionKey] ?? false;
             const canCollapseRow =
               useCategoryRowPreview &&
               sectionCards.length > previewCols;
+            const pageCards = pageCardIds
+              ? sectionCards.filter((c) => pageCardIds.has(c.id))
+              : sectionCards;
             const cardsToRender =
               canCollapseRow && !expanded
-                ? sectionCards.slice(0, previewCols)
-                : sectionCards;
+                ? pageCards.slice(0, previewCols)
+                : pageCards;
             const restCount =
               canCollapseRow && !expanded
                 ? sectionCards.length - previewCols
@@ -811,7 +921,7 @@ export function HomeCollection({
                   </div>
                 ) : null}
 
-                {sectionCards.length > 0 ? (
+                {pageCards.length > 0 ? (
                   <>
                     <div
                       className={`collection-card-grid min-w-0 ${
@@ -879,6 +989,14 @@ export function HomeCollection({
           })}
         </div>
       )}
+      {lockedName ? (
+        <CollectionPager
+          page={page}
+          pageCount={pageCount}
+          total={lockedOrderedCards.length}
+          pathname={pathname}
+        />
+      ) : null}
     </div>
   );
 }

@@ -15,6 +15,11 @@ const DIVE_ZOOM = 3.6;
 
 let active = false;
 
+/** Страница уже может показать залёт: до этого ранний клик по бустеру нельзя отпускать в обычный переход. */
+export function markBoosterDiveReady() {
+  (window as Window & { __illucardsBoosterDive?: boolean }).__illucardsBoosterDive = true;
+}
+
 function layer(className: string): HTMLSpanElement {
   const el = document.createElement("span");
   el.className = className;
@@ -44,7 +49,12 @@ function play(
   options: KeyframeAnimationOptions,
 ): Promise<void> {
   if (!canAnimate(el)) return Promise.resolve();
-  const anim = el.animate(keyframes, options);
+  let anim: Animation;
+  try {
+    anim = el.animate(keyframes, options);
+  } catch {
+    return Promise.resolve();
+  }
   const ms = (Number(options.duration) || 0) + (Number(options.delay) || 0) + 120;
   return Promise.race([
     anim.finished.then(

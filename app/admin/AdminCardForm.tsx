@@ -419,15 +419,24 @@ export function AdminCardForm({
     setStatus("loading");
     setMessage("Загрузка фона категории…");
     try {
-      const pipeline = uploadPipelineCategory(category);
-      const url = await uploadImageFile(
-        file,
-        pipeline ? { cardCategory: pipeline } : { purpose: "category" },
-      );
+      const url = await uploadImageFile(file, { purpose: "category" });
       setCategoryBgUrl(url);
       setCategoryBgFocus(DEFAULT_IMAGE_FOCUS);
+      if (editingCard?.id) {
+        const fd = new FormData();
+        fd.set("cardId", editingCard.id);
+        fd.set("categoryBgOnly", "1");
+        fd.set("categoryBgUrl", url);
+        fd.set("categoryBgFocus", JSON.stringify(DEFAULT_IMAGE_FOCUS));
+        const saved = await adminFetch("/api/cards", { method: "PATCH", body: fd });
+        const data = (await saved.json().catch(() => ({}))) as { error?: string };
+        if (!saved.ok) {
+          throw new Error(typeof data.error === "string" ? data.error : "Задник загружен, но не сохранился на карточке.");
+        }
+        setMessage("Задник сохранён.");
+      }
       setStatus("idle");
-      setMessage("");
+      if (!editingCard?.id) setMessage("");
     } catch (err) {
       setStatus("error");
       setMessage(err instanceof Error ? err.message : "Ошибка загрузки");
@@ -694,12 +703,10 @@ export function AdminCardForm({
 
       <div>
         <label htmlFor="categoryBgFile" className={fieldLabelClass}>
-          Фон категории (изображение)
-          {isEdit ? (
-            <span className="mt-0.5 block text-[11px] font-normal text-zinc-500">
-              Пусто — не менять
-            </span>
-          ) : null}
+          Задник карточки
+          <span className="mt-0.5 block text-[11px] font-normal text-zinc-500">
+            Любой формат и любые пропорции. {isEdit ? "После выбора файл сразу сохраняется на карточке." : "Сохранится вместе с карточкой."}
+          </span>
         </label>
         <input
           id="categoryBgFile"

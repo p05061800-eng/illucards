@@ -54,6 +54,7 @@ type Props = {
   frameM?: string | null;
   /** Задник. Без него — фирменная рубашка. */
   back?: string | null;
+  backFit?: "cover" | "contain";
   backLabel?: string;
   alt: string;
   mode?: FlipMode;
@@ -97,6 +98,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
     frameB,
     frameM,
     back,
+    backFit = "cover",
     backLabel,
     alt,
     mode = "grid",
@@ -499,7 +501,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
           {back ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              className="ic-flip__img is-cover"
+              className={backFit === "contain" ? "ic-flip__img is-contain" : "ic-flip__img is-cover"}
               src={back}
               alt={backLabel ? `${backLabel} — обратная сторона` : "Обратная сторона карточки"}
               loading={imgLoading}

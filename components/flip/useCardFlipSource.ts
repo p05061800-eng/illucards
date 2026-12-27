@@ -17,6 +17,8 @@ export type CardFlipSource = {
   /** Средняя сторона тройного варио, между лицом и оборотом. */
   frameM: string | null;
   back: string | null;
+  /** Свой задник из админки показываем целиком, готовые рубашки коллекций — с обрезкой. */
+  backFit: "cover" | "contain";
   backLabel: string;
   aspectRatio: string;
   fit: "cover" | "contain";
@@ -25,12 +27,13 @@ export type CardFlipSource = {
   frameMStyle: CSSProperties;
 };
 
-/** Кадры A/B — лицо и оборот варио из базы, середина — `middleImage`, задник — из `cardBacks`. */
+/** Кадры A/B — лицо и оборот варио, середина — `middleImage`. Задник — из админки (`categoryBg`), иначе готовая рубашка коллекции. */
 export function useCardFlipSource(card: StoredCard): CardFlipSource {
   const frameA = card.frontImage?.trim() ?? "";
   const rawB = card.backImage?.trim() ?? "";
   const rawM = card.middleImage?.trim() ?? "";
-  const back = cardBackImage(card);
+  const customBack = card.categoryBg?.trim() ?? "";
+  const back = customBack || cardBackImage(card);
   const { aspectRatioCss } = useIntrinsicImageAspect(
     cardHasKnownArtBoxAspect(card) ? undefined : frameA || undefined,
   );
@@ -41,6 +44,7 @@ export function useCardFlipSource(card: StoredCard): CardFlipSource {
     frameB: rawB && rawB !== frameA ? rawB : null,
     frameM: rawM && rawM !== frameA && rawM !== rawB ? rawM : null,
     back,
+    backFit: customBack ? "contain" : "cover",
     backLabel: card.category?.trim() ?? "",
     aspectRatio: resolveCardArtBoxAspectCss(card, aspectRatioCss, null),
     fit: contain ? "contain" : "cover",

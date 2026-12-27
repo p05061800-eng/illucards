@@ -356,9 +356,8 @@ function imagePipelineForCategory(category: string): CardImageSavePipeline {
 }
 
 /** Фон категории хранит кадр целиком, кроме постерных коллекций. */
-function categoryBgPipelineForCategory(category: string): CardImageSavePipeline {
-  const poster = imagePipelineForCategory(category);
-  return poster === "card34" ? "categoryBg" : poster;
+function categoryBgPipelineForCategory(_category: string): CardImageSavePipeline {
+  return "categoryBg";
 }
 
 function applyCategoryPosterDimensions(
@@ -748,6 +747,26 @@ export async function PATCH(req: NextRequest) {
   }
 
   const existing = cards[idx];
+
+  if (String(formData.get("categoryBgOnly") ?? "") === "1") {
+    const url = String(formData.get("categoryBgUrl") ?? "").trim();
+    if (!url || !isSafeImageUrl(url)) {
+      return NextResponse.json({ error: "Некорректная ссылка на задник." }, { status: 400 });
+    }
+    const updated: StoredCard = { ...existing, categoryBg: url };
+    const focus = parseImageFocusJson(String(formData.get("categoryBgFocus") ?? ""));
+    if (focus) updated.categoryBgFocus = focus;
+    cards[idx] = updated;
+    try {
+      await persistCards(cards);
+    } catch (e) {
+      return NextResponse.json(
+        { error: e instanceof Error ? e.message : "Не удалось сохранить задник." },
+        { status: 500 },
+      );
+    }
+    return NextResponse.json(updated);
+  }
 
   const title = String(formData.get("title") ?? "").trim();
   const description = String(formData.get("description") ?? "").trim();

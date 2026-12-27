@@ -12,6 +12,7 @@ const REDIS_CATEGORIES_KEY = "illucards:catalog:categories";
 const REDIS_MENU_KEY = "illucards:catalog:menu";
 const REDIS_SOCIAL_KEY = "illucards:catalog:social-links";
 const REDIS_PROMO_KEY = "illucards:catalog:promo-slides";
+const REDIS_DELETED_CARDS_KEY = "illucards:catalog:deleted-card-ids";
 
 async function readFileText(filePath: string): Promise<string | null> {
   try {
@@ -73,6 +74,7 @@ export const DURABLE_JSON_KEYS = {
   menu: REDIS_MENU_KEY,
   social: REDIS_SOCIAL_KEY,
   promo: REDIS_PROMO_KEY,
+  deletedCards: REDIS_DELETED_CARDS_KEY,
 } as const;
 
 const REDIS_UPLOAD_PREFIX = "illucards:upload:";

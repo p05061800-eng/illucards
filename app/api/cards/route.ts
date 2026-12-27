@@ -1117,13 +1117,18 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: "Укажите id карточки." }, { status: 400 });
   }
 
+  const { readDeletedCardIds, rememberDeletedCardId } = await import(
+    "@/app/lib/loadCatalogCards"
+  );
+  const deleted = await readDeletedCardIds();
   const cards = await readCards();
   const next = cards.filter((c) => c.id !== id);
-  if (next.length === cards.length) {
+  if (next.length === cards.length && !deleted.has(id)) {
     return NextResponse.json({ error: "Карточка не найдена." }, { status: 404 });
   }
 
   try {
+    await rememberDeletedCardId(id);
     await persistCards(next);
   } catch (e) {
     return NextResponse.json(

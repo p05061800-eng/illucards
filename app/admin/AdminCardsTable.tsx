@@ -55,7 +55,7 @@ function AdminCardVisualTile({
 }: {
   card: StoredCard;
   onEdit: (c: StoredCard) => void;
-  deleteCard: (id: string) => void | Promise<void>;
+  deleteCard: (id: string, title?: string) => void | Promise<void>;
 }) {
   return (
     <div className="group/card relative min-w-0">
@@ -83,17 +83,6 @@ function AdminCardVisualTile({
             Правка
           </button>
         </div>
-        <button
-          type="button"
-          className="shrink-0 rounded border border-red-500/40 bg-red-950/90 px-1.5 py-0.5 text-[9px] font-semibold leading-none text-red-100 shadow-sm backdrop-blur-sm transition hover:border-red-400 hover:bg-red-900/95"
-          title="Удалить из каталога"
-          onClick={(e) => {
-            e.stopPropagation();
-            void deleteCard(card.id);
-          }}
-        >
-          Удалить
-        </button>
       </div>
       <div
         role="button"
@@ -117,13 +106,24 @@ function AdminCardVisualTile({
           rootClassName="relative mx-auto max-w-full rounded-xl"
         />
       </div>
+      <button
+        type="button"
+        className="mt-1 w-full rounded-md border border-red-500/45 bg-red-950/80 px-1 py-1 text-[10px] font-semibold leading-none text-red-100 transition hover:border-red-400 hover:bg-red-900"
+        title={`Удалить «${card.title}»`}
+        onClick={(e) => {
+          e.stopPropagation();
+          void deleteCard(card.id, card.title);
+        }}
+      >
+        Удалить
+      </button>
     </div>
   );
 }
 
 type Props = {
   cards: StoredCard[];
-  deleteCard: (id: string) => void | Promise<void>;
+  deleteCard: (id: string, title?: string) => void | Promise<void>;
   onEdit: (card: StoredCard) => void;
 };
 

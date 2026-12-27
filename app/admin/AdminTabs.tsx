@@ -54,8 +54,11 @@ export function AdminTabs({ initialCards, initialOrders }: AdminTabsProps) {
     }
   }, []);
 
-  const deleteCard = useCallback(async (id: string) => {
-    if (!window.confirm("Удалить эту карточку из каталога?")) return;
+  const deleteCard = useCallback(async (id: string, title?: string) => {
+    const name = title?.trim();
+    if (!window.confirm(name ? `Удалить карточку «${name}» из каталога?` : "Удалить эту карточку из каталога?")) {
+      return;
+    }
     try {
       const res = await adminFetch(
         `/api/cards?id=${encodeURIComponent(id)}`,
@@ -67,6 +70,7 @@ export function AdminTabs({ initialCards, initialOrders }: AdminTabsProps) {
         return;
       }
       setCards((prev) => prev.filter((c) => c.id !== id));
+      setEditingCard((cur) => (cur?.id === id ? null : cur));
     } catch {
       window.alert("Не удалось удалить карточку.");
     }

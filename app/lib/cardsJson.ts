@@ -482,6 +482,9 @@ export function toStorefrontCard(card: StoredCard): StoredCard {
   /* Средняя сторона нужна тройному флипу в сетке: лицо → середина → оборот. */
   if (card.middleImage) out.middleImage = card.middleImage;
   if (card.middleImageFocus) out.middleImageFocus = card.middleImageFocus;
+  /* Задник из админки передаём в сетку, чтобы флип показал загруженную картинку. */
+  if (card.categoryBg) out.categoryBg = card.categoryBg;
+  if (card.categoryBgFocus) out.categoryBgFocus = card.categoryBgFocus;
   return out;
 }
 

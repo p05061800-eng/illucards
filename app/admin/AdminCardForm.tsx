@@ -725,30 +725,9 @@ export function AdminCardForm({
                 src={categoryBgUrl}
                 value={categoryBgFocus}
                 onChange={setCategoryBgFocus}
-                aspectRatioCss={
-                  category === TMNT_PARENT_CATEGORY || posterContainPreview
-                    ? resolvedCardArtAspectCss
-                    : undefined
-                }
-                objectFit={
-                  category === TMNT_PARENT_CATEGORY || posterContainPreview
-                    ? adminPreviewObjectFit
-                    : undefined
-                }
-                imageStyle={
-                  category === TMNT_PARENT_CATEGORY
-                    ? categoryFocusCoverStyle(categoryBgFocus)
-                    : posterContainPreview
-                      ? categoryFocusContainStyle(categoryBgFocus)
-                      : undefined
-                }
-                hint={
-                  category === TMNT_PARENT_CATEGORY
-                    ? "Для TMNT — тот же кадр 761×1024, что лицо и оборот. Фокус — для витрины."
-                    : posterContainPreview
-                      ? "Для Берсерка и Трансформеров — картинка целиком в рамке постера, без обрезки."
-                      : "По размеру файла, без обрезки. Фокус в данных — для витрины."
-                }
+                objectFit="contain"
+                imageStyle={categoryFocusContainStyle(categoryBgFocus)}
+                hint="Задник показывается целиком, по размеру файла, без обрезки."
               />
             </div>
           </div>

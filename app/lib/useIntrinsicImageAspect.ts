@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import {
   DEFAULT_CARD_ASPECT_RATIO_CSS,
+  aspectRatioCssFromDimensions,
   bucketCardArtFrameAspectCssFromDimensions,
 } from "@/app/lib/cardAspectRatio";
 
@@ -48,4 +49,35 @@ export function useIntrinsicImageAspect(src: string | null | undefined): {
   }, [src]);
 
   return { aspectRatioCss: ar };
+}
+
+/** Пропорции файла как есть, без округления к рамке 2:3. Пока картинка не загрузилась — `null`. */
+export function useRawImageAspect(src: string | null | undefined): string | null {
+  const [ar, setAr] = useState<string | null>(null);
+
+  useEffect(() => {
+    const s = src?.trim();
+    if (!s) {
+      setAr(null);
+      return;
+    }
+    const img = new Image();
+    let cancelled = false;
+    img.onload = () => {
+      if (cancelled) return;
+      setAr(aspectRatioCssFromDimensions(img.naturalWidth, img.naturalHeight));
+    };
+    img.onerror = () => {
+      if (cancelled) return;
+      setAr(null);
+    };
+    img.src = s;
+    return () => {
+      cancelled = true;
+      img.onload = null;
+      img.onerror = null;
+    };
+  }, [src]);
+
+  return ar;
 }

@@ -98,7 +98,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
     frameB,
     frameM,
     back,
-    backFit = "cover",
+    backFit = "contain",
     backLabel,
     alt,
     mode = "grid",

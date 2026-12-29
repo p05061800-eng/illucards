@@ -74,6 +74,10 @@
   object-fit: contain;
 }
 
+.ic-flip__face--back .ic-flip__img {
+  object-fit: contain;
+}
+
 .ic-flip__img--a {
   opacity: var(--mix-a, 1);
 }

@@ -4,12 +4,14 @@ import type { CSSProperties } from "react";
 import type { StoredCard } from "@/app/api/cards/route";
 import {
   cardHasKnownArtBoxAspect,
-  cardUsesPosterContainFit,
   resolveCardArtBoxAspectCss,
 } from "@/app/lib/cardAspectRatio";
 import { cardBackImage } from "@/app/lib/cardBacks";
-import { categoryFocusContainStyle, categoryFocusCoverStyle } from "@/app/lib/imageFocus";
-import { useIntrinsicImageAspect } from "@/app/lib/useIntrinsicImageAspect";
+import { categoryFocusContainStyle } from "@/app/lib/imageFocus";
+import {
+  useIntrinsicImageAspect,
+  useRawImageAspect,
+} from "@/app/lib/useIntrinsicImageAspect";
 
 export type CardFlipSource = {
   frameA: string;
@@ -17,7 +19,7 @@ export type CardFlipSource = {
   /** Средняя сторона тройного варио, между лицом и оборотом. */
   frameM: string | null;
   back: string | null;
-  /** Свой задник из админки показываем целиком, готовые рубашки коллекций — с обрезкой. */
+  /** Задник всегда целиком, без обрезки краёв. */
   backFit: "cover" | "contain";
   backLabel: string;
   aspectRatio: string;
@@ -37,17 +39,18 @@ export function useCardFlipSource(card: StoredCard): CardFlipSource {
   const { aspectRatioCss } = useIntrinsicImageAspect(
     cardHasKnownArtBoxAspect(card) ? undefined : frameA || undefined,
   );
-  const contain = cardUsesPosterContainFit(card.category);
-  const focusStyle = contain ? categoryFocusContainStyle : categoryFocusCoverStyle;
+  const backAspect = useRawImageAspect(back);
+  const focusStyle = categoryFocusContainStyle;
   return {
     frameA,
     frameB: rawB && rawB !== frameA ? rawB : null,
     frameM: rawM && rawM !== frameA && rawM !== rawB ? rawM : null,
     back,
-    backFit: customBack ? "contain" : "cover",
+    backFit: "contain",
     backLabel: card.category?.trim() ?? "",
-    aspectRatio: resolveCardArtBoxAspectCss(card, aspectRatioCss, null),
-    fit: contain ? "contain" : "cover",
+    /* Рамка по пропорциям задника: иначе кадр 2:3 срезает края картинки. */
+    aspectRatio: backAspect ?? resolveCardArtBoxAspectCss(card, aspectRatioCss, null),
+    fit: "contain",
     frameAStyle: focusStyle(card.frontImageFocus),
     frameBStyle: focusStyle(card.backImageFocus),
     frameMStyle: focusStyle(card.middleImageFocus),

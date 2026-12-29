@@ -5,6 +5,7 @@ import {
   useEffect,
   useImperativeHandle,
   useRef,
+  useState,
   type CSSProperties,
   type ReactNode,
 } from "react";
@@ -63,6 +64,8 @@ type Props = {
   sweepOnMount?: number | false;
   sweepDurationMs?: number;
   aspectRatio?: string;
+  /** Пропорции задника. Пока карточка повёрнута оборотом, рамка совпадает с ним. */
+  backAspectRatio?: string | null;
   fit?: "cover" | "contain";
   frameAStyle?: CSSProperties;
   frameBStyle?: CSSProperties;
@@ -106,6 +109,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
     sweepOnMount = false,
     sweepDurationMs = 1500,
     aspectRatio,
+    backAspectRatio,
     fit = "cover",
     frameAStyle,
     frameBStyle,
@@ -121,6 +125,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
   ref,
 ) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const [shownSide, setShownSide] = useState<FlipSide>("front");
   const tiltRef = useRef<HTMLDivElement>(null);
   const apiRef = useRef<Omit<FlipCardHandle, "element"> | null>(null);
   const onSideChangeRef = useRef(onSideChange);
@@ -174,6 +179,7 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
       if (nextSide !== side) {
         side = nextSide;
         el!.dataset.side = side;
+        setShownSide(side);
         onSideChangeRef.current?.(side);
       }
       const st = el!.style;
@@ -437,7 +443,14 @@ export const FlipCard = forwardRef<FlipCardHandle, Props>(function FlipCard(
       data-stereo={!hasB ? "" : undefined}
       data-depth={depthOn ? "" : undefined}
       data-cart-fly-source={cartFlySource ? "" : undefined}
-      style={{ ...(aspectRatio ? { aspectRatio } : null), ...style }}
+      style={{
+        ...(shownSide === "back" && backAspectRatio
+          ? { aspectRatio: backAspectRatio }
+          : aspectRatio
+            ? { aspectRatio }
+            : null),
+        ...style,
+      }}
     >
       <div ref={tiltRef} className="ic-flip__tilt">
         <div className="ic-flip__face ic-flip__face--front">

@@ -2,16 +2,9 @@
 
 import type { CSSProperties } from "react";
 import type { StoredCard } from "@/app/api/cards/route";
-import {
-  cardHasKnownArtBoxAspect,
-  resolveCardArtBoxAspectCss,
-} from "@/app/lib/cardAspectRatio";
+import { aspectRatioCssFromDimensions } from "@/app/lib/cardAspectRatio";
 import { cardBackImage } from "@/app/lib/cardBacks";
-import { categoryFocusContainStyle } from "@/app/lib/imageFocus";
-import {
-  useIntrinsicImageAspect,
-  useRawImageAspect,
-} from "@/app/lib/useIntrinsicImageAspect";
+import { useRawImageAspect } from "@/app/lib/useIntrinsicImageAspect";
 
 export type CardFlipSource = {
   frameA: string;
@@ -23,11 +16,27 @@ export type CardFlipSource = {
   backFit: "cover" | "contain";
   backLabel: string;
   aspectRatio: string;
+  /** Пропорции задника: на обороте карточка принимает размер своего фото. */
+  backAspectRatio: string | null;
   fit: "cover" | "contain";
   frameAStyle: CSSProperties;
   frameBStyle: CSSProperties;
   frameMStyle: CSSProperties;
 };
+
+const PHOTO_FIT: CSSProperties = {
+  objectFit: "contain",
+  objectPosition: "50% 50%",
+};
+
+function storedFrontAspect(card: StoredCard): string | null {
+  const w = card.frontImageWidth;
+  const h = card.frontImageHeight;
+  if (typeof w === "number" && typeof h === "number" && w > 0 && h > 0) {
+    return aspectRatioCssFromDimensions(w, h);
+  }
+  return null;
+}
 
 /** Кадры A/B — лицо и оборот варио, середина — `middleImage`. Задник — из админки (`categoryBg`), иначе готовая рубашка коллекции. */
 export function useCardFlipSource(card: StoredCard): CardFlipSource {
@@ -36,11 +45,8 @@ export function useCardFlipSource(card: StoredCard): CardFlipSource {
   const rawM = card.middleImage?.trim() ?? "";
   const customBack = card.categoryBg?.trim() ?? "";
   const back = customBack || cardBackImage(card);
-  const { aspectRatioCss } = useIntrinsicImageAspect(
-    cardHasKnownArtBoxAspect(card) ? undefined : frameA || undefined,
-  );
+  const frontAspect = useRawImageAspect(frameA);
   const backAspect = useRawImageAspect(back);
-  const focusStyle = categoryFocusContainStyle;
   return {
     frameA,
     frameB: rawB && rawB !== frameA ? rawB : null,
@@ -48,11 +54,12 @@ export function useCardFlipSource(card: StoredCard): CardFlipSource {
     back,
     backFit: "contain",
     backLabel: card.category?.trim() ?? "",
-    /* Рамка по пропорциям задника: иначе кадр 2:3 срезает края картинки. */
-    aspectRatio: backAspect ?? resolveCardArtBoxAspectCss(card, aspectRatioCss, null),
+    /* Лицо — размер своего файла, без общей рамки коллекции и без кадра 2:3. */
+    aspectRatio: frontAspect ?? storedFrontAspect(card) ?? "2 / 3",
+    backAspectRatio: backAspect,
     fit: "contain",
-    frameAStyle: focusStyle(card.frontImageFocus),
-    frameBStyle: focusStyle(card.backImageFocus),
-    frameMStyle: focusStyle(card.middleImageFocus),
+    frameAStyle: PHOTO_FIT,
+    frameBStyle: PHOTO_FIT,
+    frameMStyle: PHOTO_FIT,
   };
 }

@@ -40,6 +40,7 @@ export const CardFlip = forwardRef<FlipCardHandle, Props>(function CardFlip(
         backFit={src.backFit}
         backLabel={src.backLabel}
         aspectRatio={src.aspectRatio}
+        backAspectRatio={src.backAspectRatio}
         fit={src.fit}
         frameAStyle={src.frameAStyle}
         frameBStyle={src.frameBStyle}

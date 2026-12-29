@@ -1076,14 +1076,13 @@
 .hs-novelty__art {
   display: block;
   overflow: visible;
-  aspect-ratio: 791 / 1087;
   border-radius: 13px;
   background: transparent;
 }
 
 .hs-novelty__flip {
   width: 100%;
-  height: 100%;
+  height: auto;
 }
 
 .hs-novelty__fav {
